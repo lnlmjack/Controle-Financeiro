@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v2.6</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v2.7</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -123,7 +123,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v2.6</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v2.7</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
         </div>
       </div>
 
@@ -148,7 +148,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v2.6</p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v2.7 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
           </div>
         </div>
 
@@ -389,30 +389,25 @@
 
   <!-- Toast de Notificação -->
   <div id="toast-container" class="fixed top-20 right-4 z-[60] space-y-2 pointer-events-none"></div>
+    const appId = 'financaspro-d3852';
+    const firebaseConfig = {
+      apiKey: "AIzaSyDlMbViTZx3c6b3h377jcF6C3eBteUtQwQ",
+      authDomain: "financaspro-d3852.firebaseapp.com",
+      projectId: "financaspro-d3852",
+      storageBucket: "financaspro-d3852.firebasestorage.app",
+      messagingSenderId: "256628424003",
+      appId: "1:256628424003:web:0e93a0b9da1ea6f192c3f6"
+    };
 
-  <!-- Modal de Confirmação Personalizado -->
-  <div id="confirm-modal" class="hidden fixed inset-0 z-[70] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
-      <h3 id="confirm-title" class="text-base font-bold">Confirmar ação</h3>
-      <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-400"></p>
-      <div class="flex gap-3 pt-2">
-        <button id="confirm-cancel" class="flex-1 py-2 px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">Cancelar</button>
-        <button id="confirm-ok" class="flex-1 py-2 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Confirmar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Tooltip flutuante de prévia do Calendário (Desktop Hover) -->
-  <div id="calendar-hover-tooltip" class="hidden fixed z-[80] w-72 max-w-[90vw] pointer-events-none bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-3.5 text-xs transition-opacity duration-150"></div>
-
-  <!-- Firebase SDK (Sincronização automática em tempo real entre dispositivos) -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    function setSyncStatus(text, colorClass) {
+      ['sync-status-desktop', 'sync-status-mobile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = text;
+          el.className = `font-semibold ${colorClass}`;
+        }
+      });
+    }
 
     window.__cloudUser = null;
     window.__cloudDocRef = null;
@@ -420,12 +415,15 @@
     window.__saveCloudState = async function(data) {
       if (!window.__cloudUser || !window.__cloudDocRef || !data) return;
       try {
+        setSyncStatus('Salvando...', 'text-amber-500');
         await setDoc(window.__cloudDocRef, {
           payload: JSON.stringify(data),
           updatedAt: Date.now()
         });
+        setSyncStatus('Sincronizado', 'text-emerald-600 dark:text-emerald-400');
       } catch (err) {
         console.error('Erro ao salvar na nuvem:', err);
+        setSyncStatus('Erro ao salvar', 'text-rose-500');
       }
     };
 
@@ -436,11 +434,7 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
+        await signInAnonymously(auth);
 
         const user = auth.currentUser;
         if (!user) return;
@@ -457,20 +451,24 @@
                 if (typeof window.__applyRemoteState === 'function') {
                   window.__applyRemoteState(remote);
                 }
+                setSyncStatus('Sincronizado', 'text-emerald-600 dark:text-emerald-400');
               } catch (e) {
                 console.error('Erro ao ler dados sincronizados:', e);
               }
             } else if (firstSnapshot && typeof window.__seedCloudIfEmpty === 'function') {
               window.__seedCloudIfEmpty();
+              setSyncStatus('Sincronizado', 'text-emerald-600 dark:text-emerald-400');
             }
             firstSnapshot = false;
           },
           (err) => {
             console.error('Erro na sincronização em tempo real:', err);
+            setSyncStatus('Erro de conexão', 'text-rose-500');
           }
         );
       } catch (err) {
         console.error('Falha ao iniciar sincronização:', err);
+        setSyncStatus('Offline', 'text-rose-500');
       }
     }
 
@@ -478,6 +476,8 @@
   </script>
 
   <script>
+    // =========================================================================
+    // FINANÇAS PRO v2.7 — ESTADO, SINCRONIZAÇÃO NA NUVEM E PERÍODO GLOBAL
     // =========================================================================
     // FINANÇAS PRO v2.6 — ESTADO, SINCRONIZAÇÃO NA NUVEM E PERÍODO GLOBAL
     // =========================================================================
@@ -2565,7 +2565,7 @@
       el.innerHTML = `
         <div class="space-y-6">
           <div>
-            <h3 class="text-lg font-bold">Backup & Portabilidade (v2.6)</h3>
+            <h3 class="text-lg font-bold">Backup & Portabilidade (v2.7)</h3>
             <p class="text-xs text-slate-500">Seus dados já são sincronizados automaticamente entre dispositivos. Cada opção abaixo possui uma explicação rápida do que faz antes de você clicar.</p>
           </div>
 
@@ -2711,7 +2711,7 @@
         </tr>`;
       }).join('');
       const html = `<html><head><meta charset="utf-8"></head><body>
-        <h2>Relatório FinançasPro v2.6</h2>
+        <h2>Relatório FinançasPro v2.7</h2>
         <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;font-size:12px;">
           <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th>Status</th></tr></thead>
           <tbody>${rows}</tbody>
@@ -2898,7 +2898,7 @@
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-            <h3 class="text-lg font-bold">Manual Completo do FinançasPro v2.6</h3>
+            <h3 class="text-lg font-bold">Manual Completo do FinançasPro v2.7</h3>
             <p class="text-xs text-slate-500">Pesquise abaixo para tirar dúvidas passo a passo sobre qualquer recurso.</p>
           </div>
             <input
