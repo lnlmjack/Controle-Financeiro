@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v1.7</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v1.8</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -123,7 +123,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v1.7</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v1.8</span></p>
         </div>
       </div>
 
@@ -148,17 +148,17 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-base sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v1.7</p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v1.8</p>
           </div>
         </div>
 
         <!-- Seletor de Período (Mês / Semana / Dia / Ano) -->
         <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 rounded-xl p-1">
-          <button id="header-prev-btn" onclick="changeMonth(-1)" title="Anterior" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+          <button id="header-prev-btn" onclick="changePeriod(-1)" title="Anterior" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
             <i data-lucide="chevron-left" class="w-4 h-4"></i>
           </button>
           <span id="current-month-label" class="text-xs sm:text-sm font-semibold px-2 sm:px-3 min-w-[110px] sm:min-w-[140px] text-center capitalize"></span>
-          <button id="header-next-btn" onclick="changeMonth(1)" title="Próximo" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+          <button id="header-next-btn" onclick="changePeriod(1)" title="Próximo" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
             <i data-lucide="chevron-right" class="w-4 h-4"></i>
           </button>
         </div>
@@ -173,6 +173,15 @@
           </button>
         </div>
       </header>
+
+      <!-- Barra Global de Período (Mês / Semana / Dia / Ano / Hoje) -->
+      <div id="global-period-bar" class="bg-white/70 dark:bg-slate-900/70 border-b border-slate-200/80 dark:border-slate-800 px-4 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1" id="global-period-buttons"></div>
+        <div class="flex items-center gap-2">
+          <button onclick="goToToday()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-950/60 transition">Hoje</button>
+          <span id="global-period-label" class="text-xs font-bold text-slate-500 capitalize"></span>
+        </div>
+      </div>
 
       <!-- Main View -->
       <main id="main-content" class="flex-1 p-4 lg:p-8 pb-28 lg:pb-12 max-w-[1440px] w-full mx-auto"></main>
@@ -398,7 +407,7 @@
 
   <script>
     // =========================================================================
-    // FINANÇAS PRO v1.7 — ESTADO, STORAGE E DADOS
+    // FINANÇAS PRO v1.8 — ESTADO, STORAGE E PERÍODO GLOBAL
     // =========================================================================
     const STORAGE_KEY = 'financaspro_data_v1';
 
@@ -415,17 +424,14 @@
     let state = null;
     let currentTab = 'dashboard';
     let currentDate = new Date();
-    let currentMonth = currentDate.getMonth();
-    let currentYear = currentDate.getFullYear();
+    let globalPeriodView = 'month'; // 'month' | 'week' | 'day' | 'year'
+    let globalFocusDate = new Date();
+    let currentMonth = globalFocusDate.getMonth();
+    let currentYear = globalFocusDate.getFullYear();
     let txModalType = 'expense';
 
     let txFilters = { search: '', type: 'all', category: 'all', status: 'all', source: 'all' };
-    let txPeriodView = 'month';
-    let txFocusDate = new Date();
     let manualSearch = '';
-
-    let calendarView = 'month';
-    let calendarFocusDate = new Date();
 
     // =========================================================================
     // UTILITÁRIOS, PERSISTÊNCIA E NAVEGAÇÃO
@@ -474,6 +480,26 @@
     function monthLabel(year, month) {
       const d = new Date(year, month, 1);
       return d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    }
+
+    function getPeriodLabel(view = globalPeriodView, focus = globalFocusDate) {
+      if (view === 'year') return String(focus.getFullYear());
+      if (view === 'day') return formatDateBR(formatISODate(focus));
+      if (view === 'week') {
+        const start = new Date(focus);
+        start.setDate(start.getDate() - start.getDay());
+        const end = new Date(start);
+        end.setDate(start.getDate() + 6);
+        return `${start.getDate()}/${start.getMonth() + 1} - ${end.getDate()}/${end.getMonth() + 1}`;
+      }
+      return monthLabel(focus.getFullYear(), focus.getMonth());
+    }
+
+    function getPeriodShortName(view = globalPeriodView) {
+      if (view === 'year') return 'do Ano';
+      if (view === 'week') return 'da Semana';
+      if (view === 'day') return 'do Dia';
+      return 'do Mês';
     }
 
     function formatBRLAlways(v) {
@@ -617,58 +643,62 @@
       if (el) el.classList.add('hidden');
     }
 
-    function updateHeaderMonth() {
-      const lbl = document.getElementById('current-month-label');
-      if (!lbl) return;
-      if (currentTab === 'calendar' || currentTab === 'transactions') {
-        const view = currentTab === 'calendar' ? calendarView : txPeriodView;
-        const focus = currentTab === 'calendar' ? calendarFocusDate : txFocusDate;
-        if (view === 'year') {
-          lbl.textContent = String(focus.getFullYear());
-          return;
-        }
-        if (view === 'day') {
-          lbl.textContent = formatDateBR(formatISODate(focus));
-          return;
-        }
-        if (view === 'week') {
-          const start = new Date(focus);
-          start.setDate(start.getDate() - start.getDay());
-          const end = new Date(start);
-          end.setDate(start.getDate() + 6);
-          lbl.textContent = `${start.getDate()}/${start.getMonth() + 1} - ${end.getDate()}/${end.getMonth() + 1}`;
-          return;
-        }
-      }
-      lbl.textContent = monthLabel(currentYear, currentMonth);
+    function setGlobalPeriodView(view) {
+      globalPeriodView = view;
+      hideCalendarTooltip();
+      updateHeaderMonth();
+      renderCurrentView();
     }
 
-    function changeMonth(delta) {
-      if (currentTab === 'calendar' || currentTab === 'transactions') {
-        const view = currentTab === 'calendar' ? calendarView : txPeriodView;
-        const focus = currentTab === 'calendar' ? calendarFocusDate : txFocusDate;
-        if (view === 'year') focus.setFullYear(focus.getFullYear() + delta);
-        else if (view === 'week') focus.setDate(focus.getDate() + delta * 7);
-        else if (view === 'day') focus.setDate(focus.getDate() + delta);
-        else {
-          currentMonth += delta;
-          if (currentMonth > 11) { currentMonth = 0; currentYear++; }
-          if (currentMonth < 0) { currentMonth = 11; currentYear--; }
-          if (currentTab === 'calendar') calendarFocusDate = new Date(currentYear, currentMonth, 1);
-          else txFocusDate = new Date(currentYear, currentMonth, 1);
-        }
-        const newFocus = currentTab === 'calendar' ? calendarFocusDate : txFocusDate;
-        currentYear = newFocus.getFullYear();
-        currentMonth = newFocus.getMonth();
-        if (currentTab === 'calendar') txFocusDate = new Date(newFocus);
-        else calendarFocusDate = new Date(newFocus);
-      } else {
-        currentMonth += delta;
-        if (currentMonth > 11) { currentMonth = 0; currentYear++; }
-        if (currentMonth < 0) { currentMonth = 11; currentYear--; }
-        calendarFocusDate = new Date(currentYear, currentMonth, 1);
-        txFocusDate = new Date(currentYear, currentMonth, 1);
+    function goToToday() {
+      globalFocusDate = new Date();
+      currentYear = globalFocusDate.getFullYear();
+      currentMonth = globalFocusDate.getMonth();
+      hideCalendarTooltip();
+      updateHeaderMonth();
+      renderCurrentView();
+    }
+
+    function updateHeaderMonth() {
+      const lbl = document.getElementById('current-month-label');
+      const pText = getPeriodLabel();
+      if (lbl) lbl.textContent = pText;
+
+      const gLabel = document.getElementById('global-period-label');
+      if (gLabel) gLabel.textContent = pText;
+
+      const gBar = document.getElementById('global-period-bar');
+      if (gBar) {
+        gBar.classList.toggle('hidden', currentTab === 'manual' || currentTab === 'settings');
       }
+
+      const gBtns = document.getElementById('global-period-buttons');
+      if (gBtns) {
+        gBtns.innerHTML = ['month', 'week', 'day', 'year'].map(v => `
+          <button onclick="setGlobalPeriodView('${v}')" class="px-3 py-1 rounded-lg text-xs font-semibold transition ${globalPeriodView === v ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">
+            ${v === 'month' ? 'Mês' : v === 'week' ? 'Semana' : v === 'day' ? 'Dia' : 'Ano'}
+          </button>
+        `).join('');
+      }
+    }
+
+    function changePeriod(delta) {
+      if (globalPeriodView === 'year') {
+        globalFocusDate.setFullYear(globalFocusDate.getFullYear() + delta);
+      } else if (globalPeriodView === 'week') {
+        globalFocusDate.setDate(globalFocusDate.getDate() + delta * 7);
+      } else if (globalPeriodView === 'day') {
+        globalFocusDate.setDate(globalFocusDate.getDate() + delta);
+      } else {
+        let nm = globalFocusDate.getMonth() + delta;
+        let ny = globalFocusDate.getFullYear();
+        if (nm > 11) { nm = 0; ny++; }
+        if (nm < 0) { nm = 11; ny--; }
+        globalFocusDate = new Date(ny, nm, 1);
+      }
+      currentYear = globalFocusDate.getFullYear();
+      currentMonth = globalFocusDate.getMonth();
+      hideCalendarTooltip();
       updateHeaderMonth();
       renderCurrentView();
     }
@@ -812,21 +842,16 @@
     }
 
     // =========================================================================
-    // RENDERIZADORES PRINCIPAIS
+    // FILTRO GLOBAL DE ITENS POR PERÍODO
     // =========================================================================
-    function getMonthTransactions() {
-      const mk = getMonthKey(currentYear, currentMonth);
-      return state.transactions.filter(t => t.date && t.date.startsWith(mk));
-    }
-
-    function getTransactionsForPeriod(view, focusDate) {
+    function filterItemsByPeriod(items, view = globalPeriodView, focusDate = globalFocusDate) {
       if (view === 'year') {
         const yStr = String(focusDate.getFullYear());
-        return state.transactions.filter(t => t.date && t.date.startsWith(yStr));
+        return items.filter(t => t.date && t.date.startsWith(yStr));
       }
       if (view === 'day') {
         const iso = formatISODate(focusDate);
-        return state.transactions.filter(t => t.date === iso);
+        return items.filter(t => t.date === iso);
       }
       if (view === 'week') {
         const start = new Date(focusDate);
@@ -835,27 +860,31 @@
         end.setDate(start.getDate() + 6);
         const startISO = formatISODate(start);
         const endISO = formatISODate(end);
-        return state.transactions.filter(t => t.date && t.date >= startISO && t.date <= endISO);
+        return items.filter(t => t.date && t.date >= startISO && t.date <= endISO);
       }
       const mk = getMonthKey(focusDate.getFullYear(), focusDate.getMonth());
-      return state.transactions.filter(t => t.date && t.date.startsWith(mk));
+      return items.filter(t => t.date && t.date.startsWith(mk));
     }
 
+    // =========================================================================
+    // RENDERIZADORES PRINCIPAIS
+    // =========================================================================
     function renderDashboard(el) {
-      const txs = getMonthTransactions();
+      const txs = filterItemsByPeriod(state.transactions);
       const totalAccounts = state.accounts.reduce((s, a) => s + Number(a.initialBalance || 0), 0);
       const income = txs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.userAmount ?? t.amount), 0);
       const expense = txs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.userAmount ?? t.amount), 0);
       const pendingExp = txs.filter(t => t.type === 'expense' && !t.paid).sort((a, b) => a.date.localeCompare(b.date));
       const pendingInc = txs.filter(t => t.type === 'income' && !t.paid).sort((a, b) => a.date.localeCompare(b.date));
+      const pName = getPeriodShortName();
 
       el.innerHTML = `
         <div class="space-y-6">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
               <div class="flex items-center justify-between mb-3">
-                <h3 class="text-sm font-bold text-rose-600">Próximas Despesas do Mês</h3>
-                <button onclick="txFilters.type='expense'; txPeriodView='month'; txFocusDate=new Date(currentYear, currentMonth, 1); setTab('transactions')" class="text-xs font-semibold text-indigo-600 hover:underline">Ver todas</button>
+                <h3 class="text-sm font-bold text-rose-600">Próximas Despesas ${pName}</h3>
+                <button onclick="txFilters.type='expense'; setTab('transactions')" class="text-xs font-semibold text-indigo-600 hover:underline">Ver todas</button>
               </div>
               <div class="space-y-2">
                 ${pendingExp.length ? pendingExp.slice(0, 5).map(t => `
@@ -869,14 +898,14 @@
                       <button onclick="openTxActionsModal('${t.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold">Pagar</button>
                     </div>
                   </div>
-                `).join('') : '<p class="text-xs text-slate-500 py-3">Nenhuma despesa pendente neste mês.</p>'}
+                `).join('') : `<p class="text-xs text-slate-500 py-3">Nenhuma despesa pendente neste período (${getPeriodLabel()}).</p>`}
               </div>
             </div>
 
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
               <div class="flex items-center justify-between mb-3">
-                <h3 class="text-sm font-bold text-emerald-600">Próximos Recebimentos do Mês</h3>
-                <button onclick="txFilters.type='income'; txPeriodView='month'; txFocusDate=new Date(currentYear, currentMonth, 1); setTab('transactions')" class="text-xs font-semibold text-indigo-600 hover:underline">Ver todos</button>
+                <h3 class="text-sm font-bold text-emerald-600">Próximos Recebimentos ${pName}</h3>
+                <button onclick="txFilters.type='income'; setTab('transactions')" class="text-xs font-semibold text-indigo-600 hover:underline">Ver todos</button>
               </div>
               <div class="space-y-2">
                 ${pendingInc.length ? pendingInc.slice(0, 5).map(t => `
@@ -890,7 +919,7 @@
                       <button onclick="openTxActionsModal('${t.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold">Receber</button>
                     </div>
                   </div>
-                `).join('') : '<p class="text-xs text-slate-500 py-3">Nenhum recebimento pendente neste mês.</p>'}
+                `).join('') : `<p class="text-xs text-slate-500 py-3">Nenhum recebimento pendente neste período (${getPeriodLabel()}).</p>`}
               </div>
             </div>
           </div>
@@ -902,15 +931,15 @@
               <p class="text-[11px] text-slate-500 mt-1">${state.accounts.length} conta(s) ativa(s)</p>
             </div>
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
-              <p class="text-xs font-semibold text-slate-500 uppercase">Receitas do Mês</p>
+              <p class="text-xs font-semibold text-slate-500 uppercase">Receitas ${pName}</p>
               <p class="text-2xl font-bold text-emerald-600 mt-2">${formatBRL(income)}</p>
             </div>
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
-              <p class="text-xs font-semibold text-slate-500 uppercase">Despesas do Mês</p>
+              <p class="text-xs font-semibold text-slate-500 uppercase">Despesas ${pName}</p>
               <p class="text-2xl font-bold text-rose-600 mt-2">${formatBRL(expense)}</p>
             </div>
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
-              <p class="text-xs font-semibold text-slate-500 uppercase">Saldo Previsto do Mês</p>
+              <p class="text-xs font-semibold text-slate-500 uppercase">Saldo Previsto ${pName}</p>
               <p class="text-2xl font-bold ${(income - expense) >= 0 ? 'text-emerald-600' : 'text-rose-600'} mt-2">${formatBRL(income - expense)}</p>
             </div>
           </div>
@@ -919,7 +948,7 @@
     }
 
     function renderTransactions(el) {
-      let list = getTransactionsForPeriod(txPeriodView, txFocusDate).sort((a, b) => b.date.localeCompare(a.date));
+      let list = filterItemsByPeriod(state.transactions).sort((a, b) => b.date.localeCompare(a.date));
       if (txFilters.type !== 'all') list = list.filter(t => t.type === txFilters.type);
       if (txFilters.search) {
         const q = txFilters.search.toLowerCase();
@@ -927,20 +956,6 @@
       }
       el.innerHTML = `
         <div class="space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-            <div class="flex items-center gap-1">
-              ${['month', 'week', 'day', 'year'].map(v => `
-                <button onclick="txPeriodView='${v}'; updateHeaderMonth(); renderCurrentView()" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${txPeriodView === v ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">
-                  ${v === 'month' ? 'Mês' : v === 'week' ? 'Semana' : v === 'day' ? 'Dia' : 'Ano'}
-                </button>
-              `).join('')}
-            </div>
-            <div class="flex items-center gap-2">
-              <button onclick="txFocusDate = new Date(); calendarFocusDate = new Date(txFocusDate); currentYear = txFocusDate.getFullYear(); currentMonth = txFocusDate.getMonth(); updateHeaderMonth(); renderCurrentView()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-950/60">Hoje</button>
-              <span class="text-xs font-semibold text-slate-500">${list.length} lançamento(s)</span>
-            </div>
-          </div>
-
           <div class="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800">
             <input type="text" value="${txFilters.search}" oninput="txFilters.search=this.value; renderCurrentView()" placeholder="Buscar lançamento..." class="flex-1 min-w-[180px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
             <select onchange="txFilters.type=this.value; renderCurrentView()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
@@ -972,35 +987,13 @@
 
     // CALENDÁRIO COMPLETO (MÊS / SEMANA / DIA / ANO) COM TOOLTIP DE HOVER
     function renderCalendar(el) {
-      const y = calendarFocusDate.getFullYear();
-      const m = calendarFocusDate.getMonth();
+      const y = globalFocusDate.getFullYear();
+      const m = globalFocusDate.getMonth();
       const mk = getMonthKey(y, m);
 
-      const headerControls = `
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-          <div class="flex items-center gap-1">
-            ${['month', 'week', 'day', 'year'].map(v => `
-              <button onclick="calendarView='${v}'; hideCalendarTooltip(); updateHeaderMonth(); renderCurrentView()" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${calendarView === v ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">
-                ${v === 'month' ? 'Mês' : v === 'week' ? 'Semana' : v === 'day' ? 'Dia' : 'Ano'}
-              </button>
-            `).join('')}
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="calendarFocusDate = new Date(); txFocusDate = new Date(calendarFocusDate); currentYear = calendarFocusDate.getFullYear(); currentMonth = calendarFocusDate.getMonth(); updateHeaderMonth(); renderCurrentView()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-950/60">Hoje</button>
-            <span class="text-sm font-bold capitalize">${
-              calendarView === 'year'
-                ? y
-                : calendarView === 'day'
-                  ? formatDateBR(formatISODate(calendarFocusDate))
-                  : monthLabel(y, m)
-            }</span>
-          </div>
-        </div>
-      `;
-
       // VISÃO SEMANA
-      if (calendarView === 'week') {
-        const start = new Date(calendarFocusDate);
+      if (globalPeriodView === 'week') {
+        const start = new Date(globalFocusDate);
         start.setDate(start.getDate() - start.getDay());
         const weekNames = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
         let cols = '';
@@ -1011,7 +1004,7 @@
           const dayTxs = state.transactions.filter(t => t.date === iso);
           const isToday = iso === formatISODate(new Date());
           cols += `
-            <div onmouseenter="showCalendarTooltip(event, '${iso}')" onmousemove="moveCalendarTooltip(event)" onmouseleave="hideCalendarTooltip()" onclick="hideCalendarTooltip(); calendarFocusDate = new Date(${d.getFullYear()}, ${d.getMonth()}, ${d.getDate()}); calendarView='day'; updateHeaderMonth(); renderCurrentView()" class="cursor-pointer min-h-[170px] p-3 bg-white dark:bg-slate-900 border ${isToday ? 'border-indigo-500 ring-1 ring-indigo-500/40' : 'border-slate-200/80 dark:border-slate-800'} rounded-2xl hover:border-indigo-400 transition">
+            <div onmouseenter="showCalendarTooltip(event, '${iso}')" onmousemove="moveCalendarTooltip(event)" onmouseleave="hideCalendarTooltip()" onclick="hideCalendarTooltip(); globalFocusDate = new Date(${d.getFullYear()}, ${d.getMonth()}, ${d.getDate()}); setGlobalPeriodView('day')" class="cursor-pointer min-h-[170px] p-3 bg-white dark:bg-slate-900 border ${isToday ? 'border-indigo-500 ring-1 ring-indigo-500/40' : 'border-slate-200/80 dark:border-slate-800'} rounded-2xl hover:border-indigo-400 transition">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-[10px] font-bold text-slate-500">${weekNames[i]}</span>
                 <span class="text-xs font-bold ${isToday ? 'text-indigo-600' : ''}">${d.getDate()}/${d.getMonth() + 1}</span>
@@ -1027,19 +1020,18 @@
             </div>
           `;
         }
-        el.innerHTML = `<div class="space-y-4">${headerControls}<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">${cols}</div></div>`;
+        el.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">${cols}</div>`;
         return;
       }
 
       // VISÃO DIA
-      if (calendarView === 'day') {
-        const iso = formatISODate(calendarFocusDate);
+      if (globalPeriodView === 'day') {
+        const iso = formatISODate(globalFocusDate);
         const dayTxs = state.transactions.filter(t => t.date === iso);
         const inc = dayTxs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.userAmount ?? t.amount), 0);
         const exp = dayTxs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.userAmount ?? t.amount), 0);
         el.innerHTML = `
           <div class="space-y-4">
-            ${headerControls}
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800">
                 <p class="text-[11px] font-semibold text-slate-500 uppercase">Entradas do Dia</p>
@@ -1074,7 +1066,7 @@
       }
 
       // VISÃO ANO
-      if (calendarView === 'year') {
+      if (globalPeriodView === 'year') {
         let cards = '';
         for (let mo = 0; mo < 12; mo++) {
           const mKey = getMonthKey(y, mo);
@@ -1083,7 +1075,7 @@
           const exp = mTxs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.userAmount ?? t.amount), 0);
           const mName = new Date(y, mo, 1).toLocaleDateString('pt-BR', { month: 'long' });
           cards += `
-            <div onclick="currentYear=${y}; currentMonth=${mo}; calendarFocusDate=new Date(${y}, ${mo}, 1); calendarView='month'; updateHeaderMonth(); renderCurrentView()" class="cursor-pointer bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-400 transition space-y-2">
+            <div onclick="currentYear=${y}; currentMonth=${mo}; globalFocusDate=new Date(${y}, ${mo}, 1); setGlobalPeriodView('month')" class="cursor-pointer bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-400 transition space-y-2">
               <div class="flex items-center justify-between">
                 <span class="text-sm font-bold capitalize">${mName}</span>
                 <span class="text-[10px] font-semibold text-slate-500">${mTxs.length} lanç.</span>
@@ -1096,7 +1088,7 @@
             </div>
           `;
         }
-        el.innerHTML = `<div class="space-y-4">${headerControls}<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">${cards}</div></div>`;
+        el.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">${cards}</div>`;
         return;
       }
 
@@ -1111,7 +1103,7 @@
         const dayTxs = txs.filter(t => t.date === iso);
         const isToday = iso === formatISODate(new Date());
         cells += `
-          <div onmouseenter="showCalendarTooltip(event, '${iso}')" onmousemove="moveCalendarTooltip(event)" onmouseleave="hideCalendarTooltip()" onclick="hideCalendarTooltip(); calendarFocusDate=new Date(${y}, ${m}, ${d}); calendarView='day'; updateHeaderMonth(); renderCurrentView()" class="cursor-pointer min-h-[82px] p-2 bg-white dark:bg-slate-900 border ${isToday ? 'border-indigo-500 ring-1 ring-indigo-500/40' : 'border-slate-200/80 dark:border-slate-800'} rounded-xl hover:border-indigo-400 transition">
+          <div onmouseenter="showCalendarTooltip(event, '${iso}')" onmousemove="moveCalendarTooltip(event)" onmouseleave="hideCalendarTooltip()" onclick="hideCalendarTooltip(); globalFocusDate=new Date(${y}, ${m}, ${d}); setGlobalPeriodView('day')" class="cursor-pointer min-h-[82px] p-2 bg-white dark:bg-slate-900 border ${isToday ? 'border-indigo-500 ring-1 ring-indigo-500/40' : 'border-slate-200/80 dark:border-slate-800'} rounded-xl hover:border-indigo-400 transition">
             <div class="text-xs font-bold mb-1 ${isToday ? 'text-indigo-600' : ''}">${d}</div>
             <div class="space-y-1">
               ${dayTxs.slice(0, 2).map(t => `<div class="text-[10px] px-1.5 py-0.5 rounded font-semibold truncate ${t.type === 'income' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' : t.type === 'expense' ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300' : 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300'}">${t.type === 'income' ? '+ ' : t.type === 'expense' ? '- ' : '⇄ '}${formatBRL(t.userAmount ?? t.amount)}</div>`).join('')}
@@ -1122,7 +1114,6 @@
       }
       el.innerHTML = `
         <div class="space-y-4">
-          ${headerControls}
           <div class="grid grid-cols-7 gap-2 text-center text-[11px] font-bold text-slate-500">
             <div>DOM</div><div>SEG</div><div>TER</div><div>QUA</div><div>QUI</div><div>SEX</div><div>SÁB</div>
           </div>
@@ -1132,48 +1123,75 @@
     }
 
     function renderReceivables(el) {
+      const list = filterItemsByPeriod(state.receivables);
+      const total = list.reduce((s, r) => s + Number(r.amount || 0), 0);
       el.innerHTML = `
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
-          ${state.receivables.length ? state.receivables.map(r => `
-            <div class="flex items-center justify-between p-4">
-              <div>
-                <p class="text-sm font-semibold">${r.person} — ${r.description}</p>
-                <p class="text-xs text-slate-500">${formatDateBR(r.date)}</p>
+        <div class="space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500 uppercase">Total a Receber ${getPeriodShortName()}</span>
+            <span class="text-lg font-bold text-emerald-600">${formatBRL(total)}</span>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
+            ${list.length ? list.map(r => `
+              <div class="flex items-center justify-between p-4">
+                <div>
+                  <p class="text-sm font-semibold">${r.person} — ${r.description}</p>
+                  <p class="text-xs text-slate-500">${formatDateBR(r.date)}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-bold text-emerald-600">${formatBRL(r.amount)}</span>
+                  <button onclick="toggleReceivable('${r.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold ${r.received ? 'bg-slate-100 dark:bg-slate-800' : 'bg-emerald-600 text-white'}">${r.received ? 'Recebido' : 'Receber'}</button>
+                </div>
               </div>
-              <div class="flex items-center gap-2">
-                <span class="text-sm font-bold text-emerald-600">${formatBRL(r.amount)}</span>
-                <button onclick="toggleReceivable('${r.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold ${r.received ? 'bg-slate-100 dark:bg-slate-800' : 'bg-emerald-600 text-white'}">${r.received ? 'Recebido' : 'Receber'}</button>
-              </div>
-            </div>
-          `).join('') : '<p class="p-6 text-sm text-slate-500 text-center">Nenhum rateio a receber cadastrado.</p>'}
+            `).join('') : `<p class="p-6 text-sm text-slate-500 text-center">Nenhum rateio a receber neste período (${getPeriodLabel()}).</p>`}
+          </div>
         </div>
       `;
     }
 
     function renderAccounts(el) {
+      const periodTxs = filterItemsByPeriod(state.transactions);
+      const pName = getPeriodShortName();
       el.innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          ${state.accounts.map(a => `
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
-              <p class="text-sm font-bold">${a.name}</p>
-              <p class="text-xs text-slate-500">${a.type}</p>
-              <p class="text-2xl font-bold mt-3">${formatBRL(a.initialBalance)}</p>
-            </div>
-          `).join('')}
+          ${state.accounts.map(a => {
+            const aTxs = periodTxs.filter(t => t.accountId === a.id);
+            const inc = aTxs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.userAmount ?? t.amount), 0);
+            const exp = aTxs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.userAmount ?? t.amount), 0);
+            return `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-2">
+                <div>
+                  <p class="text-sm font-bold">${a.name}</p>
+                  <p class="text-xs text-slate-500">${a.type}</p>
+                </div>
+                <p class="text-2xl font-bold">${formatBRL(a.initialBalance)}</p>
+                <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-between text-[11px] font-semibold">
+                  <span class="text-emerald-600">Ent. ${pName}: ${formatBRL(inc)}</span>
+                  <span class="text-rose-600">Saí. ${pName}: ${formatBRL(exp)}</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
         </div>
       `;
     }
 
     function renderCards(el) {
+      const periodTxs = filterItemsByPeriod(state.transactions);
+      const pName = getPeriodShortName();
       el.innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          ${state.cards.length ? state.cards.map(c => `
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
-              <p class="text-sm font-bold">${c.name}</p>
-              <p class="text-xs text-slate-500">Fechamento dia ${c.closingDay} • Vencimento dia ${c.dueDay}</p>
-              <p class="text-xl font-bold mt-3">Limite: ${formatBRL(c.limit)}</p>
-            </div>
-          `).join('') : '<p class="text-sm text-slate-500">Nenhum cartão cadastrado.</p>'}
+          ${state.cards.length ? state.cards.map(c => {
+            const used = periodTxs.filter(t => t.cardId === c.id && t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+            return `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-2">
+                <p class="text-sm font-bold">${c.name}</p>
+                <p class="text-xs text-slate-500">Fechamento dia ${c.closingDay} • Vencimento dia ${c.dueDay}</p>
+                <p class="text-xl font-bold">Limite: ${formatBRL(c.limit)}</p>
+                <p class="text-xs font-semibold text-rose-600">Gastos ${pName}: ${formatBRL(used)}</p>
+              </div>
+            `;
+          }).join('') : '<p class="text-sm text-slate-500">Nenhum cartão cadastrado.</p>'}
         </div>
       `;
     }
@@ -1519,14 +1537,14 @@
     }
 
     // =========================================================================
-    // 9. MANUAL COMPLETO (ATUALIZADO v1.7)
+    // 9. MANUAL COMPLETO (ATUALIZADO v1.8)
     // =========================================================================
     const MANUAL_SECTIONS = [
       { title: '1. O que são Transferências?', icon: 'arrow-left-right', content: 'Transferência é quando o dinheiro apenas muda de uma conta sua para outra (ex.: Itaú → Nubank ou pagar a fatura do cartão). Isso não entra como receita nem como despesa nos gráficos nem no saldo do mês.' },
       { title: '2. Menu de Ações e Pagamento/Recebimento Detalhado', icon: 'mouse-pointer-click', content: 'Na <strong>Visão Geral</strong> e em <strong>Lançamentos</strong>, ao clicar em <strong>Pagar</strong>, <strong>Pago</strong>, <strong>Receber</strong> ou <strong>Recebido</strong>, abre um menu rápido. Ao escolher <strong>Confirmar Pagamento / Recebimento</strong>, você informa o <strong>Valor Real</strong>, a <strong>Data</strong>, a <strong>Hora</strong> e o <strong>Banco / Conta utilizada</strong>. Essas informações ficam salvas e aparecem sempre que você abrir o lançamento novamente.' },
       { title: '3. Despesas Fixas com Valor Variável (ex.: Conta de Luz)', icon: 'zap', content: 'No modal <strong>Novo Lançamento</strong>, marque <strong>Fixa Mensal</strong> e depois <strong>Valor variável (estimado)</strong>. Os 12 meses ficam com o selo <em>Estimado</em>. Quando a conta chegar antes de você pagar, clique no botão <strong>Pagar</strong> → <strong>Definir / Editar Valor e Data</strong> para atualizar o valor real.' },
       { title: '4. Rateio / Divisão de Despesas (A Receber)', icon: 'users', content: 'Ao registrar uma despesa, ative <strong>Dividir despesa com alguém (Rateio)</strong>. Escolha dividir meio a meio (50%), por valor fixo ou percentual. A sua parte real entra nas suas despesas do mês e a parte da outra pessoa vai automaticamente para a aba <strong>A Receber</strong>.' },
-      { title: '5. Calendário e Lançamentos por Mês, Semana, Dia e Ano', icon: 'calendar-days', content: 'Tanto no <strong>Calendário</strong> quanto em <strong>Lançamentos</strong>, você pode filtrar por <strong>Mês</strong>, <strong>Semana</strong>, <strong>Dia</strong> ou <strong>Ano</strong> (e usar o botão <strong>Hoje</strong>). As setas do topo mudam automaticamente conforme a visão ativa. No Calendário, passar o mouse sobre qualquer dia (nas visões <em>Mês</em> e <em>Semana</em>) exibe um <strong>resumo flutuante</strong> com todos os lançamentos, valores em <strong>R$</strong> e status antes mesmo de clicar.' },
+      { title: '5. Período Global (Mês, Semana, Dia e Ano) em Todas as Abas', icon: 'calendar-days', content: 'Agora a barra de período (<strong>Mês</strong>, <strong>Semana</strong>, <strong>Dia</strong>, <strong>Ano</strong> e <strong>Hoje</strong>) é <strong>global</strong> e fica fixa logo abaixo do cabeçalho em todas as abas de dados (Visão Geral, Lançamentos, Calendário, A Receber, Contas e Cartões). As setas <strong>&lt;</strong> e <strong>&gt;</strong> do topo avançam ou voltam exatamente conforme o período selecionado. No Calendário, passar o mouse sobre qualquer dia (nas visões <em>Mês</em> e <em>Semana</em>) exibe um <strong>resumo flutuante</strong> com todos os lançamentos, valores em <strong>R$</strong> e status antes mesmo de clicar.' },
       { title: '6. Gerenciador de Categorias', icon: 'tags', content: 'Clique em <strong>Gerenciar</strong> no modal Novo Lançamento ou vá em <strong>Backup & Config</strong> para adicionar, editar ou excluir categorias. Use o seletor no topo do modal para alternar entre <strong>Despesa</strong> e <strong>Receita</strong>.' },
       { title: '7. Exportação para Excel (.xlsx) e Word (.doc)', icon: 'file-spreadsheet', content: 'Em <strong>Backup & Config</strong> você encontra duas opções completas de relatório com filtros de período, tipo (<em>Receitas, Despesas e Transferências</em>) e status:<br/>• <strong>Planilha Excel (.xlsx):</strong> gera arquivo nativo do Excel (abre sem avisos de segurança), com título e subtítulo mesclados de A até H, largura automática de todas as colunas (sem texto cortado), valores em <code>R$</code> e resumo de totais no rodapé.<br/>• <strong>Relatório Word (.doc):</strong> gera um documento formatado pronto para impressão ou compartilhamento, com cabeçalho executivo, cards de resumo (Entradas, Saídas e Saldo) e tabela zebrada com cores por tipo.' },
       { title: '8. Backup, Restauração e CSV', icon: 'database', content: 'Todos os dados ficam salvos localmente no seu navegador. Use <strong>Exportar Backup (JSON)</strong> regularmente para guardar uma cópia segura ou transferir seus dados para outro dispositivo usando <strong>Importar Backup (JSON)</strong>.' }
@@ -1538,7 +1556,7 @@
       el.innerHTML = `
         <div class="max-w-4xl mx-auto">
           <div class="bg-gradient-to-br from-indigo-600 to-violet-600 rounded-2xl p-6 text-white mb-6">
-            <h3 class="text-xl font-bold">Manual Completo do FinançasPro v1.7</h3>
+            <h3 class="text-xl font-bold">Manual Completo do FinançasPro v1.8</h3>
             <p class="text-xs text-indigo-100 mt-1">Sempre atualizado a cada nova versão com todos os recursos disponíveis.</p>
             <input type="text" value="${manualSearch}" oninput="manualSearch=this.value; renderCurrentView()" placeholder="Pesquisar no manual..." class="w-full mt-4 px-4 py-2.5 rounded-xl bg-white text-slate-900 text-sm" />
           </div>
@@ -1658,7 +1676,7 @@
           </div>
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 space-y-4">
-            <h3 class="text-base font-bold">Backup & Portabilidade (v1.7)</h3>
+            <h3 class="text-base font-bold">Backup & Portabilidade (v1.8)</h3>
             <div class="flex flex-wrap gap-3">
               <button onclick="exportJSON()" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Exportar Backup (JSON)</button>
               <label class="px-4 py-2.5 rounded-xl border border-indigo-200 text-indigo-700 dark:text-indigo-300 text-sm font-semibold cursor-pointer">
@@ -1812,7 +1830,7 @@
           <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
           <head>
             <meta charset="utf-8" />
-            <title>Relatório FinançasPro v1.7</title>
+            <title>Relatório FinançasPro v1.8</title>
             <style>
               body { font-family: Calibri, Arial, sans-serif; color: #0f172a; margin: 24px; }
               table { border-collapse: collapse; width: 100%; }
@@ -1820,7 +1838,7 @@
           </head>
           <body>
             <div style="background:#312e81; color:#ffffff; padding:18px 22px; border-radius:8px; margin-bottom:16px;">
-              <h1 style="margin:0; font-size:18pt;">FinançasPro v1.7 — Relatório Financeiro</h1>
+              <h1 style="margin:0; font-size:18pt;">FinançasPro v1.8 — Relatório Financeiro</h1>
               <p style="margin:6px 0 0 0; font-size:10.5pt; color:#e0e7ff;">Período: <strong>${periodTitle}</strong> &nbsp;|&nbsp; Gerado em ${formatDateBR(formatISODate(new Date()))} &nbsp;|&nbsp; ${normalized.length} registro(s)</p>
             </div>
 
@@ -1859,7 +1877,7 @@
             </table>
 
             ${trf ? `<p style="margin-top:12px; font-size:10pt; color:#4f46e5;"><strong>Total em Transferências:</strong> ${formatBRLAlways(totalTrf)}</p>` : ''}
-            <p style="margin-top:20px; font-size:8.5pt; color:#64748b; text-align:center;">Documento gerado automaticamente pelo FinançasPro v1.7</p>
+            <p style="margin-top:20px; font-size:8.5pt; color:#64748b; text-align:center;">Documento gerado automaticamente pelo FinançasPro v1.8</p>
           </body>
           </html>
         `;
@@ -1878,7 +1896,7 @@
 
       // EXPORTAÇÃO EXCEL (.xlsx) COM TÍTULO/SUBTÍTULO MESCLADOS E AUTO-LARGURA
       const aoa = [
-        [`FinançasPro v1.7 — Relatório Financeiro (${periodTitle})`, '', '', '', '', '', '', ''],
+        [`FinançasPro v1.8 — Relatório Financeiro (${periodTitle})`, '', '', '', '', '', '', ''],
         [`Gerado em ${formatDateBR(formatISODate(new Date()))} • Total de registros: ${normalized.length}`, '', '', '', '', '', '', ''],
         [],
         ['Data', 'Tipo', 'Descrição', 'Categoria', 'Conta / Cartão', 'Valor Total (R$)', 'Sua Parte (R$)', 'Status']
