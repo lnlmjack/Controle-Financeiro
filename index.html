@@ -69,7 +69,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal Completa</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v2.1.0</span></p>
         </div>
       </div>
 
@@ -97,6 +97,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-base sm:text-lg font-bold truncate">Visão Geral</h2>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v2.1.0</p>
           </div>
         </div>
 
@@ -262,6 +263,38 @@
                 <option value="per_installment">Valor da Parcela (multiplica pelas parcelas)</option>
               </select>
             </div>
+          </div>
+        </div>
+
+        <!-- Rateio / Divisão de Despesa -->
+        <div id="tx-split-section" class="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/40 dark:bg-amber-950/20 overflow-hidden">
+          <label class="flex items-center justify-between gap-3 p-3.5 cursor-pointer">
+            <span class="flex items-center gap-2 text-sm font-semibold text-amber-800 dark:text-amber-300">
+              <i data-lucide="users" class="w-4 h-4"></i>
+              <span>Dividir despesa com alguém (Rateio)</span>
+            </span>
+            <input type="checkbox" id="tx-split-enabled" onchange="toggleSplitFields()" class="w-4 h-4 accent-amber-600 rounded" />
+          </label>
+          <div id="tx-split-fields" class="hidden px-3.5 pb-4 pt-1 space-y-3 border-t border-amber-200/70 dark:border-amber-900/50">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Nome da pessoa</label>
+                <input type="text" id="tx-split-person" placeholder="Ex.: Lucas, Maria..." class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Como dividir?</label>
+                <select id="tx-split-mode" onchange="updateSplitPreview()" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800 text-sm">
+                  <option value="50">Meio a meio (50% / 50%)</option>
+                  <option value="value">Valor fixo da outra pessoa (R$)</option>
+                  <option value="percent">Percentual da outra pessoa (%)</option>
+                </select>
+              </div>
+            </div>
+            <div id="tx-split-custom-wrapper" class="hidden">
+              <label id="tx-split-custom-label" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Valor da outra pessoa</label>
+              <input type="number" step="0.01" min="0" id="tx-split-custom-value" oninput="updateSplitPreview()" placeholder="0,00" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800 text-sm" />
+            </div>
+            <div id="tx-split-summary" class="text-xs text-slate-700 dark:text-slate-300 bg-white/80 dark:bg-slate-900/70 p-3 rounded-lg border border-amber-100 dark:border-amber-900/40 leading-relaxed"></div>
           </div>
         </div>
 
@@ -1669,111 +1702,6 @@
 
         ${bodyHtml}
       `;
-    }
-
-    document.addEventListener('input', (e) => {
-      if (e.target && e.target.id === 'tx-amount') {
-        updateInstallmentPreview();
-      }
-    });
-
-    function handleSaveTransaction(e) {
-      e.preventDefault();
-      const totalAmount = Number(document.getElementById('tx-amount').value);
-      const dateStr = document.getElementById('tx-date').value;
-      const description = document.getElementById('tx-description').value.trim();
-      const sourceRaw = document.getElementById('tx-source').value;
-      const isCard = sourceRaw.startsWith('card:');
-      const sourceId = sourceRaw.split(':')[1];
-      const category = document.getElementById('tx-category').value;
-      const subcategory = document.getElementById('tx-subcategory').value.trim();
-      const tagsRaw = document.getElementById('tx-tags').value;
-      const tags = tagsRaw ? tagsRaw.split(',').map(t => t.trim()).filter(Boolean).map(t => t.startsWith('#') ? t : `#${t}`) : [];
-      const paid = document.getElementById('tx-paid').checked;
-      const isRecurring = document.getElementById('tx-recurring').checked && txModalType !== 'transfer';
-
-      if (txModalType === 'transfer') {
-        const destId = document.getElementById('tx-dest').value.split(':')[1];
-        if (sourceId === destId) {
-          showToast('Escolha contas diferentes para transferência.', 'warning');
-          return;
-        }
-        state.transactions.push({
-          id: uid(), type: 'transfer', description, amount: totalAmount, userAmount: totalAmount,
-          date: dateStr, accountId: sourceId, destAccountId: destId, category: 'Transferência', paid
-        });
-        saveState();
-        closeModal('transaction-modal');
-        showToast('Transferência registrada!');
-        renderCurrentView();
-        return;
-      }
-
-      // Calcular rateio se ativado
-      const splitEnabled = txModalType === 'expense' && document.getElementById('tx-split-enabled').checked;
-      let otherTotal = 0, splitPerson = '';
-      if (splitEnabled) {
-        splitPerson = document.getElementById('tx-split-person').value.trim() || 'Outra Pessoa';
-        const mode = document.getElementById('tx-split-mode').value;
-        const customVal = Number(document.getElementById('tx-split-custom-value').value) || 0;
-        if (mode === '50') otherTotal = totalAmount / 2;
-        else if (mode === 'value') otherTotal = Math.min(totalAmount, customVal);
-        else otherTotal = totalAmount * (Math.min(100, Math.max(0, customVal)) / 100);
-      }
-
-      const installments = isCard && !isRecurring ? Math.max(1, parseInt(document.getElementById('tx-installments').value) || 1) : 1;
-      const repeatCount = isRecurring ? 12 : installments;
-      const groupId = repeatCount > 1 ? `grp-${uid()}` : null;
-
-      for (let i = 0; i < repeatCount; i++) {
-        const txDate = addMonthsToDateStr(dateStr, i);
-        const amountEach = isRecurring ? totalAmount : Number((totalAmount / installments).toFixed(2));
-        const otherEach = isRecurring ? otherTotal : Number((otherTotal / installments).toFixed(2));
-        const userEach = Math.max(0, Number((amountEach - otherEach).toFixed(2)));
-        const txId = uid();
-
-        const txObj = {
-          id: txId,
-          type: txModalType,
-          description,
-          amount: amountEach,
-          userAmount: userEach,
-          date: txDate,
-          category,
-          subcategory,
-          tags,
-          paid: i === 0 ? paid : false,
-          ...(isCard ? { cardId: sourceId } : { accountId: sourceId }),
-          ...(installments > 1 ? {
-            installmentGroupId: groupId,
-            installmentIndex: i + 1,
-            installmentTotal: installments,
-            totalPurchaseAmount: totalAmount
-          } : {}),
-          ...(splitEnabled && otherEach > 0 ? { split: { person: splitPerson, otherAmount: otherEach } } : {})
-        };
-        state.transactions.push(txObj);
-
-        if (splitEnabled && otherEach > 0) {
-          state.receivables.push({
-            id: uid(),
-            transactionId: txId,
-            person: splitPerson,
-            description: installments > 1 ? `${description} (${i + 1}/${installments})` : description,
-            totalPurchaseAmount: isRecurring ? totalAmount : totalAmount,
-            myShare: userEach,
-            amount: otherEach,
-            date: txDate,
-            received: false,
-            receivedAccountId: null
-          });
-        }
-      }
-
-      saveState();
-      closeModal('transaction-modal');
-      showToast(installments > 1 ? `Compra em ${installments}x lançada nas faturas!` : isRecurring ? 'Lançamento fixo criado por 12 meses!' : 'Lançamento salvo com sucesso!');
-      renderCurrentView();
     }
 
     // =========================================================================
