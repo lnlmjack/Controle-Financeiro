@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v2.2.1</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v2.2.2</title>
   <!-- Fonte Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -54,7 +54,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v2.2.1</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v2.2.2</span></p>
         </div>
       </div>
 
@@ -79,7 +79,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-base sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v2.2.1</p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v2.2.2</p>
           </div>
         </div>
 
@@ -324,9 +324,12 @@
     </div>
   </div>
 
+  <!-- Tooltip flutuante de prévia do Calendário (Desktop Hover) -->
+  <div id="calendar-hover-tooltip" class="hidden fixed z-[80] w-72 max-w-[90vw] pointer-events-none bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-3.5 text-xs transition-opacity duration-150"></div>
+
   <script>
     // =========================================================================
-    // FINANÇAS PRO v2.2.1 — ESTADO, STORAGE E DADOS
+    // FINANÇAS PRO v2.2.2 — ESTADO, STORAGE E DADOS
     // =========================================================================
     const STORAGE_KEY = 'financaspro_data_v1';
 
@@ -700,6 +703,7 @@
 
     function switchTab(tabId) {
       currentTab = tabId;
+      hideCalendarTooltip();
       const item = NAV_ITEMS.find(i => i.id === tabId);
       document.getElementById('page-title').textContent = item ? item.label : 'FinançasPro';
       renderNavigation();
@@ -748,6 +752,7 @@
 
     function renderCurrentView() {
       destroyCharts();
+      hideCalendarTooltip();
       const container = document.getElementById('main-content');
       container.className = 'flex-1 p-4 lg:p-8 pb-28 lg:pb-12 max-w-[1440px] w-full mx-auto animate-view';
 
@@ -1463,8 +1468,60 @@
     }
 
     // =========================================================================
-    // 2.5 CALENDÁRIO FINANCEIRO (MÊS, SEMANA, DIA, ANO + FILTROS)
+    // 2.5 CALENDÁRIO FINANCEIRO (MÊS, SEMANA, DIA, ANO + FILTROS + HOVER PREVIEW)
     // =========================================================================
+    function showCalendarTooltip(event, iso) {
+      const tip = document.getElementById('calendar-hover-tooltip');
+      if (!tip) return;
+      const dayTxs = getFilteredCalendarItems(iso, iso);
+      if (!dayTxs.length) {
+        tip.classList.add('hidden');
+        return;
+      }
+      const tot = calcPeriodTotals(dayTxs);
+      const rows = dayTxs.slice(0, 6).map(tx => {
+        const cls = tx.type === 'income' ? 'text-emerald-600' : tx.type === 'transfer' ? 'text-indigo-600' : 'text-rose-600';
+        const sign = tx.type === 'income' ? '+' : tx.type === 'transfer' ? '⇄' : '-';
+        return `
+          <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-100 dark:border-slate-800 last:border-0">
+            <span class="truncate font-medium text-slate-700 dark:text-slate-200">${tx.description}${tx.isEstimated ? ' <em class="text-[10px] text-amber-600">(Est.)</em>' : ''}</span>
+            <span class="font-bold whitespace-nowrap ${cls}">${sign} ${formatBRL(tx.userAmount ?? tx.amount)}</span>
+          </div>
+        `;
+      }).join('');
+      const extra = dayTxs.length > 6 ? `<p class="text-[10px] text-slate-400 pt-1">+${dayTxs.length - 6} outro(s) lançamento(s) — clique para ver todos</p>` : '';
+
+      tip.innerHTML = `
+        <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-slate-200 dark:border-slate-700">
+          <span class="font-bold text-slate-900 dark:text-white">${formatDateBR(iso)}</span>
+          <span class="font-extrabold ${tot.net >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatBRL(tot.net)}</span>
+        </div>
+        <div>${rows}</div>
+        ${extra}
+      `;
+      tip.classList.remove('hidden');
+      moveCalendarTooltip(event);
+    }
+
+    function moveCalendarTooltip(event) {
+      const tip = document.getElementById('calendar-hover-tooltip');
+      if (!tip || tip.classList.contains('hidden')) return;
+      const pad = 14;
+      const w = tip.offsetWidth || 288;
+      const h = tip.offsetHeight || 160;
+      let left = event.clientX + pad;
+      let top = event.clientY + pad;
+      if (left + w > window.innerWidth - 10) left = event.clientX - w - pad;
+      if (top + h > window.innerHeight - 10) top = event.clientY - h - pad;
+      tip.style.left = `${Math.max(8, left)}px`;
+      tip.style.top = `${Math.max(8, top)}px`;
+    }
+
+    function hideCalendarTooltip() {
+      const tip = document.getElementById('calendar-hover-tooltip');
+      if (tip) tip.classList.add('hidden');
+    }
+
     function setCalendarView(view) { calendarView = view; renderCurrentView(); }
     function setCalendarFilter(f) { calendarFilter = f; renderCurrentView(); }
 
@@ -1490,6 +1547,7 @@
     }
 
     function openCalendarDay(dateStr) {
+      hideCalendarTooltip();
       const [y, m, d] = dateStr.split('-').map(Number);
       calendarFocusDate = new Date(y, m - 1, d);
       calendarView = 'day';
@@ -1576,7 +1634,7 @@
           const dayTxs = periodTxs.filter(tx => tx.date === iso);
           const isToday = iso === todayISO;
           cells += `
-            <div onclick="openCalendarDay('${iso}')" class="min-h-[92px] p-1.5 sm:p-2 border-b border-r border-slate-100 dark:border-slate-800 hover:bg-indigo-50/40 cursor-pointer transition flex flex-col gap-1">
+            <div onclick="openCalendarDay('${iso}')" onmouseenter="showCalendarTooltip(event, '${iso}')" onmousemove="moveCalendarTooltip(event)" onmouseleave="hideCalendarTooltip()" class="min-h-[92px] p-1.5 sm:p-2 border-b border-r border-slate-100 dark:border-slate-800 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/20 cursor-pointer transition flex flex-col gap-1">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center ${isToday ? 'bg-indigo-600 text-white' : 'text-slate-700 dark:text-slate-300'}">${day}</span>
                 ${dayTxs.length ? `<span class="text-[10px] text-slate-400 font-semibold">${dayTxs.length}</span>` : ''}
@@ -2095,7 +2153,7 @@
       { title: '1. O que são Transferências?', icon: 'arrow-left-right', content: 'Transferência é quando o dinheiro apenas muda de uma conta sua para outra (ex.: Itaú → Nubank ou pagar a fatura do cartão). Isso não entra como receita nem como despesa nos gráficos.' },
       { title: '2. Despesas Fixas com Valor Variável (ex.: Conta de Luz)', icon: 'zap', content: 'No modal Novo Lançamento, marque <strong>Fixa Mensal</strong> e depois <strong>Valor variável (estimado)</strong>. Os 12 meses ficam com o selo <em>Estimado</em>. Quando a conta chegar <strong>antes de você pagar</strong>, clique em <strong>Valor</strong> (na Visão Geral ou Calendário) ou no ícone de <strong>lápis</strong> (em Lançamentos) para informar o valor exato — ela continua como <em>Pendente</em> e perde o selo <em>Estimado</em>. Na hora de pagar, clique em <strong>Pagar</strong> e confirme data, hora e banco.' },
       { title: '3. Compras Parceladas (ex.: Geladeira 7x de R$ 500)', icon: 'layers', content: 'Marque <strong>Parcelado</strong>, escolha <code>7</code> parcelas e informe se o valor digitado é o <strong>Valor Total</strong> (R$ 3.500) ou o <strong>Valor da Parcela</strong> (R$ 500).' },
-      { title: '4. Calendário com Filtros (Mês, Semana, Dia e Ano)', icon: 'calendar-days', content: 'Use a aba <strong>Calendário</strong> e os filtros <strong>Todos, A Pagar, A Receber, Receitas, Despesas e Transferências</strong>.' },
+      { title: '4. Calendário com Filtros e Prévia ao Passar o Mouse', icon: 'calendar-days', content: 'Use a aba <strong>Calendário</strong> e os filtros <strong>Todos, A Pagar, A Receber, Receitas, Despesas e Transferências</strong>. Na visão <strong>Mês</strong> no computador, passe o mouse sobre qualquer dia com movimentações para ver uma prévia rápida com o saldo e os itens daquele dia sem precisar clicar.' },
       { title: '5. Gerenciador de Categorias', icon: 'tags', content: 'Clique em <strong>Gerenciar</strong> no modal Novo Lançamento ou vá em <strong>Backup & Config</strong> para adicionar, editar ou excluir categorias.' }
     ];
 
@@ -2105,7 +2163,7 @@
       el.innerHTML = `
         <div class="max-w-4xl mx-auto">
           <div class="bg-gradient-to-br from-indigo-600 to-violet-600 rounded-2xl p-6 text-white mb-6">
-            <h3 class="text-xl font-bold">Manual Completo do FinançasPro v2.2.1</h3>
+            <h3 class="text-xl font-bold">Manual Completo do FinançasPro v2.2.2</h3>
             <input type="text" value="${manualSearch}" oninput="manualSearch=this.value; renderCurrentView()" placeholder="Pesquisar no manual..." class="w-full mt-4 px-4 py-2.5 rounded-xl bg-white text-slate-900 text-sm" />
           </div>
           <div class="space-y-3">
@@ -2227,7 +2285,7 @@
           </div>
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 space-y-4">
-            <h3 class="text-base font-bold">Backup & Portabilidade (v2.2.1)</h3>
+            <h3 class="text-base font-bold">Backup & Portabilidade (v2.2.2)</h3>
             <div class="flex flex-wrap gap-3">
               <button onclick="exportJSON()" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Exportar Backup (JSON)</button>
               <label class="px-4 py-2.5 rounded-xl border border-indigo-200 text-indigo-700 dark:text-indigo-300 text-sm font-semibold cursor-pointer">
