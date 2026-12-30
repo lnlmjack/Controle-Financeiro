@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v2.0</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v2.1</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -123,7 +123,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v2.0</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v2.1</span></p>
         </div>
       </div>
 
@@ -148,7 +148,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-base sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v2.0</p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v2.1</p>
           </div>
         </div>
 
@@ -407,7 +407,7 @@
 
   <script>
     // =========================================================================
-    // FINANÇAS PRO v2.0 — ESTADO, STORAGE E PERÍODO GLOBAL
+    // FINANÇAS PRO v2.1 — ESTADO, STORAGE E PERÍODO GLOBAL
     // =========================================================================
     const STORAGE_KEY = 'financaspro_data_v1';
 
@@ -781,7 +781,7 @@
       const sourceName = tx.cardId
         ? (state.cards.find(c => c.id === tx.cardId)?.name || 'Cartão')
         : (state.accounts.find(a => a.id === tx.accountId)?.name || 'Conta');
-      const colorClass = isIncome ? 'text-emerald-600' : isTransfer ? 'text-indigo-600' : 'text-rose-600';
+      const colorClass = isIncome ? 'text-blue-600' : isTransfer ? 'text-emerald-600' : 'text-rose-600';
       const sign = isIncome ? '+' : isTransfer ? '⇄' : '-';
       const statusLabel = tx.paid ? (isIncome ? 'Recebido' : 'Pago') : (isIncome ? 'Receber' : 'Pagar');
       const statusBtnClass = tx.paid
@@ -824,8 +824,8 @@
             <!-- Lista de Recebimentos -->
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden min-w-0">
               <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                <h3 class="text-sm font-bold text-emerald-600">Recebimentos (${incomeList.length})</h3>
-                <span class="text-xs font-bold text-emerald-600">${formatBRL(inc)}</span>
+                <h3 class="text-sm font-bold text-blue-600">Recebimentos (${incomeList.length})</h3>
+                <span class="text-xs font-bold text-blue-600">${formatBRL(inc)}</span>
               </div>
               <div class="divide-y divide-slate-100 dark:divide-slate-800">
                 ${incomeList.length ? incomeList.map(txRowHTML).join('') : `<p class="p-6 text-center text-sm text-slate-500">Nenhum recebimento neste período.</p>`}
@@ -847,7 +847,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
               <p class="text-xs font-semibold text-slate-500">Receitas</p>
-              <p class="text-2xl font-bold text-emerald-600 mt-1">${formatBRL(inc)}</p>
+              <p class="text-2xl font-bold text-blue-600 mt-1">${formatBRL(inc)}</p>
             </div>
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
               <p class="text-xs font-semibold text-slate-500">Despesas</p>
@@ -878,7 +878,7 @@
       document.getElementById('generic-modal-body').innerHTML = `
         <div class="space-y-3">
           <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm space-y-1.5">
-            <p><span class="text-slate-500">Valor:</span> <strong class="float-right ${isIncome ? 'text-emerald-600' : 'text-rose-600'}">${formatBRLAlways(val)}</strong></p>
+            <p><span class="text-slate-500">Valor:</span> <strong class="float-right ${isIncome ? 'text-blue-600' : 'text-rose-600'}">${formatBRLAlways(val)}</strong></p>
             <p><span class="text-slate-500">Vencimento:</span> <strong class="float-right">${formatDateBR(tx.date)}</strong></p>
             <p><span class="text-slate-500">Status:</span> <strong class="float-right">${statusText}</strong></p>
             ${paidDateInfo}
@@ -1073,7 +1073,7 @@
             </div>
             <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
               <span class="text-slate-500 font-medium">Receitas</span>
-              <span class="font-bold text-emerald-600">${formatBRL(totalInc)}</span>
+              <span class="font-bold text-blue-600">${formatBRL(totalInc)}</span>
             </div>
             <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
               <span class="text-slate-500 font-medium">Despesas</span>
@@ -1110,7 +1110,7 @@
             const isInc = t.type === 'income';
             const isTrf = t.type === 'transfer';
             const sign = isInc ? '+' : isTrf ? '⇄' : '-';
-            const col = isInc ? 'text-emerald-600' : isTrf ? 'text-indigo-600' : 'text-rose-600';
+            const col = isInc ? 'text-blue-600' : isTrf ? 'text-emerald-600' : 'text-rose-600';
             return `
               <div class="flex items-center justify-between gap-2">
                 <span class="truncate text-slate-600 dark:text-slate-300">${t.description}</span>
@@ -1152,9 +1152,9 @@
         const isInc = t.type === 'income';
         const isTrf = t.type === 'transfer';
         const cls = isInc
-          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+          ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300'
           : isTrf
-            ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300'
+            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
             : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300';
         const sign = isInc ? '+' : isTrf ? '⇄' : '-';
         return `<div class="text-[10px] font-bold px-1.5 py-0.5 rounded truncate ${cls}">${sign} ${formatBRL(val)}</div>`;
@@ -1223,7 +1223,7 @@
                 <h4 class="text-sm font-bold capitalize">${name}</h4>
                 <span class="text-[11px] text-slate-500">${mTxs.length} reg.</span>
               </div>
-              <p class="text-xs font-semibold text-emerald-600">+ ${formatBRL(inc)}</p>
+              <p class="text-xs font-semibold text-blue-600">+ ${formatBRL(inc)}</p>
               <p class="text-xs font-semibold text-rose-600">- ${formatBRL(exp)}</p>
             </div>
           `;
@@ -1300,7 +1300,7 @@
         const active = t === type;
         btn.className = `py-2 rounded-lg text-sm font-semibold transition ${
           active
-            ? (t === 'expense' ? 'bg-rose-600 text-white shadow-xs' : t === 'income' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-indigo-600 text-white shadow-xs')
+            ? (t === 'expense' ? 'bg-rose-600 text-white shadow-xs' : t === 'income' ? 'bg-blue-600 text-white shadow-xs' : 'bg-emerald-600 text-white shadow-xs')
             : 'text-slate-600 dark:text-slate-300'
         }`;
       });
@@ -2098,7 +2098,7 @@
             <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Add</button>
           </form>
           <div>
-            <p class="text-xs font-bold text-rose-600 mb-2">Despesas</p>
+            <p class="text-xs font-bold text-blue-600 mb-2">Receitas</p>
             <div class="flex flex-wrap gap-1.5">
               ${expCats.map(c => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-medium">${c} <button onclick="removeCategory('expense', '${c}')" class="text-rose-500 font-bold">×</button></span>`).join('')}
             </div>
@@ -2187,7 +2187,7 @@
       el.innerHTML = `
         <div class="space-y-6">
           <div>
-            <h3 class="text-lg font-bold">Backup & Portabilidade (v2.0)</h3>
+            <h3 class="text-lg font-bold">Backup & Portabilidade (v2.1)</h3>
             <p class="text-xs text-slate-500">Cada opção abaixo explica exatamente o que faz antes de você clicar.</p>
           </div>
 
@@ -2268,7 +2268,7 @@
           title: '1. Visão Geral (Tela Inicial)',
           what: 'É o painel principal do FinançasPro. Ele mostra rapidamente o que você tem a receber e o que você tem a pagar no período selecionado, além do saldo geral.',
           steps: [
-            'No topo da tela, você vê duas listas lado a lado: <strong>Recebimentos</strong> (em verde) e <strong>Despesas</strong> (em vermelho).',
+            'No topo da tela, você vê duas listas lado a lado: <strong>Recebimentos</strong> (em azul) e <strong>Despesas</strong> (em vermelho).',
             'Cada linha mostra a <strong>descrição</strong>, a <strong>data/vencimento</strong>, a <strong>categoria</strong>, a <strong>conta ou cartão</strong> e o <strong>valor em R$</strong>.',
             'Logo abaixo das listas ficam os 3 cards de resumo: <strong>Receitas</strong>, <strong>Despesas</strong> e <strong>Saldo do Período</strong> (Receitas − Despesas).',
             'Você pode clicar direto nos botões <strong>Pagar / Pago / Receber / Recebido</strong> ou no ícone de <strong>lixeira</strong> sem precisar sair da Visão Geral.'
@@ -2280,7 +2280,7 @@
           what: 'Permite registrar qualquer entrada (Receita), saída (Despesa) ou movimentação entre suas próprias contas (Transferência).',
           steps: [
             'Clique em <strong>Novo Lançamento</strong> no menu lateral esquerdo (no celular, clique no botão redondo <strong>+</strong> no canto inferior direito).',
-            'Escolha o tipo: <strong>Despesa</strong> (vermelho), <strong>Receita</strong> (verde) ou <strong>Transferência</strong> (azul).',
+            'Escolha o tipo: <strong>Despesa</strong> (vermelho), <strong>Receita</strong> (azul) ou <strong>Transferência</strong> (verde).',
             'Informe o <strong>Valor (R$)</strong> e a <strong>Data / Vencimento</strong>.',
             'Digite a <strong>Descrição</strong> (ex.: Aluguel, Salário, Supermercado).',
             'Selecione a <strong>Conta ou Cartão</strong> de onde sai ou onde entra o dinheiro e a <strong>Categoria</strong> (se não existir, clique em <strong>Gerenciar</strong> ao lado).',
@@ -2396,7 +2396,7 @@
         },
         {
           icon: 'settings',
-          title: '13. Backup, Exportações e Configurações (v2.0)',
+          title: '13. Backup, Exportações e Configurações (v2.1)',
           what: 'Protege seus dados e gera relatórios prontos para abrir no Excel, Word ou outros programas.',
           steps: [
             '<strong>Exportar Backup (JSON):</strong> salva <em>tudo</em> o que existe no app em um arquivo <code>.json</code> para você guardar como cópia de segurança.',
@@ -2432,7 +2432,7 @@
         <div class="space-y-5">
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h3 class="text-lg font-bold">Manual Completo — FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v2.0</span></h3>
+              <h3 class="text-lg font-bold">Manual Completo — FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v2.1</span></h3>
               <p class="text-xs text-slate-500 mt-0.5">Explicação detalhada e passo a passo de cada item e função do programa.</p>
             </div>
             <div class="flex items-center gap-2 w-full sm:w-auto">
@@ -2502,8 +2502,16 @@
             <label class="block text-xs font-semibold text-slate-500 mb-1.5">O que incluir no relatório?</label>
             <div class="grid grid-cols-1 gap-2">
               <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-sm">
-                <input type="checkbox" id="xls-inc" checked class="w-4 h-4 accent-emerald-600 rounded" />
-                <span class="font-semibold text-emerald-600">Receitas</span>
+                <input type="checkbox" id="xls-inc" checked class="w-4 h-4 accent-blue-600 rounded" />
+                <span class="font-semibold text-blue-600">Receitas</span>
+              </label>
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-sm">
+                <input type="checkbox" id="xls-exp" checked class="w-4 h-4 accent-rose-600 rounded" />
+                <span class="font-semibold text-rose-600">Despesas</span>
+              </label>
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-sm">
+                <input type="checkbox" id="xls-trf" checked class="w-4 h-4 accent-emerald-600 rounded" />
+                <span class="font-semibold text-emerald-600">Transferências</span>
               </label>
               <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-sm">
                 <input type="checkbox" id="xls-exp" checked class="w-4 h-4 accent-rose-600 rounded" />
@@ -2595,7 +2603,7 @@
       if (format === 'doc') {
         const rowsHtml = normalized.map((r, i) => {
           const bg = i % 2 === 0 ? '#ffffff' : '#f8fafc';
-          const typeColor = r.type === 'income' ? '#059669' : r.type === 'expense' ? '#dc2626' : '#4f46e5';
+          const typeColor = r.type === 'income' ? '#2563eb' : r.type === 'expense' ? '#dc2626' : '#059669';
           const sign = r.type === 'income' ? '+' : r.type === 'expense' ? '-' : '⇄';
           return `
             <tr style="background:${bg};">
@@ -2614,7 +2622,7 @@
           <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
           <head>
             <meta charset="utf-8" />
-            <title>Relatório FinançasPro v2.0</title>
+            <title>Relatório FinançasPro v2.1</title>
             <style>
               body { font-family: Calibri, Arial, sans-serif; color: #0f172a; margin: 24px; }
               table { border-collapse: collapse; width: 100%; }
@@ -2622,7 +2630,7 @@
           </head>
           <body>
             <div style="background:#312e81; color:#ffffff; padding:18px 22px; border-radius:8px; margin-bottom:16px;">
-              <h1 style="margin:0; font-size:18pt;">FinançasPro v2.0 — Relatório Financeiro</h1>
+              <h1 style="margin:0; font-size:18pt;">FinançasPro v2.1 — Relatório Financeiro</h1>
               <p style="margin:6px 0 0 0; font-size:10.5pt; color:#e0e7ff;">Período: <strong>${periodTitle}</strong> &nbsp;|&nbsp; Gerado em ${formatDateBR(formatISODate(new Date()))} &nbsp;|&nbsp; ${normalized.length} registro(s)</p>
             </div>
 
@@ -2660,8 +2668,8 @@
               </tbody>
             </table>
 
-            ${trf ? `<p style="margin-top:12px; font-size:10pt; color:#4f46e5;"><strong>Total em Transferências:</strong> ${formatBRLAlways(totalTrf)}</p>` : ''}
-            <p style="margin-top:20px; font-size:8.5pt; color:#64748b; text-align:center;">Documento gerado automaticamente pelo FinançasPro v2.0</p>
+            ${trf ? `<p style="margin-top:12px; font-size:10pt; color:#059669;"><strong>Total em Transferências:</strong> ${formatBRLAlways(totalTrf)}</p>` : ''}
+            <p style="margin-top:20px; font-size:8.5pt; color:#64748b; text-align:center;">Documento gerado automaticamente pelo FinançasPro v2.1</p>
           </body>
           </html>
         `;
@@ -2680,7 +2688,7 @@
 
       // EXPORTAÇÃO EXCEL (.xlsx) COM TÍTULO/SUBTÍTULO MESCLADOS E AUTO-LARGURA
       const aoa = [
-        [`FinançasPro v2.0 — Relatório Financeiro (${periodTitle})`, '', '', '', '', '', '', ''],
+        [`FinançasPro v2.1 — Relatório Financeiro (${periodTitle})`, '', '', '', '', '', '', ''],
         [`Gerado em ${formatDateBR(formatISODate(new Date()))} • Total de registros: ${normalized.length}`, '', '', '', '', '', '', ''],
         [],
         ['Data', 'Tipo', 'Descrição', 'Categoria', 'Conta / Cartão', 'Valor Total (R$)', 'Sua Parte (R$)', 'Status']
