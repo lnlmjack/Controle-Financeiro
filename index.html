@@ -2246,7 +2246,8 @@
     // =========================================================================
     // 10. GERENCIADOR DE CATEGORIAS (CRUD) & CONFIGURAÇÕES / BACKUP
     // =========================================================================
-    function openCategoriesModal() {
+    function openCategoriesModal(selectedType = 'expense') {
+      const isIncome = selectedType === 'income';
       const renderList = (type) => getCategories(type).map((cat, idx) => `
         <div class="flex items-center justify-between gap-2 py-2 border-b border-slate-100 dark:border-slate-800 last:border-0">
           <span class="text-sm font-medium">${cat}</span>
@@ -2261,24 +2262,77 @@
       document.getElementById('generic-modal-body').innerHTML = `
         <div class="space-y-5">
           <form onsubmit="addCategory(event)" class="flex gap-2">
-            <select id="cat-new-type" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
-              <option value="expense">Despesa</option>
-              <option value="income">Receita</option>
+            <select id="cat-new-type" onchange="openCategoriesModal(this.value)" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+              <option value="expense" ${!isIncome ? 'selected' : ''}>Despesa</option>
+              <option value="income" ${isIncome ? 'selected' : ''}>Receita</option>
             </select>
-            <input id="cat-new-name" required placeholder="Nova categoria..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            <input id="cat-new-name" required placeholder="Nova categoria de ${isIncome ? 'receita' : 'despesa'}..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
             <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Add</button>
           </form>
           <div>
-            <h4 class="text-xs font-bold uppercase text-rose-600 mb-2">Categorias de Despesa</h4>
-            <div>${renderList('expense')}</div>
-          </div>
-          <div>
-            <h4 class="text-xs font-bold uppercase text-emerald-600 mb-2">Categorias de Receita</h4>
-            <div>${renderList('income')}</div>
+            <h4 class="text-xs font-bold uppercase ${isIncome ? 'text-emerald-600' : 'text-rose-600'} mb-2">Categorias de ${isIncome ? 'Receita' : 'Despesa'}</h4>
+            <div>${renderList(selectedType)}</div>
           </div>
         </div>
       `;
       document.getElementById('generic-modal').classList.remove('hidden');
+    }
+
+    function addCategory(e) {
+      e.preventDefault();
+      const type = document.getElementById('cat-new-type').value;
+      const name = document.getElementById('cat-new-name').value.trim();
+      if (!name) return;
+      const list = getCategories(type);
+      if (list.includes(name)) { showToast('Essa categoria já existe.', 'warning'); return; }
+      list.push(name);
+      saveState();
+      showToast('Categoria adicionada!');
+      openCategoriesModal(type);
+      const txSel = document.getElementById('tx-category');
+      if (txSel && txModalType === type) txSel.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function renameCategory(type, idx) {
+      const list = getCategories(type);
+      const oldName = list[idx];
+      document.getElementById('generic-modal-title').textContent = `Editar Categoria`;
+      document.getElementById('generic-modal-body').innerHTML = `
+        <form onsubmit="handleRenameCategory(event, '${type}', ${idx})" class="space-y-4">
+          <input id="cat-edit-name" required value="${oldName}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
+          <div class="flex gap-2">
+            <button type="button" onclick="openCategoriesModal('${type}')" class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Voltar</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Salvar</button>
+          </div>
+        </form>
+      `;
+    }
+
+    function handleRenameCategory(e, type, idx) {
+      e.preventDefault();
+      const list = getCategories(type);
+      const oldName = list[idx];
+      const newName = document.getElementById('cat-edit-name').value.trim();
+      if (!newName) return;
+      list[idx] = newName;
+      state.transactions.forEach(tx => { if (tx.category === oldName) tx.category = newName; });
+      if (state.budgets && state.budgets[oldName] !== undefined) {
+        state.budgets[newName] = state.budgets[oldName];
+        delete state.budgets[oldName];
+      }
+      saveState();
+      showToast('Categoria renomeada!');
+      openCategoriesModal(type);
+      renderCurrentView();
+    }
+
+    function deleteCategory(type, idx) {
+      const list = getCategories(type);
+      if (list.length <= 1) { showToast('Mantenha pelo menos 1 categoria.', 'warning'); return; }
+      list.splice(idx, 1);
+      saveState();
+      showToast('Categoria excluída.', 'info');
+      openCategoriesModal(type);
     }
 
     function addCategory(e) {
