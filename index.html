@@ -8,7 +8,7 @@
   <!-- Fonte Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -17,7 +17,10 @@
         darkMode: 'class',
         theme: {
           extend: {
-            fontFamily: { sans: ['Inter', 'sans-serif'] }
+            fontFamily: {
+              sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+              display: ['Plus Jakarta Sans', 'Inter', 'sans-serif']
+            }
           }
         }
       };
@@ -30,7 +33,71 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
-    body { font-family: 'Inter', sans-serif; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      letter-spacing: -0.011em;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    h1, h2, h3, h4 {
+      letter-spacing: -0.025em;
+      font-weight: 700;
+    }
+
+    /* Paleta Bege Elegante para o Modo Claro (substitui o branco chapado) */
+    html.light body {
+      background-color: #f6f3ed !important;
+      color: #2c2825 !important;
+    }
+    html.light aside,
+    html.light header,
+    html.light nav.lg\:hidden,
+    html.light main .bg-white,
+    html.light #generic-modal > div,
+    html.light #transaction-modal > div,
+    html.light #confirm-modal > div,
+    html.light #mobile-more-modal > div,
+    html.light #calendar-hover-tooltip {
+      background-color: #fffdf9 !important;
+      border-color: #e6dfd3 !important;
+    }
+    html.light header {
+      background-color: rgba(255, 253, 249, 0.90) !important;
+      border-bottom-color: #e6dfd3 !important;
+    }
+    html.light main .bg-white {
+      box-shadow: 0 2px 10px rgba(74, 63, 47, 0.04) !important;
+    }
+    html.light .bg-slate-50,
+    html.light .bg-slate-100 {
+      background-color: #efeae0 !important;
+    }
+    html.light .border-slate-100,
+    html.light .border-slate-200,
+    html.light .border-slate-200\/80 {
+      border-color: #e6dfd3 !important;
+    }
+    html.light .text-slate-500,
+    html.light .text-slate-600 {
+      color: #6b6258 !important;
+    }
+    html.light input,
+    html.light select,
+    html.light textarea {
+      background-color: #f8f5ef !important;
+      border-color: #dfd7c8 !important;
+      color: #2c2825 !important;
+    }
+
+    /* Refinamento de contraste elegante no Modo Escuro */
+    html.dark body {
+      background-color: #0d111a !important;
+      color: #eceef4 !important;
+    }
+    html.dark h1, html.dark h2, html.dark h3, html.dark h4 {
+      color: #f5f6fa;
+    }
+
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
