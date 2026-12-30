@@ -2336,13 +2336,14 @@
     function renderManual(el) {
       const sections = [
         {
-          title: '1. Visão Geral (Painel Principal — v2.5)',
+          title: '1. Visão Geral (Painel Principal — v3.0)',
           what: 'É a tela inicial do FinançasPro. Logo no topo, ela exibe quatro listas lado a lado no computador (e empilhadas no celular): Recebimentos (azul), Despesas (vermelho), A Receber (azul) e A Pagar (vermelho). Abaixo das listas ficam os 3 cards de resumo: Receitas, Despesas e Saldo do Período.',
           steps: [
             'Use a barra global de período (Mês / Semana / Dia / Ano / Hoje) ou as setas < e > no topo para escolher qual período deseja analisar.',
             'Na coluna Recebimentos (azul), acompanhe tudo que entra no período (salário, freelance, bônus). Clique no botão Receber / Recebido para abrir as opções de confirmação ou na lixeira para excluir.',
             'Na coluna Despesas (vermelho), acompanhe seus gastos do período. Clique em Pagar / Pago para informar valor real, data, hora e banco utilizado, ou edite/exclua o lançamento.',
-            'Na coluna A Receber (âmbar), veja rapidamente o dinheiro que outras pessoas te devem (empréstimos ou rateios) no período. Clique em Receber / Recebido para alternar o status diretamente.',
+            'Na coluna A Receber (azul), veja rapidamente o dinheiro que outras pessoas te devem (empréstimos ou rateios) no período. Clique em Receber / Recebido para alternar o status diretamente.',
+            'Na coluna A Pagar (vermelho), acompanhe rapidamente as contas e dívidas que você precisa pagar para outras pessoas no período. Clique em Pagar / Pago para alternar o status diretamente.',
             'Confira os cards abaixo para ver o total de Receitas, Despesas e o Saldo do Período (Receitas menos Despesas).'
           ]
         },
@@ -2397,27 +2398,40 @@
           ]
         },
         {
-          title: '7. Calendário (Mês / Semana / Dia / Ano + Prévia ao Passar o Mouse)',
-          what: 'Mostra seus lançamentos diretamente nos dias do calendário com valores em R$ e cores padronizadas: azul para Receitas, vermelho para Despesas e verde para Transferências.',
+          title: '7. Calendário (Mês / Semana / Dia / Ano + A Receber e A Pagar + Prévia)',
+          what: 'Mostra TODOS os seus compromissos diretamente nos dias do calendário — incluindo Lançamentos, A Receber e A Pagar — com valores em R$ e cores padronizadas: azul para Receitas e A Receber, vermelho para Despesas e A Pagar, e verde para Transferências.',
           steps: [
             'Alterne entre as visões Mês, Semana, Dia e Ano usando os botões no topo.',
             'No computador, passe o mouse sobre qualquer dia nas visões Mês e Semana para ver o resumo flutuante (descrição e valores em R$) antes mesmo de clicar.',
+            'Os itens de A Receber aparecem automaticamente em azul (+) e os de A Pagar em vermelho (-) no dia do vencimento.',
             'Clique em um dia para abrir a visão detalhada daquele dia (com botões de Pagar/Receber/Excluir).',
-            'Na visão Ano, clique em qualquer mês para pular direto para ele.'
+            'Na visão Ano, clique em qualquer mês para pular direto para ele e ver o resumo mensal somando Receitas + A Receber e Despesas + A Pagar.'
           ]
         },
         {
           title: '8. A Receber (Diferença entre Receita e A Receber)',
-          what: 'Receita (azul) é o seu ganho real (salário, freelance, rendimentos). Já "A Receber" (âmbar) é o dinheiro que outras pessoas te devem (empréstimos ou rateios). Ele fica separado para não inflar seu salário/ganhos do mês.',
+          what: 'Receita (azul) é o seu ganho real (salário, freelance, rendimentos). Já "A Receber" (também em azul para seguir o padrão de recebíveis) é o dinheiro que outras pessoas te devem (empréstimos ou rateios). Ele fica separado para não inflar seu salário/ganhos do mês, mas aparece tanto na Visão Geral quanto no Calendário.',
           steps: [
             'Clique em "+ Novo A Receber" para registrar manualmente um valor que alguém te deve.',
             'Preencha a Pessoa, Descrição, Categoria (ex.: Empréstimo, Rateio, Reembolso, Venda), Valor (R$) e Data.',
-            'Para adicionar ou remover categorias de A Receber, clique em "Gerenciar" ao lado do campo Categoria ou acesse Backup & Config → Gerenciar Categorias.',
-            'Quando a pessoa te pagar, clique em "Receber" para marcar como "Recebido".'
+            'Para adicionar ou remover categorias de A Receber, clique em "Gerenciar" ou acesse Backup & Config → Gerenciar Categorias.',
+            'O registro aparece automaticamente no Calendário (em azul) na data escolhida.',
+            'Quando a pessoa te pagar, clique em "Receber" para marcar como "Recebido" (ou clique novamente para voltar para Pendente).'
           ]
         },
         {
-          title: '9. Contas Bancárias',
+          title: '9. A Pagar (Contas e Dívidas com Terceiros — Novo na v2.5 / v3.0)',
+          what: 'Funciona como o espelho do "A Receber", mas em vermelho/rose: serve para registrar valores que você deve para outras pessoas ou serviços específicos (ex.: empréstimos, rateios que você deve, serviços), mantendo esses compromissos organizados separadamente das suas despesas recorrentes, mas exibidos também na Visão Geral e no Calendário.',
+          steps: [
+            'No menu lateral (ou menu "Mais" no celular), clique em "A Pagar".',
+            'Clique em "+ Novo A Pagar" e preencha Pessoa / Credor, Descrição, Categoria (ex.: Empréstimo, Rateio, Serviço, Compra, Outros), Valor (R$) e Data.',
+            'O compromisso é exibido automaticamente na coluna "A Pagar" da Visão Geral e no Calendário (em vermelho) na data de vencimento.',
+            'Quando você quitar o valor, clique em "Pagar" para confirmar o pagamento (muda para "Pago"). Se precisar desfazer, clique novamente em "Pago" → "Voltar para Pendente".',
+            'Para excluir definitivamente, clique no ícone de lixeira ou abra o menu de ações e clique em "Excluir Registro".'
+          ]
+        },
+        {
+          title: '10. Contas Bancárias',
           what: 'Gerencia suas contas (Conta Corrente, Poupança, Dinheiro, Investimento) e calcula o saldo atual automaticamente com base no saldo inicial + receitas pagas - despesas pagas e transferências.',
           steps: [
             'Clique em "+ Nova Conta" para cadastrar um banco ou carteira, escolhendo nome, tipo, cor e saldo inicial.',
@@ -2425,7 +2439,7 @@
           ]
         },
         {
-          title: '10. Cartões de Crédito',
+          title: '11. Cartões de Crédito',
           what: 'Controla seus cartões de crédito, exibindo a fatura do período, o limite total, a barra percentual de uso do limite e os dias de fechamento e vencimento.',
           steps: [
             'Clique em "+ Novo Cartão" e informe nome, limite (R$), cor, dia de fechamento e dia de vencimento.',
@@ -2434,15 +2448,19 @@
           ]
         },
         {
-          title: '11. Metas Financeiras',
-          what: 'Ajuda a acompanhar objetivos como Reserva de Emergência, viagens ou compras grandes, mostrando o valor atual, o objetivo, a barra de progresso (%) e quanto ainda falta.',
+          title: '12. Metas Financeiras (Acrescentar Valor e Relatório por Conta — Novo na v3.0)',
+          what: 'Ajuda a acompanhar objetivos como Reserva de Emergência, viagens ou compras grandes. Além de mostrar o valor atual, o objetivo e a barra de progresso (%), agora permite somar novos depósitos diretamente na meta e ver um relatório completo dizendo em qual conta ou banco o dinheiro está guardado.',
           steps: [
             'Clique em "+ Nova Meta" para definir o nome, valor atual (R$), objetivo (R$) e cor.',
-            'Sempre que guardar mais dinheiro, clique no lápis da meta para atualizar o "Valor Atual".'
+            'Para somar mais dinheiro a uma meta sem precisar fazer contas de cabeça, clique no botão verde "Acrescentar valor" dentro do card da meta.',
+            'Informe o Valor a acrescentar (R$), a Data do depósito, em qual Conta / Banco o dinheiro está guardado (ex.: Nubank Caixinha, Itaú, Tesouro) e uma Observação opcional (ex.: sobra do salário, 13º).',
+            'Ao clicar em "Somar na Meta", o valor é somado automaticamente ao saldo atual da meta e fica registrado no histórico.',
+            'Para consultar todos os detalhes, clique no botão "Relatório" (ou clique sobre o título/barra da meta): o relatório mostra o resumo de quanto está guardado em cada conta/banco e a lista completa de depósitos por data.',
+            'Se precisar remover algum depósito lançado por engano, clique no ícone de lixeira ao lado dele dentro do relatório: o valor será automaticamente subtraído do saldo atual da meta.'
           ]
         },
         {
-          title: '12. Investimentos',
+          title: '13. Investimentos',
           what: 'Acompanha seu patrimônio aplicado (Renda Fixa, Ações, FIIs, Cripto, Fundos), comparando o Total Aplicado com o Valor Atual e calculando automaticamente o lucro/prejuízo e a rentabilidade (%).',
           steps: [
             'Clique em "+ Novo Ativo" para cadastrar o nome, tipo, valor aplicado e valor atual.',
@@ -2450,25 +2468,35 @@
           ]
         },
         {
-          title: '13. Backup & Configurações (Exportar, Importar e Categorias)',
-          what: 'Reúne as ferramentas para proteger seus dados, transferir para outro aparelho, gerar planilhas/relatórios e gerenciar categorias.',
+          title: '14. Sincronização Automática em Tempo Real (Notebook, Celular e Outros Computadores)',
+          what: 'Todos os seus dados (Lançamentos, Recebimentos, Despesas, A Receber, A Pagar, Contas, Cartões, Metas e depósitos, Investimentos e Categorias) ficam salvos na nuvem em tempo real. Tudo o que você fizer em um aparelho aparece automaticamente em qualquer outro computador ou celular que abrir o mesmo link.',
           steps: [
-            'Exportar Backup (JSON): baixa uma cópia completa de TUDO (contas, cartões, lançamentos, categorias, metas e investimentos). Guarde esse arquivo em segurança.',
-            'Importar Backup (JSON): restaura um arquivo .json exportado anteriormente (útil ao trocar de celular ou computador).',
+            'Confira o indicador de status ao lado da versão "v3.0" (no menu lateral no computador ou no topo no celular).',
+            'Quando estiver escrito "Sincronizado" (em verde), o app está conectado e espelhando seus dados em tempo real.',
+            'Quando você adiciona, edita ou exclui algo, o status muda rapidamente para "Salvando..." (em âmbar) e volta para "Sincronizado" (em verde).',
+            'Você não precisa mais exportar e importar backup manualmente para usar no celular ou em outro notebook — basta abrir o mesmo link.'
+          ]
+        },
+        {
+          title: '15. Backup & Configurações (Exportar, Importar e Categorias)',
+          what: 'Reúne as ferramentas para manter cópias de segurança extras no seu aparelho, gerar planilhas/relatórios e gerenciar categorias.',
+          steps: [
+            'Exportar Backup (JSON): baixa uma cópia completa de TUDO (contas, cartões, lançamentos, categorias, metas, depósitos e investimentos). Guarde esse arquivo em segurança.',
+            'Importar Backup (JSON): restaura um arquivo .json exportado anteriormente.',
             'Exportar CSV: gera uma tabela simples separada por ponto e vírgula (;) para abrir em qualquer editor de planilhas.',
             'Planilha Excel (.xlsx): gera um arquivo nativo do Microsoft Excel pronto para filtros e somas.',
             'Relatório Word (.doc): gera um documento formatado para imprimir ou enviar.',
-            'Gerenciar Categorias: permite adicionar ou remover categorias de Despesas, Receitas e A Receber.',
+            'Gerenciar Categorias: permite adicionar ou remover categorias de Despesas, Receitas, A Receber e A Pagar.',
             'Zona de Manutenção: "Carregar Exemplos" restaura dados demonstrativos e "Zerar Dados" apaga lançamentos, metas e investimentos.'
           ]
         },
         {
-          title: '14. Tema Claro/Escuro, Modo Privacidade e Código de Cores',
+          title: '16. Tema Claro/Escuro, Modo Privacidade e Código de Cores',
           what: 'Atalhos no canto superior direito para personalizar a visualização e proteger suas informações em locais públicos.',
           steps: [
             'Ícone de olho (Modo Privacidade): oculta todos os valores em R$ (exibe R$ •••••). Clique novamente para mostrar.',
             'Ícone de lua/sol (Tema): alterna entre o Modo Claro (bege elegante) e o Modo Escuro.',
-            'Padrão de cores em todo o programa: Azul = Receitas/Recebimentos | Vermelho = Despesas | Verde = Transferências | Âmbar = A Receber.'
+            'Padrão de cores em todo o programa: Azul = Receitas / Recebimentos / A Receber | Vermelho = Despesas / A Pagar | Verde = Transferências e Metas concluídas/depósitos.'
           ]
         }
       ];
@@ -2484,9 +2512,9 @@
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-            <h3 class="text-lg font-bold">Manual Completo do FinançasPro v3.0</h3>
-            <p class="text-xs text-slate-500">Pesquise abaixo para tirar dúvidas passo a passo sobre qualquer recurso.</p>
-          </div>
+              <h3 class="text-lg font-bold">Manual Completo do FinançasPro v3.0</h3>
+              <p class="text-xs text-slate-500">Pesquise abaixo para tirar dúvidas passo a passo sobre qualquer recurso.</p>
+            </div>
             <input
               type="text"
               placeholder="Buscar no manual..."
