@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v2.1</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v2.2</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -123,7 +123,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v2.1</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v2.2</span></p>
         </div>
       </div>
 
@@ -148,7 +148,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v2.1</p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v2.2</p>
           </div>
         </div>
 
@@ -407,7 +407,7 @@
 
   <script>
     // =========================================================================
-    // FINANÇAS PRO v2.1 — ESTADO, STORAGE E PERÍODO GLOBAL
+    // FINANÇAS PRO v2.2 — ESTADO, STORAGE E PERÍODO GLOBAL
     // =========================================================================
     const STORAGE_KEY = 'financaspro_data_v1';
 
@@ -525,7 +525,8 @@
         settings: { theme: 'light', privacy: false },
         categories: {
           expense: [...DEFAULT_CATEGORIES.expense],
-          income: [...DEFAULT_CATEGORIES.income]
+          income: [...DEFAULT_CATEGORIES.income],
+          receivable: [...DEFAULT_CATEGORIES.receivable]
         },
         accounts: [
           { id: 'acc-1', name: 'Nubank', type: 'Conta Corrente', initialBalance: 2450.00, color: '#8b5cf6' },
@@ -819,13 +820,15 @@
       const list = filterByGlobalPeriod(state.transactions).sort((a, b) => a.date.localeCompare(b.date));
       const incomeList = list.filter(t => t.type === 'income');
       const expenseList = list.filter(t => t.type === 'expense');
+      const receivableList = filterByGlobalPeriod(state.receivables).sort((a, b) => a.date.localeCompare(b.date));
       const inc = incomeList.reduce((s, t) => s + Number(t.userAmount ?? t.amount), 0);
       const exp = expenseList.reduce((s, t) => s + Number(t.userAmount ?? t.amount), 0);
+      const recTotal = receivableList.reduce((s, r) => s + Number(r.amount), 0);
       const bal = inc - exp;
 
       el.innerHTML = `
         <div class="space-y-6">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <!-- Lista de Recebimentos -->
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden min-w-0">
               <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
@@ -845,6 +848,33 @@
               </div>
               <div class="divide-y divide-slate-100 dark:divide-slate-800">
                 ${expenseList.length ? expenseList.map(txRowHTML).join('') : `<p class="p-6 text-center text-sm text-slate-500">Nenhuma despesa neste período.</p>`}
+              </div>
+            </div>
+
+            <!-- Lista de A Receber -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden min-w-0">
+              <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="text-sm font-bold text-amber-600">A Receber (${receivableList.length})</h3>
+                <span class="text-xs font-bold text-amber-600">${formatBRL(recTotal)}</span>
+              </div>
+              <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${receivableList.length ? receivableList.map(r => `
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 px-3.5 sm:px-4 py-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                    <div class="min-w-0 flex-1">
+                      <p class="text-sm font-semibold truncate">${r.person} — <span class="font-medium text-slate-600 dark:text-slate-300">${r.description}</span></p>
+                      <p class="text-[11px] text-slate-500 truncate">${formatDateBR(r.date)}${r.category ? ` • ${r.category}` : ''}</p>
+                    </div>
+                    <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800/60">
+                      <span class="text-sm font-bold ${r.received ? 'text-emerald-600' : 'text-amber-600'} whitespace-nowrap">${formatBRL(r.amount)}</span>
+                      <div class="flex items-center gap-1.5">
+                        <button onclick="toggleReceivable('${r.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${r.received ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">${r.received ? 'Recebido' : 'Receber'}</button>
+                        <button onclick="deleteReceivable('${r.id}')" title="Excluir" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+                          <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                `).join('') : `<p class="p-6 text-center text-sm text-slate-500">Nenhum valor a receber neste período.</p>`}
               </div>
             </div>
           </div>
@@ -1268,12 +1298,14 @@
       }
 
       el.innerHTML = `
-        <div class="space-y-2">
-          <div class="grid grid-cols-7 gap-2 text-center text-xs font-bold text-slate-500 pb-1">
-            ${weekdays.map(w => `<div>${w}</div>`).join('')}
-          </div>
-          <div class="grid grid-cols-7 gap-2">
-            ${cells}
+        <div class="space-y-2 overflow-x-auto pb-2">
+          <div class="min-w-[640px]">
+            <div class="grid grid-cols-7 gap-2 text-center text-xs font-bold text-slate-500 pb-1">
+              ${weekdays.map(w => `<div>${w}</div>`).join('')}
+            </div>
+            <div class="grid grid-cols-7 gap-2">
+              ${cells}
+            </div>
           </div>
         </div>
       `;
@@ -1443,6 +1475,7 @@
               id: `rec-${Date.now()}-${i}`,
               person: splitPerson,
               description: label,
+              category: 'Rateio',
               amount: Number(otherShare.toFixed(2)),
               date: iso,
               received: false
@@ -2165,7 +2198,7 @@
       el.innerHTML = `
         <div class="space-y-6">
           <div>
-            <h3 class="text-lg font-bold">Backup & Portabilidade (v2.1)</h3>
+            <h3 class="text-lg font-bold">Backup & Portabilidade (v2.2)</h3>
             <p class="text-xs text-slate-500">Cada opção abaixo possui uma explicação rápida do que faz antes de você clicar.</p>
           </div>
 
@@ -2311,7 +2344,7 @@
         </tr>`;
       }).join('');
       const html = `<html><head><meta charset="utf-8"></head><body>
-        <h2>Relatório FinançasPro v2.1</h2>
+        <h2>Relatório FinançasPro v2.2</h2>
         <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;font-size:12px;">
           <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th>Status</th></tr></thead>
           <tbody>${rows}</tbody>
@@ -2349,23 +2382,157 @@
 
     function renderManual(el) {
       const sections = [
-        { title: '1. Visão Geral (v2.1)', body: 'Mostra as listas de Recebimentos (azul) e Despesas (vermelho) logo no topo, seguidas pelos cards de resumo de Receitas, Despesas e Saldo do período.' },
-        { title: '2. Lançamentos', body: 'Lista completa do período selecionado com busca por descrição/categoria e filtros por tipo (Receita, Despesa, Transferência) e status (Pago/Pendente).' },
-        { title: '3. Calendário (Mês / Semana / Dia / Ano)', body: 'Exibe os lançamentos diretamente nos dias com valores em R$. Passe o mouse sobre qualquer dia nas visões Mês e Semana para ver a prévia antes de clicar.' },
-        { title: '4. A Receber', body: 'Registre valores que outras pessoas te devem (empréstimos ou rateios) com categorias próprias.' },
-        { title: '5. Contas e Cartões', body: 'Gerencie saldos bancários, limites de cartão, faturas do período e datas de fechamento/vencimento com adicionar, editar e excluir.' },
-        { title: '6. Metas e Investimentos', body: 'Acompanhe o progresso das suas metas financeiras e a rentabilidade dos seus ativos.' },
-        { title: '7. Backup & Configurações', body: 'Exporte e importe backups em JSON, baixe planilhas CSV/Excel (.xlsx), relatórios Word (.doc) e gerencie categorias.' }
+        {
+          title: '1. Visão Geral (Painel Principal — v2.2)',
+          what: 'É a tela inicial do FinançasPro. Logo no topo, ela exibe três listas lado a lado no notebook/computador (e empilhadas no celular): Recebimentos (em azul), Despesas (em vermelho) e A Receber (em âmbar). Abaixo das listas ficam os 3 cards de resumo: Receitas, Despesas e Saldo do Período.',
+          steps: [
+            'Use a barra global de período (Mês / Semana / Dia / Ano / Hoje) ou as setas < e > no topo para escolher qual período deseja analisar.',
+            'Na coluna Recebimentos (azul), acompanhe tudo que entra no período (salário, freelance, bônus). Clique no botão Receber / Recebido para abrir as opções de confirmação ou na lixeira para excluir.',
+            'Na coluna Despesas (vermelho), acompanhe seus gastos do período. Clique em Pagar / Pago para informar valor real, data, hora e banco utilizado, ou edite/exclua o lançamento.',
+            'Na coluna A Receber (âmbar), veja rapidamente o dinheiro que outras pessoas te devem (empréstimos ou rateios) no período. Clique em Receber / Recebido para alternar o status diretamente.',
+            'Confira os cards abaixo para ver o total de Receitas, Despesas e o Saldo do Período (Receitas menos Despesas).'
+          ]
+        },
+        {
+          title: '2. Novo Lançamento (Despesa, Receita e Transferência)',
+          what: 'É o botão principal "+ Novo Lançamento" (na barra lateral no computador ou botão flutuante + no celular). Ele permite registrar qualquer movimentação financeira.',
+          steps: [
+            'Escolha o tipo no topo do formulário: Despesa (vermelho — dinheiro que sai), Receita (azul — dinheiro que entra para você) ou Transferência (verde — movimentar dinheiro entre suas próprias contas sem afetar seus ganhos ou gastos reais).',
+            'Informe o Valor Total (R$), a Data / Vencimento e uma Descrição clara (ex.: Aluguel, Salário, Mercado).',
+            'Escolha a Conta ou Cartão de origem. Se for Transferência, escolha também a Conta de Destino.',
+            'Selecione a Categoria (ou clique em "Gerenciar" ao lado para criar/remover categorias na hora) e, se quiser, preencha uma Subcategoria opcional.',
+            'Marque "Pago / Recebido" se a movimentação já aconteceu. Deixe desmarcado se ainda vai vencer.'
+          ]
+        },
+        {
+          title: '3. Fixa Mensal, Valor Variável (Estimado) e Parcelamento Inteligente',
+          what: 'Recursos dentro do modal "+ Novo Lançamento" para automatizar contas recorrentes (como internet, aluguel e luz) e compras parceladas (de 2x até 48x).',
+          steps: [
+            'Para contas fixas (ex.: Aluguel ou Netflix), marque "Fixa Mensal". O app criará automaticamente os próximos 12 meses.',
+            'Se o valor muda todo mês (ex.: Conta de Luz ou Água), marque também "Valor variável (estimado)". Os próximos meses receberão o selo "Estimado" para você ajustar o valor exato quando a fatura chegar.',
+            'Para compras parceladas (ex.: Geladeira em 10x), marque "Parcelado". Escolha o número de parcelas (2 a 48) e informe se o valor digitado é o Valor Total (o app divide) ou o Valor da Parcela (o app multiplica).'
+          ]
+        },
+        {
+          title: '4. Rateio / Divisão de Despesas',
+          what: 'Permite dividir uma despesa com outra pessoa diretamente ao cadastrá-la. O app calcula automaticamente a sua parte e já cria um registro pendente na aba "A Receber".',
+          steps: [
+            'Ao cadastrar uma Despesa, ative "Dividir despesa com alguém (Rateio)".',
+            'Digite o Nome da pessoa e escolha como dividir: Meio a meio (50% / 50%), Valor fixo da outra pessoa (R$) ou Percentual da outra pessoa (%).',
+            'Confira o resumo automático ("Sua parte" e "Outra pessoa — vai p/ A Receber") e clique em Salvar Lançamento.'
+          ]
+        },
+        {
+          title: '5. Ações Rápidas: Pagar, Pago, Receber, Recebido, Editar e Excluir',
+          what: 'Em qualquer lançamento (na Visão Geral, em Lançamentos ou no Calendário), você pode atualizar o status, corrigir valores e datas ou excluir o registro.',
+          steps: [
+            'Clique no botão Pagar / Pago (ou Receber / Recebido) do lançamento para abrir o menu de ações.',
+            'Em "Confirmar Pagamento / Recebimento", informe o Valor Real pago, a Data, a Hora e o Banco / Conta utilizado e clique em Salvar.',
+            'Se marcou como pago por engano, abra o mesmo botão e clique em "Voltar para Pendente".',
+            'Para corrigir um valor estimado (ex.: conta de luz que chegou), clique em "Definir / Editar Valor e Data", digite o valor exato e salve.',
+            'Para apagar definitivamente, clique no ícone de lixeira (ou em "Excluir Lançamento") e confirme.'
+          ]
+        },
+        {
+          title: '6. Lançamentos (Extrato Completo e Filtros)',
+          what: 'Exibe todos os lançamentos do período selecionado em forma de lista detalhada, com ferramentas de busca e filtros rápidos.',
+          steps: [
+            'Use a barra global (Mês / Semana / Dia / Ano / Hoje) e as setas < e > para mudar o período.',
+            'Digite na caixa "Buscar por descrição ou categoria..." para encontrar qualquer conta rapidamente.',
+            'Filtre por Tipo (Todos, Receitas, Despesas, Transferências) e por Status (Todos, Pagos/Recebidos, Pendentes).',
+            'Os cards de resumo logo abaixo dos filtros atualizam automaticamente a quantidade de registros e os totais de Receitas e Despesas filtrados.'
+          ]
+        },
+        {
+          title: '7. Calendário (Mês / Semana / Dia / Ano + Prévia ao Passar o Mouse)',
+          what: 'Mostra seus lançamentos diretamente nos dias do calendário com valores em R$ e cores padronizadas: azul para Receitas, vermelho para Despesas e verde para Transferências.',
+          steps: [
+            'Alterne entre as visões Mês, Semana, Dia e Ano usando os botões no topo.',
+            'No computador, passe o mouse sobre qualquer dia nas visões Mês e Semana para ver o resumo flutuante (descrição e valores em R$) antes mesmo de clicar.',
+            'Clique em um dia para abrir a visão detalhada daquele dia (com botões de Pagar/Receber/Excluir).',
+            'Na visão Ano, clique em qualquer mês para pular direto para ele.'
+          ]
+        },
+        {
+          title: '8. A Receber (Diferença entre Receita e A Receber)',
+          what: 'Receita (azul) é o seu ganho real (salário, freelance, rendimentos). Já "A Receber" (âmbar) é o dinheiro que outras pessoas te devem (empréstimos ou rateios). Ele fica separado para não inflar seu salário/ganhos do mês.',
+          steps: [
+            'Clique em "+ Novo A Receber" para registrar manualmente um valor que alguém te deve.',
+            'Preencha a Pessoa, Descrição, Categoria (ex.: Empréstimo, Rateio, Reembolso, Venda), Valor (R$) e Data.',
+            'Para adicionar ou remover categorias de A Receber, clique em "Gerenciar" ao lado do campo Categoria ou acesse Backup & Config → Gerenciar Categorias.',
+            'Quando a pessoa te pagar, clique em "Receber" para marcar como "Recebido".'
+          ]
+        },
+        {
+          title: '9. Contas Bancárias',
+          what: 'Gerencia suas contas (Conta Corrente, Poupança, Dinheiro, Investimento) e calcula o saldo atual automaticamente com base no saldo inicial + receitas pagas - despesas pagas e transferências.',
+          steps: [
+            'Clique em "+ Nova Conta" para cadastrar um banco ou carteira, escolhendo nome, tipo, cor e saldo inicial.',
+            'Clique no ícone de lápis para editar qualquer conta ou na lixeira para excluir (é necessário manter pelo menos 1 conta cadastrada).'
+          ]
+        },
+        {
+          title: '10. Cartões de Crédito',
+          what: 'Controla seus cartões de crédito, exibindo a fatura do período, o limite total, a barra percentual de uso do limite e os dias de fechamento e vencimento.',
+          steps: [
+            'Clique em "+ Novo Cartão" e informe nome, limite (R$), cor, dia de fechamento e dia de vencimento.',
+            'Ao criar uma Despesa em "+ Novo Lançamento", selecione o cartão no campo "Conta ou Cartão" para que ela seja somada automaticamente à fatura daquele cartão.',
+            'Use o lápis para editar limites/datas ou a lixeira para excluir o cartão.'
+          ]
+        },
+        {
+          title: '11. Metas Financeiras',
+          what: 'Ajuda a acompanhar objetivos como Reserva de Emergência, viagens ou compras grandes, mostrando o valor atual, o objetivo, a barra de progresso (%) e quanto ainda falta.',
+          steps: [
+            'Clique em "+ Nova Meta" para definir o nome, valor atual (R$), objetivo (R$) e cor.',
+            'Sempre que guardar mais dinheiro, clique no lápis da meta para atualizar o "Valor Atual".'
+          ]
+        },
+        {
+          title: '12. Investimentos',
+          what: 'Acompanha seu patrimônio aplicado (Renda Fixa, Ações, FIIs, Cripto, Fundos), comparando o Total Aplicado com o Valor Atual e calculando automaticamente o lucro/prejuízo e a rentabilidade (%).',
+          steps: [
+            'Clique em "+ Novo Ativo" para cadastrar o nome, tipo, valor aplicado e valor atual.',
+            'Atualize o "Valor Atual" clicando no ícone de lápis sempre que quiser acompanhar a evolução da sua carteira.'
+          ]
+        },
+        {
+          title: '13. Backup & Configurações (Exportar, Importar e Categorias)',
+          what: 'Reúne as ferramentas para proteger seus dados, transferir para outro aparelho, gerar planilhas/relatórios e gerenciar categorias.',
+          steps: [
+            'Exportar Backup (JSON): baixa uma cópia completa de TUDO (contas, cartões, lançamentos, categorias, metas e investimentos). Guarde esse arquivo em segurança.',
+            'Importar Backup (JSON): restaura um arquivo .json exportado anteriormente (útil ao trocar de celular ou computador).',
+            'Exportar CSV: gera uma tabela simples separada por ponto e vírgula (;) para abrir em qualquer editor de planilhas.',
+            'Planilha Excel (.xlsx): gera um arquivo nativo do Microsoft Excel pronto para filtros e somas.',
+            'Relatório Word (.doc): gera um documento formatado para imprimir ou enviar.',
+            'Gerenciar Categorias: permite adicionar ou remover categorias de Despesas, Receitas e A Receber.',
+            'Zona de Manutenção: "Carregar Exemplos" restaura dados demonstrativos e "Zerar Dados" apaga lançamentos, metas e investimentos.'
+          ]
+        },
+        {
+          title: '14. Tema Claro/Escuro, Modo Privacidade e Código de Cores',
+          what: 'Atalhos no canto superior direito para personalizar a visualização e proteger suas informações em locais públicos.',
+          steps: [
+            'Ícone de olho (Modo Privacidade): oculta todos os valores em R$ (exibe R$ •••••). Clique novamente para mostrar.',
+            'Ícone de lua/sol (Tema): alterna entre o Modo Claro (bege elegante) e o Modo Escuro.',
+            'Padrão de cores em todo o programa: Azul = Receitas/Recebimentos | Vermelho = Despesas | Verde = Transferências | Âmbar = A Receber.'
+          ]
+        }
       ];
       const q = (manualSearch || '').toLowerCase();
-      const filtered = sections.filter(s => !q || s.title.toLowerCase().includes(q) || s.body.toLowerCase().includes(q));
+      const filtered = sections.filter(s => {
+        if (!q) return true;
+        return s.title.toLowerCase().includes(q)
+          || s.what.toLowerCase().includes(q)
+          || s.steps.some(st => st.toLowerCase().includes(q));
+      });
 
       el.innerHTML = `
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="text-lg font-bold">Manual do FinançasPro v2.1</h3>
-              <p class="text-xs text-slate-500">Pesquise abaixo para tirar dúvidas sobre qualquer recurso.</p>
+              <h3 class="text-lg font-bold">Manual Completo do FinançasPro v2.2</h3>
+              <p class="text-xs text-slate-500">Pesquise abaixo para tirar dúvidas passo a passo sobre qualquer recurso.</p>
             </div>
             <input
               type="text"
@@ -2376,12 +2543,22 @@
             />
           </div>
           <div class="space-y-3">
-            ${filtered.map(s => `
-              <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
+            ${filtered.length ? filtered.map(s => `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-3">
                 <h4 class="text-sm font-bold text-indigo-600 dark:text-indigo-400">${s.title}</h4>
-                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">${s.body}</p>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"><strong class="text-slate-800 dark:text-slate-100">O que é:</strong> ${s.what}</p>
+                <div class="space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <p class="text-[11px] font-bold uppercase tracking-wide text-slate-400">Como usar (passo a passo)</p>
+                  <ul class="list-disc pl-5 space-y-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    ${s.steps.map(st => `<li>${st}</li>`).join('')}
+                  </ul>
+                </div>
               </div>
-            `).join('')}
+            `).join('') : `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-slate-200/80 dark:border-slate-800">
+                <p class="text-sm text-slate-500">Nenhum tópico encontrado para "${manualSearch}".</p>
+              </div>
+            `}
           </div>
         </div>
       `;
