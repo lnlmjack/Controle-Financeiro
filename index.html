@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v1.8</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v1.9</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -123,7 +123,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v1.8</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v1.9</span></p>
         </div>
       </div>
 
@@ -148,7 +148,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-base sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v1.8</p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v1.9</p>
           </div>
         </div>
 
@@ -407,7 +407,7 @@
 
   <script>
     // =========================================================================
-    // FINANÇAS PRO v1.8 — ESTADO, STORAGE E PERÍODO GLOBAL
+    // FINANÇAS PRO v1.9 — ESTADO, STORAGE E PERÍODO GLOBAL
     // =========================================================================
     const STORAGE_KEY = 'financaspro_data_v1';
 
@@ -1153,242 +1153,256 @@
       const periodTxs = filterItemsByPeriod(state.transactions);
       const pName = getPeriodShortName();
       el.innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          ${state.accounts.map(a => {
-            const aTxs = periodTxs.filter(t => t.accountId === a.id);
-            const inc = aTxs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.userAmount ?? t.amount), 0);
-            const exp = aTxs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.userAmount ?? t.amount), 0);
-            return `
-              <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-2">
-                <div>
-                  <p class="text-sm font-bold">${a.name}</p>
-                  <p class="text-xs text-slate-500">${a.type}</p>
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold">Minhas Contas</h3>
+              <p class="text-xs text-slate-500">Adicione, edite ou exclua suas contas bancárias.</p>
+            </div>
+            <button onclick="openAccountModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shrink-0">+ Nova Conta</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${state.accounts.length ? state.accounts.map(a => {
+              const aTxs = periodTxs.filter(t => t.accountId === a.id);
+              const inc = aTxs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.userAmount ?? t.amount), 0);
+              const exp = aTxs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.userAmount ?? t.amount), 0);
+              return `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-3 h-3 rounded-full shrink-0" style="background:${a.color || '#6366f1'}"></span>
+                      <div class="min-w-0">
+                        <p class="text-sm font-bold truncate">${a.name}</p>
+                        <p class="text-xs text-slate-500">${a.type || 'Conta Corrente'}</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button onclick="openAccountModal('${a.id}')" title="Editar conta" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 hover:text-indigo-700 transition">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button onclick="deleteAccount('${a.id}')" title="Excluir conta" class="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 hover:bg-rose-100 transition">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <p class="text-2xl font-bold">${formatBRL(a.initialBalance)}</p>
+                  <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-between text-[11px] font-semibold">
+                    <span class="text-emerald-600">Ent. ${pName}: ${formatBRL(inc)}</span>
+                    <span class="text-rose-600">Saí. ${pName}: ${formatBRL(exp)}</span>
+                  </div>
                 </div>
-                <p class="text-2xl font-bold">${formatBRL(a.initialBalance)}</p>
-                <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-between text-[11px] font-semibold">
-                  <span class="text-emerald-600">Ent. ${pName}: ${formatBRL(inc)}</span>
-                  <span class="text-rose-600">Saí. ${pName}: ${formatBRL(exp)}</span>
-                </div>
-              </div>
-            `;
-          }).join('')}
+              `;
+            }).join('') : '<div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 text-sm text-slate-500 text-center">Nenhuma conta cadastrada. Clique em <strong>+ Nova Conta</strong> para adicionar.</div>'}
+          </div>
         </div>
       `;
+    }
+
+    function openAccountModal(id = null) {
+      const acc = id ? state.accounts.find(a => a.id === id) : null;
+      const isEdit = Boolean(acc);
+      document.getElementById('generic-modal-title').textContent = isEdit ? 'Editar Conta' : 'Nova Conta';
+      document.getElementById('generic-modal-body').innerHTML = `
+        <form onsubmit="handleSaveAccount(event, '${id || ''}')" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Nome da Conta / Banco</label>
+            <input id="acc-name" required value="${acc ? acc.name : ''}" placeholder="Ex.: Nubank, Itaú, Carteira..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1.5">Tipo</label>
+              <select id="acc-type" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                <option value="Conta Corrente" ${acc && acc.type === 'Conta Corrente' ? 'selected' : ''}>Conta Corrente</option>
+                <option value="Poupança" ${acc && acc.type === 'Poupança' ? 'selected' : ''}>Poupança</option>
+                <option value="Carteira" ${acc && acc.type === 'Carteira' ? 'selected' : ''}>Carteira (Dinheiro)</option>
+                <option value="Investimento" ${acc && acc.type === 'Investimento' ? 'selected' : ''}>Investimento</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1.5">Cor</label>
+              <input type="color" id="acc-color" value="${acc && acc.color ? acc.color : '#6366f1'}" class="w-full h-[42px] px-1 py-1 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Saldo Atual (R$)</label>
+            <input type="number" step="0.01" id="acc-balance" required value="${acc ? Number(acc.initialBalance || 0).toFixed(2) : '0.00'}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold" />
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="closeModal('generic-modal')" class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Cancelar</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">${isEdit ? 'Salvar Alterações' : 'Adicionar Conta'}</button>
+          </div>
+        </form>
+      `;
+      document.getElementById('generic-modal').classList.remove('hidden');
+      safeCreateIcons();
+    }
+
+    function handleSaveAccount(e, id) {
+      e.preventDefault();
+      const name = document.getElementById('acc-name').value.trim();
+      const type = document.getElementById('acc-type').value;
+      const color = document.getElementById('acc-color').value;
+      const initialBalance = Number(document.getElementById('acc-balance').value || 0);
+      if (!name) return;
+
+      if (id) {
+        const acc = state.accounts.find(a => a.id === id);
+        if (acc) {
+          acc.name = name;
+          acc.type = type;
+          acc.color = color;
+          acc.initialBalance = initialBalance;
+        }
+        showToast('Conta atualizada!');
+      } else {
+        state.accounts.push({ id: uid(), name, type, initialBalance, color });
+        showToast('Conta adicionada!');
+      }
+      saveState();
+      closeModal('generic-modal');
+      renderCurrentView();
+    }
+
+    function deleteAccount(id) {
+      const acc = state.accounts.find(a => a.id === id);
+      if (!acc) return;
+      showConfirm('Excluir Conta', `Deseja realmente excluir a conta "${acc.name}"?`, () => {
+        state.accounts = state.accounts.filter(a => a.id !== id);
+        saveState();
+        renderCurrentView();
+        showToast('Conta excluída.', 'info');
+      });
     }
 
     function renderCards(el) {
       const periodTxs = filterItemsByPeriod(state.transactions);
       const pName = getPeriodShortName();
       el.innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          ${state.cards.length ? state.cards.map(c => {
-            const used = periodTxs.filter(t => t.cardId === c.id && t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
-            return `
-              <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-2">
-                <p class="text-sm font-bold">${c.name}</p>
-                <p class="text-xs text-slate-500">Fechamento dia ${c.closingDay} • Vencimento dia ${c.dueDay}</p>
-                <p class="text-xl font-bold">Limite: ${formatBRL(c.limit)}</p>
-                <p class="text-xs font-semibold text-rose-600">Gastos ${pName}: ${formatBRL(used)}</p>
-              </div>
-            `;
-          }).join('') : '<p class="text-sm text-slate-500">Nenhum cartão cadastrado.</p>'}
-        </div>
-      `;
-    }
-
-    function renderGoals(el) {
-      el.innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          ${state.goals.length ? state.goals.map(g => {
-            const pct = g.target > 0 ? Math.min(100, Math.round((g.current / g.target) * 100)) : 0;
-            return `
-              <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-2">
-                <div class="flex justify-between text-sm font-bold"><span>${g.name}</span><span>${pct}%</span></div>
-                <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:${pct}%"></div></div>
-                <p class="text-xs text-slate-500">${formatBRL(g.current)} de ${formatBRL(g.target)}</p>
-              </div>
-            `;
-          }).join('') : '<p class="text-sm text-slate-500">Nenhuma meta cadastrada.</p>'}
-        </div>
-      `;
-    }
-
-    function renderInvestments(el) {
-      el.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 text-sm text-slate-500">Nenhum investimento cadastrado ainda.</div>`;
-    }
-
-    // =========================================================================
-    // AÇÕES E MODAL DE NOVO LANÇAMENTO
-    // =========================================================================
-    function openTxActionsModal(id) {
-      const tx = state.transactions.find(t => t.id === id);
-      if (!tx) return;
-      const isIncome = tx.type === 'income';
-      const actionLabel = tx.paid
-        ? 'Voltar para Pendente'
-        : (isIncome ? 'Confirmar Recebimento' : 'Confirmar Pagamento');
-
-      const paidBankName = tx.paidAccountId
-        ? (state.accounts.find(a => a.id === tx.paidAccountId)?.name || 'Conta')
-        : (tx.accountId ? (state.accounts.find(a => a.id === tx.accountId)?.name || '') : '');
-
-      const paidDetailsHtml = tx.paid && (tx.paidDate || tx.paidTime || paidBankName)
-        ? `<div class="pt-2 mt-2 border-t border-slate-200 dark:border-slate-700 space-y-1">
-             ${tx.paidDate ? `<div class="flex justify-between"><span class="text-slate-500">${isIncome ? 'Recebido em:' : 'Pago em:'}</span><strong>${formatDateBR(tx.paidDate)}${tx.paidTime ? ` às ${tx.paidTime}` : ''}</strong></div>` : ''}
-             ${paidBankName ? `<div class="flex justify-between"><span class="text-slate-500">Banco / Conta:</span><strong>${paidBankName}</strong></div>` : ''}
-           </div>`
-        : '';
-
-      document.getElementById('generic-modal-title').textContent = tx.description;
-      document.getElementById('generic-modal-body').innerHTML = `
         <div class="space-y-4">
-          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs space-y-1">
-            <div class="flex justify-between"><span class="text-slate-500">Valor:</span><strong class="${isIncome ? 'text-emerald-600' : 'text-rose-600'}">${formatBRL(tx.userAmount ?? tx.amount)}</strong></div>
-            <div class="flex justify-between"><span class="text-slate-500">Vencimento:</span><strong>${formatDateBR(tx.date)}</strong></div>
-            <div class="flex justify-between"><span class="text-slate-500">Status:</span><strong>${tx.paid ? (isIncome ? 'Recebido' : 'Pago') : 'Pendente'}</strong></div>
-            ${paidDetailsHtml}
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold">Meus Cartões de Crédito</h3>
+              <p class="text-xs text-slate-500">Adicione, edite ou exclua seus cartões e limites.</p>
+            </div>
+            <button onclick="openCardModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shrink-0">+ Novo Cartão</button>
           </div>
-
-          <div class="space-y-2">
-            ${tx.paid
-              ? `<button onclick="closeModal('generic-modal'); toggleTxPaid('${tx.id}')" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition">${actionLabel}</button>`
-              : `<button onclick="openSettleTxModal('${tx.id}')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition">${actionLabel}</button>`
-            }
-            <button onclick="openEditTxValueModal('${tx.id}')" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">
-              Definir / Editar Valor e Data
-            </button>
-            <button onclick="closeModal('generic-modal'); deleteTransaction('${tx.id}')" class="w-full py-2.5 px-4 rounded-xl border border-rose-200 dark:border-rose-900 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-semibold text-sm transition">
-              Excluir Lançamento
-            </button>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${state.cards.length ? state.cards.map(c => {
+              const used = periodTxs.filter(t => t.cardId === c.id && t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+              const pct = c.limit > 0 ? Math.min(100, Math.round((used / c.limit) * 100)) : 0;
+              return `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-3 h-3 rounded-full shrink-0" style="background:${c.color || '#6366f1'}"></span>
+                      <div class="min-w-0">
+                        <p class="text-sm font-bold truncate">${c.name}</p>
+                        <p class="text-xs text-slate-500">Fechamento dia ${c.closingDay} • Venc. dia ${c.dueDay}</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button onclick="openCardModal('${c.id}')" title="Editar cartão" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 hover:text-indigo-700 transition">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button onclick="deleteCard('${c.id}')" title="Excluir cartão" class="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 hover:bg-rose-100 transition">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <p class="text-xl font-bold">Limite: ${formatBRL(c.limit)}</p>
+                  <div class="space-y-1">
+                    <div class="flex justify-between text-xs font-semibold">
+                      <span class="text-rose-600">Gastos ${pName}: ${formatBRL(used)}</span>
+                      <span class="text-slate-500">${pct}%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                      <div class="h-full rounded-full" style="width:${pct}%; background:${c.color || '#6366f1'}"></div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('') : '<div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 text-sm text-slate-500 text-center">Nenhum cartão cadastrado. Clique em <strong>+ Novo Cartão</strong> para adicionar.</div>'}
           </div>
         </div>
+      `;
+    }
+
+    function openCardModal(id = null) {
+      const card = id ? state.cards.find(c => c.id === id) : null;
+      const isEdit = Boolean(card);
+      document.getElementById('generic-modal-title').textContent = isEdit ? 'Editar Cartão' : 'Novo Cartão';
+      document.getElementById('generic-modal-body').innerHTML = `
+        <form onsubmit="handleSaveCard(event, '${id || ''}')" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Nome do Cartão</label>
+            <input id="card-name" required value="${card ? card.name : ''}" placeholder="Ex.: Nubank Ultravioleta, Itaú Click..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1.5">Limite Total (R$)</label>
+              <input type="number" step="0.01" min="0" id="card-limit" required value="${card ? Number(card.limit || 0).toFixed(2) : '0.00'}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1.5">Cor</label>
+              <input type="color" id="card-color" value="${card && card.color ? card.color : '#6366f1'}" class="w-full h-[42px] px-1 py-1 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1.5">Dia de Fechamento</label>
+              <input type="number" min="1" max="31" id="card-closing" required value="${card ? card.closingDay : 1}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1.5">Dia de Vencimento</label>
+              <input type="number" min="1" max="31" id="card-due" required value="${card ? card.dueDay : 10}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+            </div>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="closeModal('generic-modal')" class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Cancelar</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">${isEdit ? 'Salvar Alterações' : 'Adicionar Cartão'}</button>
+          </div>
+        </form>
       `;
       document.getElementById('generic-modal').classList.remove('hidden');
       safeCreateIcons();
     }
 
-    function openSettleTxModal(id) {
-      const tx = state.transactions.find(t => t.id === id);
-      if (!tx) return;
-      const isIncome = tx.type === 'income';
-      const now = new Date();
-      const todayISO = formatISODate(now);
-      const timeNow = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      const accOpts = state.accounts.map(a => `<option value="${a.id}" ${a.id === tx.accountId ? 'selected' : ''}>${a.name}</option>`).join('');
-
-      document.getElementById('generic-modal-title').textContent = isIncome ? 'Confirmar Recebimento' : 'Confirmar Pagamento';
-      document.getElementById('generic-modal-body').innerHTML = `
-        <form onsubmit="handleSettleTx(event, '${tx.id}')" class="space-y-4">
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs">
-            <span class="font-bold text-slate-700 dark:text-slate-200 block">${tx.description}</span>
-            <span class="text-slate-500">Vencimento original: ${formatDateBR(tx.date)}</span>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Valor Real ${isIncome ? 'Recebido' : 'Pago'} (R$)</label>
-            <input type="number" step="0.01" min="0.01" id="settle-amount" value="${Number(tx.userAmount ?? tx.amount).toFixed(2)}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1.5">Data</label>
-              <input type="date" id="settle-date" value="${todayISO}" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1.5">Hora</label>
-              <input type="time" id="settle-time" value="${timeNow}" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Banco / Conta utilizada</label>
-            <select id="settle-account" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-              ${accOpts || '<option value="">Nenhuma conta cadastrada</option>'}
-            </select>
-          </div>
-          <div class="flex gap-2 pt-1">
-            <button type="button" onclick="openTxActionsModal('${tx.id}')" class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Voltar</button>
-            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Confirmar</button>
-          </div>
-        </form>
-      `;
-    }
-
-    function handleSettleTx(e, id) {
+    function handleSaveCard(e, id) {
       e.preventDefault();
-      const tx = state.transactions.find(t => t.id === id);
-      if (!tx) return;
-      const realVal = Number(document.getElementById('settle-amount').value || 0);
-      const paidDate = document.getElementById('settle-date').value;
-      const paidTime = document.getElementById('settle-time').value;
-      const paidAccountId = document.getElementById('settle-account').value;
-      if (realVal <= 0) return;
+      const name = document.getElementById('card-name').value.trim();
+      const limit = Number(document.getElementById('card-limit').value || 0);
+      const closingDay = Math.max(1, Math.min(31, Number(document.getElementById('card-closing').value || 1)));
+      const dueDay = Math.max(1, Math.min(31, Number(document.getElementById('card-due').value || 10)));
+      const color = document.getElementById('card-color').value;
+      if (!name) return;
 
-      tx.amount = realVal;
-      tx.userAmount = realVal;
-      tx.paid = true;
-      tx.isEstimated = false;
-      tx.paidDate = paidDate;
-      tx.paidTime = paidTime;
-      if (paidAccountId) tx.paidAccountId = paidAccountId;
-
+      if (id) {
+        const card = state.cards.find(c => c.id === id);
+        if (card) {
+          card.name = name;
+          card.limit = limit;
+          card.closingDay = closingDay;
+          card.dueDay = dueDay;
+          card.color = color;
+        }
+        showToast('Cartão atualizado!');
+      } else {
+        state.cards.push({ id: uid(), name, limit, closingDay, dueDay, color });
+        showToast('Cartão adicionado!');
+      }
       saveState();
       closeModal('generic-modal');
       renderCurrentView();
-      showToast(tx.type === 'income' ? 'Recebimento registrado com detalhes!' : 'Pagamento registrado com detalhes!');
     }
 
-    function openEditTxValueModal(id) {
-      const tx = state.transactions.find(t => t.id === id);
-      if (!tx) return;
-      document.getElementById('generic-modal-title').textContent = 'Editar Valor e Data';
-      document.getElementById('generic-modal-body').innerHTML = `
-        <form onsubmit="handleSaveTxValue(event, '${tx.id}')" class="space-y-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Novo Valor (R$)</label>
-            <input type="number" step="0.01" min="0.01" id="edit-tx-amount" value="${Number(tx.userAmount ?? tx.amount).toFixed(2)}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Data / Vencimento</label>
-            <input type="date" id="edit-tx-date" value="${tx.date}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-          </div>
-          <div class="flex gap-2">
-            <button type="button" onclick="openTxActionsModal('${tx.id}')" class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Voltar</button>
-            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Salvar</button>
-          </div>
-        </form>
-      `;
-    }
-
-    function handleSaveTxValue(e, id) {
-      e.preventDefault();
-      const tx = state.transactions.find(t => t.id === id);
-      if (!tx) return;
-      const newVal = Number(document.getElementById('edit-tx-amount').value || 0);
-      const newDate = document.getElementById('edit-tx-date').value;
-      if (newVal <= 0) return;
-      tx.amount = newVal;
-      tx.userAmount = newVal;
-      if (newDate) tx.date = newDate;
-      tx.isEstimated = false;
-      saveState();
-      closeModal('generic-modal');
-      renderCurrentView();
-      showToast('Valor e data atualizados!');
-    }
-
-    function toggleTxPaid(id) {
-      const tx = state.transactions.find(t => t.id === id);
-      if (!tx) return;
-      tx.paid = !tx.paid;
-      saveState();
-      renderCurrentView();
-      showToast(tx.paid ? 'Marcado como efetivado!' : 'Marcado como pendente.');
-    }
-
-    function deleteTransaction(id) {
-      showConfirm('Excluir Lançamento', 'Deseja realmente excluir este lançamento?', () => {
-        state.transactions = state.transactions.filter(t => t.id !== id);
+    function deleteCard(id) {
+      const card = state.cards.find(c => c.id === id);
+      if (!card) return;
+      showConfirm('Excluir Cartão', `Deseja realmente excluir o cartão "${card.name}"?`, () => {
+        state.cards = state.cards.filter(c => c.id !== id);
         saveState();
         renderCurrentView();
-        showToast('Lançamento excluído.', 'info');
+        showToast('Cartão excluído.', 'info');
       });
     }
 
@@ -1537,7 +1551,7 @@
     }
 
     // =========================================================================
-    // 9. MANUAL COMPLETO (ATUALIZADO v1.8)
+    // 9. MANUAL COMPLETO (ATUALIZADO v1.9)
     // =========================================================================
     const MANUAL_SECTIONS = [
       { title: '1. O que são Transferências?', icon: 'arrow-left-right', content: 'Transferência é quando o dinheiro apenas muda de uma conta sua para outra (ex.: Itaú → Nubank ou pagar a fatura do cartão). Isso não entra como receita nem como despesa nos gráficos nem no saldo do mês.' },
@@ -1546,8 +1560,9 @@
       { title: '4. Rateio / Divisão de Despesas (A Receber)', icon: 'users', content: 'Ao registrar uma despesa, ative <strong>Dividir despesa com alguém (Rateio)</strong>. Escolha dividir meio a meio (50%), por valor fixo ou percentual. A sua parte real entra nas suas despesas do mês e a parte da outra pessoa vai automaticamente para a aba <strong>A Receber</strong>.' },
       { title: '5. Período Global (Mês, Semana, Dia e Ano) em Todas as Abas', icon: 'calendar-days', content: 'Agora a barra de período (<strong>Mês</strong>, <strong>Semana</strong>, <strong>Dia</strong>, <strong>Ano</strong> e <strong>Hoje</strong>) é <strong>global</strong> e fica fixa logo abaixo do cabeçalho em todas as abas de dados (Visão Geral, Lançamentos, Calendário, A Receber, Contas e Cartões). As setas <strong>&lt;</strong> e <strong>&gt;</strong> do topo avançam ou voltam exatamente conforme o período selecionado. No Calendário, passar o mouse sobre qualquer dia (nas visões <em>Mês</em> e <em>Semana</em>) exibe um <strong>resumo flutuante</strong> com todos os lançamentos, valores em <strong>R$</strong> e status antes mesmo de clicar.' },
       { title: '6. Gerenciador de Categorias', icon: 'tags', content: 'Clique em <strong>Gerenciar</strong> no modal Novo Lançamento ou vá em <strong>Backup & Config</strong> para adicionar, editar ou excluir categorias. Use o seletor no topo do modal para alternar entre <strong>Despesa</strong> e <strong>Receita</strong>.' },
-      { title: '7. Exportação para Excel (.xlsx) e Word (.doc)', icon: 'file-spreadsheet', content: 'Em <strong>Backup & Config</strong> você encontra duas opções completas de relatório com filtros de período, tipo (<em>Receitas, Despesas e Transferências</em>) e status:<br/>• <strong>Planilha Excel (.xlsx):</strong> gera arquivo nativo do Excel (abre sem avisos de segurança), com título e subtítulo mesclados de A até H, largura automática de todas as colunas (sem texto cortado), valores em <code>R$</code> e resumo de totais no rodapé.<br/>• <strong>Relatório Word (.doc):</strong> gera um documento formatado pronto para impressão ou compartilhamento, com cabeçalho executivo, cards de resumo (Entradas, Saídas e Saldo) e tabela zebrada com cores por tipo.' },
-      { title: '8. Backup, Restauração e CSV', icon: 'database', content: 'Todos os dados ficam salvos localmente no seu navegador. Use <strong>Exportar Backup (JSON)</strong> regularmente para guardar uma cópia segura ou transferir seus dados para outro dispositivo usando <strong>Importar Backup (JSON)</strong>.' }
+      { title: '7. Gerenciamento de Contas e Cartões', icon: 'landmark', content: 'Nas abas <strong>Contas</strong> e <strong>Cartões</strong> você pode clicar em <strong>+ Nova Conta / + Novo Cartão</strong> para cadastrar, usar o ícone de <strong>lápis</strong> para editar (nome, tipo, cor, saldo/limite, fechamento e vencimento) ou a <strong>lixeira</strong> para excluir com confirmação.' },
+      { title: '8. Exportação para Excel (.xlsx) e Word (.doc)', icon: 'file-spreadsheet', content: 'Em <strong>Backup & Config</strong> você encontra duas opções completas de relatório com filtros de período, tipo (<em>Receitas, Despesas e Transferências</em>) e status:<br/>• <strong>Planilha Excel (.xlsx):</strong> gera arquivo nativo do Excel (abre sem avisos de segurança), com título e subtítulo mesclados de A até H, largura automática de todas as colunas (sem texto cortado), valores em <code>R$</code> e resumo de totais no rodapé.<br/>• <strong>Relatório Word (.doc):</strong> gera um documento formatado pronto para impressão ou compartilhamento, com cabeçalho executivo, cards de resumo (Entradas, Saídas e Saldo) e tabela zebrada com cores por tipo.' },
+      { title: '9. Backup, Restauração e CSV', icon: 'database', content: 'Todos os dados ficam salvos localmente no seu navegador. Use <strong>Exportar Backup (JSON)</strong> regularmente para guardar uma cópia segura ou transferir seus dados para outro dispositivo usando <strong>Importar Backup (JSON)</strong>.' }
     ];
 
     function renderManual(el) {
@@ -1556,7 +1571,7 @@
       el.innerHTML = `
         <div class="max-w-4xl mx-auto">
           <div class="bg-gradient-to-br from-indigo-600 to-violet-600 rounded-2xl p-6 text-white mb-6">
-            <h3 class="text-xl font-bold">Manual Completo do FinançasPro v1.8</h3>
+            <h3 class="text-xl font-bold">Manual Completo do FinançasPro v1.9</h3>
             <p class="text-xs text-indigo-100 mt-1">Sempre atualizado a cada nova versão com todos os recursos disponíveis.</p>
             <input type="text" value="${manualSearch}" oninput="manualSearch=this.value; renderCurrentView()" placeholder="Pesquisar no manual..." class="w-full mt-4 px-4 py-2.5 rounded-xl bg-white text-slate-900 text-sm" />
           </div>
@@ -1676,7 +1691,7 @@
           </div>
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 space-y-4">
-            <h3 class="text-base font-bold">Backup & Portabilidade (v1.8)</h3>
+            <h3 class="text-base font-bold">Backup & Portabilidade (v1.9)</h3>
             <div class="flex flex-wrap gap-3">
               <button onclick="exportJSON()" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Exportar Backup (JSON)</button>
               <label class="px-4 py-2.5 rounded-xl border border-indigo-200 text-indigo-700 dark:text-indigo-300 text-sm font-semibold cursor-pointer">
@@ -1830,7 +1845,7 @@
           <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
           <head>
             <meta charset="utf-8" />
-            <title>Relatório FinançasPro v1.8</title>
+            <title>Relatório FinançasPro v1.9</title>
             <style>
               body { font-family: Calibri, Arial, sans-serif; color: #0f172a; margin: 24px; }
               table { border-collapse: collapse; width: 100%; }
@@ -1838,7 +1853,7 @@
           </head>
           <body>
             <div style="background:#312e81; color:#ffffff; padding:18px 22px; border-radius:8px; margin-bottom:16px;">
-              <h1 style="margin:0; font-size:18pt;">FinançasPro v1.8 — Relatório Financeiro</h1>
+              <h1 style="margin:0; font-size:18pt;">FinançasPro v1.9 — Relatório Financeiro</h1>
               <p style="margin:6px 0 0 0; font-size:10.5pt; color:#e0e7ff;">Período: <strong>${periodTitle}</strong> &nbsp;|&nbsp; Gerado em ${formatDateBR(formatISODate(new Date()))} &nbsp;|&nbsp; ${normalized.length} registro(s)</p>
             </div>
 
@@ -1877,7 +1892,7 @@
             </table>
 
             ${trf ? `<p style="margin-top:12px; font-size:10pt; color:#4f46e5;"><strong>Total em Transferências:</strong> ${formatBRLAlways(totalTrf)}</p>` : ''}
-            <p style="margin-top:20px; font-size:8.5pt; color:#64748b; text-align:center;">Documento gerado automaticamente pelo FinançasPro v1.8</p>
+            <p style="margin-top:20px; font-size:8.5pt; color:#64748b; text-align:center;">Documento gerado automaticamente pelo FinançasPro v1.9</p>
           </body>
           </html>
         `;
@@ -1896,7 +1911,7 @@
 
       // EXPORTAÇÃO EXCEL (.xlsx) COM TÍTULO/SUBTÍTULO MESCLADOS E AUTO-LARGURA
       const aoa = [
-        [`FinançasPro v1.8 — Relatório Financeiro (${periodTitle})`, '', '', '', '', '', '', ''],
+        [`FinançasPro v1.9 — Relatório Financeiro (${periodTitle})`, '', '', '', '', '', '', ''],
         [`Gerado em ${formatDateBR(formatISODate(new Date()))} • Total de registros: ${normalized.length}`, '', '', '', '', '', '', ''],
         [],
         ['Data', 'Tipo', 'Descrição', 'Categoria', 'Conta / Cartão', 'Valor Total (R$)', 'Sua Parte (R$)', 'Status']
