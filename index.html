@@ -715,6 +715,7 @@
       const dt = new Date(currentYear, currentMonth + delta, 1);
       currentYear = dt.getFullYear();
       currentMonth = dt.getMonth();
+      calendarFocusDate = new Date(currentYear, currentMonth, 1);
       updateHeaderMonth();
       renderCurrentView();
     }
