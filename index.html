@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v2.2.0</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v2.2.1</title>
   <!-- Fonte Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -54,7 +54,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v2.2.0</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v2.2.1</span></p>
         </div>
       </div>
 
@@ -79,7 +79,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-base sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v2.2.0</p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v2.2.1</p>
           </div>
         </div>
 
@@ -190,7 +190,7 @@
           </div>
         </div>
 
-        <!-- Subcategoria (Tags removidas conforme solicitado) -->
+        <!-- Subcategoria -->
         <div id="tx-extra-meta">
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Subcategoria (opcional)</label>
           <input type="text" id="tx-subcategory" placeholder="Ex.: Delivery, Combustível, Energia..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -227,7 +227,7 @@
             <input type="checkbox" id="tx-variable-amount" class="w-4 h-4 mt-0.5 accent-amber-600 rounded" />
             <div class="text-xs leading-relaxed">
               <span class="font-bold text-amber-800 dark:text-amber-300 block">Valor variável (estimado) — ex.: Conta de Luz, Água</span>
-              <span class="text-slate-600 dark:text-slate-400">Os próximos 12 meses serão criados com o selo <strong>Estimado</strong>. Quando você clicar em <strong>Pagar</strong>, poderá informar o valor exato, data, hora e banco.</span>
+              <span class="text-slate-600 dark:text-slate-400">Os próximos 12 meses serão criados com o selo <strong>Estimado</strong>. Você pode clicar em <strong>Valor</strong> assim que a conta chegar (para atualizar antes de pagar) ou informar o valor exato na hora de <strong>Pagar</strong>.</span>
             </div>
           </label>
         </div>
@@ -296,7 +296,7 @@
     </div>
   </div>
 
-  <!-- Modal Genérico (Contas, Cartões, Metas, Investimentos, Receber, Categorias, Pagamento) -->
+  <!-- Modal Genérico (Contas, Cartões, Metas, Investimentos, Receber, Categorias, Pagamento, Definir Valor) -->
   <div id="generic-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
@@ -326,7 +326,7 @@
 
   <script>
     // =========================================================================
-    // FINANÇAS PRO v2.2.0 — ESTADO, STORAGE E DADOS
+    // FINANÇAS PRO v2.2.1 — ESTADO, STORAGE E DADOS
     // =========================================================================
     const STORAGE_KEY = 'financaspro_data_v1';
 
@@ -365,8 +365,8 @@
     let txFilters = { search: '', type: 'all', category: 'all', status: 'all', source: 'all' };
     let manualSearch = '';
 
-    let calendarView = 'month'; // 'month' | 'week' | 'day' | 'year'
-    let calendarFilter = 'all'; // 'all' | 'payable' | 'receivable' | 'income' | 'expense' | 'transfer'
+    let calendarView = 'month';
+    let calendarFilter = 'all';
     let calendarFocusDate = new Date();
 
     // =========================================================================
@@ -768,6 +768,49 @@
     }
 
     // =========================================================================
+    // DEFINIR / ATUALIZAR VALOR ANTES DE PAGAR (CONTA VARIÁVEL / ESTIMADA)
+    // =========================================================================
+    function openUpdateAmountModal(id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (!tx) return;
+      document.getElementById('generic-modal-title').textContent = 'Definir Valor Real (antes de pagar)';
+      document.getElementById('generic-modal-body').innerHTML = `
+        <form onsubmit="handleUpdateAmount(event, '${id}')" class="space-y-4">
+          <div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-xs leading-relaxed text-amber-900 dark:text-amber-200">
+            <p class="font-bold text-sm mb-0.5">${tx.description}</p>
+            A conta continuará como <strong>Pendente</strong> até você clicar em <strong>Pagar</strong>, mas perderá o selo <em>Estimado</em> e já atualizará seu saldo previsto do mês.
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Valor Exato da Fatura (R$)</label>
+            <input id="upd-amount" type="number" step="0.01" min="0.01" required value="${Number(tx.amount).toFixed(2)}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Data de Vencimento</label>
+            <input id="upd-date" type="date" required value="${tx.date}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">Salvar Valor (Manter Pendente)</button>
+        </form>
+      `;
+      document.getElementById('generic-modal').classList.remove('hidden');
+    }
+
+    function handleUpdateAmount(e, id) {
+      e.preventDefault();
+      const tx = state.transactions.find(t => t.id === id);
+      if (!tx) return;
+      const newVal = Number(document.getElementById('upd-amount').value);
+      const otherAmt = tx.split ? Number(tx.split.otherAmount) : 0;
+      tx.amount = newVal;
+      tx.userAmount = Math.max(0, Number((newVal - otherAmt).toFixed(2)));
+      tx.date = document.getElementById('upd-date').value;
+      tx.isEstimated = false;
+      saveState();
+      closeModal('generic-modal');
+      showToast('Valor real atualizado! Conta segue como Pendente.');
+      renderCurrentView();
+    }
+
+    // =========================================================================
     // 1. DASHBOARD
     // =========================================================================
     function renderDashboard(el) {
@@ -855,7 +898,7 @@
             ${upcomingTxs.length ? `
               <div class="space-y-2.5">
                 ${upcomingTxs.map(tx => `
-                  <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                  <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 gap-2">
                     <div class="min-w-0">
                       <p class="text-sm font-semibold truncate flex items-center gap-1.5">
                         <span>${tx.description}</span>
@@ -863,8 +906,9 @@
                       </p>
                       <p class="text-xs text-slate-500">${formatDateBR(tx.date)} • ${tx.category}</p>
                     </div>
-                    <div class="flex items-center gap-2 shrink-0">
+                    <div class="flex items-center gap-1.5 shrink-0">
                       <span class="text-sm font-bold text-rose-600">${formatBRL(tx.amount)}</span>
+                      <button onclick="openUpdateAmountModal('${tx.id}')" title="Definir/Editar valor antes de pagar" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-indigo-100 text-indigo-700 hover:bg-indigo-200">Valor</button>
                       <button onclick="openSettleTxModal('${tx.id}')" title="Informar pagamento" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-100 text-emerald-700 hover:bg-emerald-200">Pagar</button>
                     </div>
                   </div>
@@ -977,7 +1021,7 @@
     }
 
     // =========================================================================
-    // 2. LANÇAMENTOS + PAGAMENTO/RECEBIMENTO DETALHADO
+    // 2. LANÇAMENTOS + DEFINIR VALOR + PAGAMENTO/RECEBIMENTO DETALHADO
     // =========================================================================
     function renderTransactions(el) {
       const mk = getMonthKey(currentYear, currentMonth);
@@ -1076,6 +1120,11 @@
                           }">${tx.paid ? (tx.type === 'income' ? 'Recebido' : 'Pago') : (tx.type === 'income' ? 'Receber' : 'Pagar')}</button>
                         </td>
                         <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                          ${!tx.paid && tx.type !== 'transfer' ? `
+                            <button onclick="openUpdateAmountModal('${tx.id}')" title="Definir / Editar valor antes de pagar" class="p-1.5 rounded-lg text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 mr-1">
+                              <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                          ` : ''}
                           <button onclick="deleteTransaction('${tx.id}')" title="Excluir" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                           </button>
@@ -1171,7 +1220,7 @@
     }
 
     // =========================================================================
-    // MODAL DE LANÇAMENTO (SEM TAGS + PARCELAMENTO + VARIÁVEL + RATEIO)
+    // MODAL DE LANÇAMENTO (PARCELAMENTO + VARIÁVEL + RATEIO)
     // =========================================================================
     function openTransactionModal(presetDateStr) {
       const modal = document.getElementById('transaction-modal');
@@ -1606,8 +1655,9 @@
                       </p>
                       <p class="text-xs text-slate-500">${tx.category}${tx.paidAt ? ` • Pago em ${formatDateBR(tx.paidAt)} ${tx.paidTime || ''}` : ''}</p>
                     </div>
-                    <div class="flex items-center gap-3 shrink-0">
+                    <div class="flex items-center gap-2 shrink-0">
                       <span class="font-extrabold text-sm ${tx.type === 'income' ? 'text-emerald-600' : tx.type === 'transfer' ? 'text-indigo-600' : 'text-rose-600'}">${tx.type === 'income' ? '+' : tx.type === 'transfer' ? '⇄' : '-'} ${formatBRL(tx.userAmount ?? tx.amount)}</span>
+                      ${!tx.paid && tx.type !== 'transfer' ? `<button onclick="openUpdateAmountModal('${tx.id}')" class="text-[11px] font-semibold px-2 py-1 rounded-full bg-indigo-100 text-indigo-700 hover:bg-indigo-200">Valor</button>` : ''}
                       <button onclick="${tx.paid ? `toggleTxPaid('${tx.id}')` : `openSettleTxModal('${tx.id}')`}" class="text-[11px] font-semibold px-2.5 py-1 rounded-full ${tx.paid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${tx.paid ? 'Pago' : 'Pagar'}</button>
                     </div>
                   </div>
@@ -1654,7 +1704,6 @@
               <button onclick="setCalendarView('year')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${viewBtnCls('year')}">Ano</button>
             </div>
           </div>
-          <!-- Filtros do Calendário -->
           <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
             <span class="text-[11px] font-semibold text-slate-400 mr-1">Filtrar:</span>
             <button onclick="setCalendarFilter('all')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${filterBtnCls('all')}">Todos</button>
@@ -2044,7 +2093,7 @@
     // =========================================================================
     const MANUAL_SECTIONS = [
       { title: '1. O que são Transferências?', icon: 'arrow-left-right', content: 'Transferência é quando o dinheiro apenas muda de uma conta sua para outra (ex.: Itaú → Nubank ou pagar a fatura do cartão). Isso não entra como receita nem como despesa nos gráficos.' },
-      { title: '2. Despesas Fixas com Valor Variável (ex.: Conta de Luz)', icon: 'zap', content: 'No modal Novo Lançamento, marque <strong>Fixa Mensal</strong> e depois <strong>Valor variável (estimado)</strong>. Os 12 meses ficam com o selo <em>Estimado</em>. Quando clicar em <strong>Pagar</strong>, o app pergunta o valor real, data, hora e banco usado.' },
+      { title: '2. Despesas Fixas com Valor Variável (ex.: Conta de Luz)', icon: 'zap', content: 'No modal Novo Lançamento, marque <strong>Fixa Mensal</strong> e depois <strong>Valor variável (estimado)</strong>. Os 12 meses ficam com o selo <em>Estimado</em>. Quando a conta chegar <strong>antes de você pagar</strong>, clique em <strong>Valor</strong> (na Visão Geral ou Calendário) ou no ícone de <strong>lápis</strong> (em Lançamentos) para informar o valor exato — ela continua como <em>Pendente</em> e perde o selo <em>Estimado</em>. Na hora de pagar, clique em <strong>Pagar</strong> e confirme data, hora e banco.' },
       { title: '3. Compras Parceladas (ex.: Geladeira 7x de R$ 500)', icon: 'layers', content: 'Marque <strong>Parcelado</strong>, escolha <code>7</code> parcelas e informe se o valor digitado é o <strong>Valor Total</strong> (R$ 3.500) ou o <strong>Valor da Parcela</strong> (R$ 500).' },
       { title: '4. Calendário com Filtros (Mês, Semana, Dia e Ano)', icon: 'calendar-days', content: 'Use a aba <strong>Calendário</strong> e os filtros <strong>Todos, A Pagar, A Receber, Receitas, Despesas e Transferências</strong>.' },
       { title: '5. Gerenciador de Categorias', icon: 'tags', content: 'Clique em <strong>Gerenciar</strong> no modal Novo Lançamento ou vá em <strong>Backup & Config</strong> para adicionar, editar ou excluir categorias.' }
@@ -2056,7 +2105,7 @@
       el.innerHTML = `
         <div class="max-w-4xl mx-auto">
           <div class="bg-gradient-to-br from-indigo-600 to-violet-600 rounded-2xl p-6 text-white mb-6">
-            <h3 class="text-xl font-bold">Manual Completo do FinançasPro v2.2.0</h3>
+            <h3 class="text-xl font-bold">Manual Completo do FinançasPro v2.2.1</h3>
             <input type="text" value="${manualSearch}" oninput="manualSearch=this.value; renderCurrentView()" placeholder="Pesquisar no manual..." class="w-full mt-4 px-4 py-2.5 rounded-xl bg-white text-slate-900 text-sm" />
           </div>
           <div class="space-y-3">
@@ -2178,7 +2227,7 @@
           </div>
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 space-y-4">
-            <h3 class="text-base font-bold">Backup & Portabilidade (v2.2.0)</h3>
+            <h3 class="text-base font-bold">Backup & Portabilidade (v2.2.1)</h3>
             <div class="flex flex-wrap gap-3">
               <button onclick="exportJSON()" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Exportar Backup (JSON)</button>
               <label class="px-4 py-2.5 rounded-xl border border-indigo-200 text-indigo-700 dark:text-indigo-300 text-sm font-semibold cursor-pointer">
