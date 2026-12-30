@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v2.2.9</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v2.2.10</title>
   <!-- Fonte Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -54,7 +54,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v2.2.9</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v2.2.10</span></p>
         </div>
       </div>
 
@@ -79,17 +79,17 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-base sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v2.2.9</p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v2.2.10</p>
           </div>
         </div>
 
-        <!-- Seletor de Mês/Ano -->
+        <!-- Seletor de Período (Mês / Semana / Dia / Ano) -->
         <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 rounded-xl p-1">
-          <button onclick="changeMonth(-1)" title="Mês anterior" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+          <button id="header-prev-btn" onclick="changeMonth(-1)" title="Anterior" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
             <i data-lucide="chevron-left" class="w-4 h-4"></i>
           </button>
-          <span id="current-month-label" class="text-xs sm:text-sm font-semibold px-2 sm:px-3 min-w-[100px] sm:min-w-[130px] text-center capitalize"></span>
-          <button onclick="changeMonth(1)" title="Próximo mês" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
+          <span id="current-month-label" class="text-xs sm:text-sm font-semibold px-2 sm:px-3 min-w-[110px] sm:min-w-[140px] text-center capitalize"></span>
+          <button id="header-next-btn" onclick="changeMonth(1)" title="Próximo" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
             <i data-lucide="chevron-right" class="w-4 h-4"></i>
           </button>
         </div>
@@ -329,7 +329,7 @@
 
   <script>
     // =========================================================================
-    // FINANÇAS PRO v2.2.9 — ESTADO, STORAGE E DADOS
+    // FINANÇAS PRO v2.2.10 — ESTADO, STORAGE E DADOS
     // =========================================================================
     const STORAGE_KEY = 'financaspro_data_v1';
 
@@ -712,6 +712,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    // Única função changeMonth — respeita a visão do Calendário (Mês, Semana, Dia, Ano)
     function changeMonth(delta) {
       if (currentTab === 'calendar') {
         navigateCalendar(delta);
@@ -725,9 +726,13 @@
       renderCurrentView();
     }
 
+    // Única função updateHeaderMonth — atualiza rótulo e tooltips das setas do topo
     function updateHeaderMonth() {
       const labelEl = document.getElementById('current-month-label');
+      const prevBtn = document.getElementById('header-prev-btn');
+      const nextBtn = document.getElementById('header-next-btn');
       if (!labelEl) return;
+
       if (currentTab === 'calendar') {
         const y = calendarFocusDate.getFullYear();
         const m = calendarFocusDate.getMonth();
@@ -736,33 +741,31 @@
           const start = new Date(y, m, d - calendarFocusDate.getDay());
           const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
           labelEl.textContent = `${String(start.getDate()).padStart(2, '0')}/${String(start.getMonth() + 1).padStart(2, '0')} — ${String(end.getDate()).padStart(2, '0')}/${String(end.getMonth() + 1).padStart(2, '0')}`;
+          if (prevBtn) prevBtn.title = 'Semana anterior';
+          if (nextBtn) nextBtn.title = 'Próxima semana';
           return;
         }
         if (calendarView === 'day') {
           labelEl.textContent = formatDateBR(formatISODate(calendarFocusDate));
+          if (prevBtn) prevBtn.title = 'Dia anterior';
+          if (nextBtn) nextBtn.title = 'Próximo dia';
           return;
         }
         if (calendarView === 'year') {
           labelEl.textContent = String(y);
+          if (prevBtn) prevBtn.title = 'Ano anterior';
+          if (nextBtn) nextBtn.title = 'Próximo ano';
           return;
         }
         labelEl.textContent = monthLabel(y, m);
+        if (prevBtn) prevBtn.title = 'Mês anterior';
+        if (nextBtn) nextBtn.title = 'Próximo mês';
         return;
       }
+
       labelEl.textContent = monthLabel(currentYear, currentMonth);
-    }
-
-    function changeMonth(delta) {
-      const dt = new Date(currentYear, currentMonth + delta, 1);
-      currentYear = dt.getFullYear();
-      currentMonth = dt.getMonth();
-      calendarFocusDate = new Date(currentYear, currentMonth, 1);
-      updateHeaderMonth();
-      renderCurrentView();
-    }
-
-    function updateHeaderMonth() {
-      document.getElementById('current-month-label').textContent = monthLabel(currentYear, currentMonth);
+      if (prevBtn) prevBtn.title = 'Mês anterior';
+      if (nextBtn) nextBtn.title = 'Próximo mês';
     }
 
     function applyTheme() {
@@ -1026,56 +1029,6 @@
           </div>
         </div>
       `;
-
-      const isDark = state.settings.darkMode;
-      const textColor = isDark ? '#94a3b8' : '#64748b';
-      const gridColor = isDark ? 'rgba(148,163,184,0.1)' : 'rgba(148,163,184,0.18)';
-
-      const labels = [], incData = [], expData = [];
-      for (let i = -5; i <= 0; i++) {
-        const dt = new Date(currentYear, currentMonth + i, 1);
-        const s = getMonthSummary(dt.getFullYear(), dt.getMonth());
-        labels.push(`${shortMonthLabel(dt.getMonth())}/${String(dt.getFullYear()).slice(2)}`);
-        incData.push(s.income);
-        expData.push(s.expense);
-      }
-
-      if (window.Chart && document.getElementById('chart-cashflow')) {
-        chartInstances.cashflow = new Chart(document.getElementById('chart-cashflow'), {
-          type: 'bar',
-          data: {
-            labels,
-            datasets: [
-              { label: 'Receitas', data: incData, backgroundColor: '#10b981', borderRadius: 6, barPercentage: 0.7 },
-              { label: 'Despesas', data: expData, backgroundColor: '#f43f5e', borderRadius: 6, barPercentage: 0.7 }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { labels: { color: textColor } } },
-            scales: {
-              x: { ticks: { color: textColor }, grid: { display: false } },
-              y: {
-                ticks: { color: textColor, callback: v => state.settings.privacyMode ? '•••' : 'R$ ' + v.toLocaleString('pt-BR') },
-                grid: { color: gridColor }
-              }
-            }
-          }
-        });
-      }
-
-      if (window.Chart && document.getElementById('chart-categories') && Object.keys(summary.byCategory).length) {
-        const catLabels = Object.keys(summary.byCategory);
-        chartInstances.categories = new Chart(document.getElementById('chart-categories'), {
-          type: 'doughnut',
-          data: {
-            labels: catLabels,
-            datasets: [{ data: Object.values(summary.byCategory), backgroundColor: catLabels.map(c => CATEGORY_COLORS[c] || '#64748b'), borderWidth: 0 }]
-          },
-          options: { responsive: true, maintainAspectRatio: false, cutout: '66%', plugins: { legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, font: { size: 11 } } } } }
-        });
-      }
     }
 
     // =========================================================================
@@ -1682,15 +1635,6 @@
       renderCurrentView();
     }
 
-    function openCalendarMonth(year, month) {
-      calendarFocusDate = new Date(year, month, 1);
-      currentYear = year;
-      currentMonth = month;
-      updateHeaderMonth();
-      calendarView = 'month';
-      renderCurrentView();
-    }
-
     function getFilteredCalendarItems(startISO, endISO) {
       return state.transactions.filter(tx => {
         if (tx.date < startISO || tx.date > endISO) return false;
@@ -2281,7 +2225,7 @@
       { title: '1. O que são Transferências?', icon: 'arrow-left-right', content: 'Transferência é quando o dinheiro apenas muda de uma conta sua para outra (ex.: Itaú → Nubank ou pagar a fatura do cartão). Isso não entra como receita nem como despesa nos gráficos.' },
       { title: '2. Despesas Fixas com Valor Variável (ex.: Conta de Luz)', icon: 'zap', content: 'No modal Novo Lançamento, marque <strong>Fixa Mensal</strong> e depois <strong>Valor variável (estimado)</strong>. Os 12 meses ficam com o selo <em>Estimado</em>. Quando a conta chegar <strong>antes de você pagar</strong>, clique em <strong>Valor</strong> (na Visão Geral ou Calendário) ou no ícone de <strong>lápis</strong> (em Lançamentos) para informar o valor exato — ela continua como <em>Pendente</em> e perde o selo <em>Estimado</em>. Na hora de pagar, clique em <strong>Pagar</strong> e confirme data, hora e banco.' },
       { title: '3. Compras Parceladas (ex.: Geladeira 7x de R$ 500)', icon: 'layers', content: 'Marque <strong>Parcelado</strong>, escolha <code>7</code> parcelas e informe se o valor digitado é o <strong>Valor Total</strong> (R$ 3.500) ou o <strong>Valor da Parcela</strong> (R$ 500).' },
-      { title: '4. Calendário com Filtros e Prévia ao Passar o Mouse', icon: 'calendar-days', content: 'Use a aba <strong>Calendário</strong> e os filtros <strong>Todos, A Pagar, A Receber, Receitas, Despesas e Transferências</strong>. No computador, passe o mouse sobre qualquer dia (visão <strong>Mês</strong> ou <strong>Semana</strong>), sobre qualquer item da semana ou sobre qualquer mês (visão <strong>Ano</strong>) para ver uma prévia rápida com saldo e detalhes sem precisar clicar.' },
+      { title: '4. Calendário com Filtros, Navegação no Topo e Prévia ao Passar o Mouse', icon: 'calendar-days', content: 'Use a aba <strong>Calendário</strong> e os filtros <strong>Todos, A Pagar, A Receber, Receitas, Despesas e Transferências</strong>. Tanto as setas do topo quanto os botões internos mudam automaticamente de <strong>mês em mês</strong>, <strong>semana em semana</strong>, <strong>dia em dia</strong> ou <strong>ano em ano</strong> conforme a visão selecionada. No computador, passe o mouse sobre qualquer dia (visão <strong>Mês</strong> ou <strong>Semana</strong>), sobre qualquer item da semana ou sobre qualquer mês (visão <strong>Ano</strong>) para ver uma prévia rápida com saldo e detalhes sem precisar clicar.' },
       { title: '5. Gerenciador de Categorias', icon: 'tags', content: 'Clique em <strong>Gerenciar</strong> no modal Novo Lançamento ou vá em <strong>Backup & Config</strong> para adicionar, editar ou excluir categorias.' }
     ];
 
@@ -2291,7 +2235,7 @@
       el.innerHTML = `
         <div class="max-w-4xl mx-auto">
           <div class="bg-gradient-to-br from-indigo-600 to-violet-600 rounded-2xl p-6 text-white mb-6">
-            <h3 class="text-xl font-bold">Manual Completo do FinançasPro v2.2.9</h3>
+            <h3 class="text-xl font-bold">Manual Completo do FinançasPro v2.2.10</h3>
             <input type="text" value="${manualSearch}" oninput="manualSearch=this.value; renderCurrentView()" placeholder="Pesquisar no manual..." class="w-full mt-4 px-4 py-2.5 rounded-xl bg-white text-slate-900 text-sm" />
           </div>
           <div class="space-y-3">
@@ -2410,7 +2354,7 @@
           </div>
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 space-y-4">
-            <h3 class="text-base font-bold">Backup & Portabilidade (v2.2.9)</h3>
+            <h3 class="text-base font-bold">Backup & Portabilidade (v2.2.10)</h3>
             <div class="flex flex-wrap gap-3">
               <button onclick="exportJSON()" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Exportar Backup (JSON)</button>
               <label class="px-4 py-2.5 rounded-xl border border-indigo-200 text-indigo-700 dark:text-indigo-300 text-sm font-semibold cursor-pointer">
