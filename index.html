@@ -2764,7 +2764,7 @@
                     <p class="text-[11px] text-slate-500 mt-0.5">Senha: <strong class="font-mono">${u.password}</strong></p>
                   </div>
                   <div class="flex items-center gap-2 shrink-0 flex-wrap">
-                    <button onclick="openChangePasswordModal('${u.code}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-indigo-100">Trocar senha</button>
+                    <button onclick="openEditUserModal('${u.code}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-950/60">Editar acesso</button>
                     ${!isAdmin ? `
                       <button onclick="toggleUserActive('${u.code}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${isActive ? 'bg-amber-500 text-white hover:bg-amber-600' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">${isActive ? 'Bloquear' : 'Reativar'}</button>
                       <button onclick="deleteUserAccount('${u.code}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
@@ -2795,57 +2795,57 @@
           <div>
             <label class="block text-xs font-semibold text-slate-500 mb-1">Senha</label>
             <input type="text" id="new-user-pass" required value="${randPass}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
+    function openEditUserModal(oldCode) {
+      const u = (window.__registry.users || []).find(x => x.code === oldCode);
+      if (!u) return;
+      document.getElementById('generic-modal-title').textContent = `Editar Acesso — ${u.code}`;
+      document.getElementById('generic-modal-body').innerHTML = `
+        <form onsubmit="handleEditUser(event, '${u.code}')" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Nome da pessoa</label>
+            <input type="text" id="edit-user-name" required value="${u.name}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
           </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">Criar Acesso</button>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Código de Login (sem espaços)</label>
+            <input type="text" id="edit-user-code" required value="${u.code}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Senha</label>
+            <input type="text" id="edit-user-pass" required value="${u.password}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">Os dados financeiros desta conta permanecem 100% preservados mesmo após alterar o nome ou o código de login.</p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">Salvar Alterações</button>
         </form>
       `;
       document.getElementById('generic-modal').classList.remove('hidden');
     }
 
-    async function handleCreateUser(e) {
+    async function handleEditUser(e, oldCode) {
       e.preventDefault();
-      const name = document.getElementById('new-user-name').value.trim();
-      const code = document.getElementById('new-user-code').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
-      const password = document.getElementById('new-user-pass').value.trim();
-      if (!code || !password) return;
       const users = window.__registry.users || [];
-      if (users.some(u => u.code === code)) {
-        showToast('Já existe um acesso com esse código.', 'error');
+      const u = users.find(x => x.code === oldCode);
+      if (!u) return;
+      const newName = document.getElementById('edit-user-name').value.trim();
+      const newCode = document.getElementById('edit-user-code').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      const newPass = document.getElementById('edit-user-pass').value.trim();
+      if (!newName || !newCode || !newPass) return;
+      if (newCode !== oldCode && users.some(x => x.code === newCode)) {
+        showToast('Já existe outro acesso com esse código.', 'error');
         return;
       }
-      users.push({ code, name, password, role: 'user', active: true, docKey: `financaspro_user_${code.toLowerCase()}` });
-      window.__registry.users = users;
+      u.name = newName;
+      u.code = newCode;
+      u.password = newPass;
       await window.__saveUsersRegistry(window.__registry);
+      if (currentSessionUser && currentSessionUser.code === oldCode) {
+        currentSessionUser.name = newName;
+        currentSessionUser.code = newCode;
+        try { localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentSessionUser)); } catch (err) {}
+        renderNavigation();
+      }
       closeModal('generic-modal');
       renderCurrentView();
-      showToast(`Acesso ${code} criado com sucesso!`);
-    }
-
-    function openChangePasswordModal(code) {
-      const u = (window.__registry.users || []).find(x => x.code === code);
-      if (!u) return;
-      document.getElementById('generic-modal-title').textContent = `Trocar Senha — ${u.code}`;
-      document.getElementById('generic-modal-body').innerHTML = `
-        <form onsubmit="handleChangePassword(event, '${u.code}')" class="space-y-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">Nova senha</label>
-            <input type="text" id="chg-user-pass" required value="${u.password}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
-          </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">Salvar Nova Senha</button>
-        </form>
-      `;
-      document.getElementById('generic-modal').classList.remove('hidden');
-    }
-
-    async function handleChangePassword(e, code) {
-      e.preventDefault();
-      const u = (window.__registry.users || []).find(x => x.code === code);
-      if (!u) return;
-      u.password = document.getElementById('chg-user-pass').value.trim();
-      await window.__saveUsersRegistry(window.__registry);
-      closeModal('generic-modal');
-      renderCurrentView();
-      showToast('Senha atualizada!');
+      showToast('Acesso atualizado com sucesso!');
     }
 
     async function toggleUserActive(code) {
