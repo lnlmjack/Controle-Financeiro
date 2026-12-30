@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v1.2</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v1.3</title>
   <!-- Fonte Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -56,7 +56,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v1.2</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v1.3</span></p>
         </div>
       </div>
 
@@ -81,7 +81,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-base sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v1.2</p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v1.3</p>
           </div>
         </div>
 
@@ -723,7 +723,7 @@
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                       <span class="text-sm font-bold text-rose-600">${formatBRL(t.userAmount ?? t.amount)}</span>
-                      <button onclick="toggleTxPaid('${t.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold">Pagar</button>
+                      <button onclick="openTxActionsModal('${t.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold">Pagar</button>
                     </div>
                   </div>
                 `).join('') : '<p class="text-xs text-slate-500 py-3">Nenhuma despesa pendente neste mês.</p>'}
@@ -744,7 +744,7 @@
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                       <span class="text-sm font-bold text-emerald-600">${formatBRL(t.userAmount ?? t.amount)}</span>
-                      <button onclick="toggleTxPaid('${t.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold">Receber</button>
+                      <button onclick="openTxActionsModal('${t.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold">Receber</button>
                     </div>
                   </div>
                 `).join('') : '<p class="text-xs text-slate-500 py-3">Nenhum recebimento pendente neste mês.</p>'}
@@ -803,7 +803,7 @@
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                   <span class="text-sm font-bold ${t.type === 'income' ? 'text-emerald-600' : t.type === 'expense' ? 'text-rose-600' : 'text-indigo-600'}">${t.type === 'income' ? '+' : t.type === 'expense' ? '-' : '⇄'} ${formatBRL(t.userAmount ?? t.amount)}</span>
-                  <button onclick="toggleTxPaid('${t.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${t.paid ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' : 'bg-emerald-600 text-white'}">${t.paid ? (t.type === 'income' ? 'Recebido' : 'Pago') : (t.type === 'income' ? 'Receber' : 'Pagar')}</button>
+                  <button onclick="openTxActionsModal('${t.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${t.paid ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' : 'bg-emerald-600 text-white'}">${t.paid ? (t.type === 'income' ? 'Recebido' : 'Pago') : (t.type === 'income' ? 'Receber' : 'Pagar')}</button>
                   <button onclick="deleteTransaction('${t.id}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                 </div>
               </div>
@@ -921,6 +921,79 @@
     // =========================================================================
     // AÇÕES E MODAL DE NOVO LANÇAMENTO
     // =========================================================================
+    function openTxActionsModal(id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (!tx) return;
+      const isIncome = tx.type === 'income';
+      const actionLabel = tx.paid
+        ? 'Voltar para Pendente'
+        : (isIncome ? 'Confirmar Recebimento' : 'Confirmar Pagamento');
+
+      document.getElementById('generic-modal-title').textContent = tx.description;
+      document.getElementById('generic-modal-body').innerHTML = `
+        <div class="space-y-4">
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs space-y-1">
+            <div class="flex justify-between"><span class="text-slate-500">Valor:</span><strong class="${isIncome ? 'text-emerald-600' : 'text-rose-600'}">${formatBRL(tx.userAmount ?? tx.amount)}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Vencimento:</span><strong>${formatDateBR(tx.date)}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Status:</span><strong>${tx.paid ? (isIncome ? 'Recebido' : 'Pago') : 'Pendente'}</strong></div>
+          </div>
+
+          <div class="space-y-2">
+            <button onclick="closeModal('generic-modal'); toggleTxPaid('${tx.id}')" class="w-full py-2.5 px-4 rounded-xl ${tx.paid ? 'bg-amber-500 hover:bg-amber-600' : 'bg-emerald-600 hover:bg-emerald-700'} text-white font-semibold text-sm transition">
+              ${actionLabel}
+            </button>
+            <button onclick="openEditTxValueModal('${tx.id}')" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">
+              Definir / Editar Valor e Data
+            </button>
+            <button onclick="closeModal('generic-modal'); deleteTransaction('${tx.id}')" class="w-full py-2.5 px-4 rounded-xl border border-rose-200 dark:border-rose-900 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-semibold text-sm transition">
+              Excluir Lançamento
+            </button>
+          </div>
+        </div>
+      `;
+      document.getElementById('generic-modal').classList.remove('hidden');
+      safeCreateIcons();
+    }
+
+    function openEditTxValueModal(id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (!tx) return;
+      document.getElementById('generic-modal-title').textContent = 'Editar Valor e Data';
+      document.getElementById('generic-modal-body').innerHTML = `
+        <form onsubmit="handleSaveTxValue(event, '${tx.id}')" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Novo Valor (R$)</label>
+            <input type="number" step="0.01" min="0.01" id="edit-tx-amount" value="${Number(tx.userAmount ?? tx.amount).toFixed(2)}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Data / Vencimento</label>
+            <input type="date" id="edit-tx-date" value="${tx.date}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="openTxActionsModal('${tx.id}')" class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Voltar</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Salvar</button>
+          </div>
+        </form>
+      `;
+    }
+
+    function handleSaveTxValue(e, id) {
+      e.preventDefault();
+      const tx = state.transactions.find(t => t.id === id);
+      if (!tx) return;
+      const newVal = Number(document.getElementById('edit-tx-amount').value || 0);
+      const newDate = document.getElementById('edit-tx-date').value;
+      if (newVal <= 0) return;
+      tx.amount = newVal;
+      tx.userAmount = newVal;
+      if (newDate) tx.date = newDate;
+      tx.isEstimated = false;
+      saveState();
+      closeModal('generic-modal');
+      renderCurrentView();
+      showToast('Valor e data atualizados!');
+    }
+
     function toggleTxPaid(id) {
       const tx = state.transactions.find(t => t.id === id);
       if (!tx) return;
@@ -1084,12 +1157,12 @@
     }
 
     // =========================================================================
-    // 9. MANUAL COMPLETO (ATUALIZADO v1.2)
+    // 9. MANUAL COMPLETO (ATUALIZADO v1.3)
     // =========================================================================
     const MANUAL_SECTIONS = [
       { title: '1. O que são Transferências?', icon: 'arrow-left-right', content: 'Transferência é quando o dinheiro apenas muda de uma conta sua para outra (ex.: Itaú → Nubank ou pagar a fatura do cartão). Isso não entra como receita nem como despesa nos gráficos nem no saldo do mês.' },
-      { title: '2. Despesas Fixas com Valor Variável (ex.: Conta de Luz)', icon: 'zap', content: 'No modal <strong>Novo Lançamento</strong>, marque <strong>Fixa Mensal</strong> e depois <strong>Valor variável (estimado)</strong>. Os 12 meses ficam com o selo <em>Estimado</em>. Quando a conta chegar <strong>antes de você pagar</strong>, clique em <strong>Valor</strong> (na Visão Geral ou Calendário) ou no ícone de <strong>lápis</strong> (em Lançamentos) para informar o valor exato — ela continua como <em>Pendente</em> e perde o selo <em>Estimado</em>. Na hora de pagar, clique em <strong>Pagar</strong> e confirme data, hora e banco.' },
-      { title: '3. Compras Parceladas (ex.: Geladeira 7x de R$ 500)', icon: 'layers', content: 'Marque <strong>Parcelado</strong>, escolha de <code>2</code> a <code>48</code> parcelas e informe se o valor digitado é o <strong>Valor Total</strong> (ex.: R$ 3.500) ou o <strong>Valor da Parcela</strong> (ex.: R$ 500). O sistema gera automaticamente todas as parcelas nos meses seguintes.' },
+      { title: '2. Menu de Ações (Pagar, Editar Valor ou Excluir)', icon: 'mouse-pointer-click', content: 'Na <strong>Visão Geral</strong> e em <strong>Lançamentos</strong>, ao clicar no botão <strong>Pagar</strong>, <strong>Pago</strong>, <strong>Receber</strong> ou <strong>Recebido</strong>, abre um menu rápido onde você escolhe: <strong>Confirmar Pagamento/Recebimento</strong> (ou voltar para pendente), <strong>Definir/Editar Valor e Data</strong> (ideal para contas estimadas como Luz e Água) ou <strong>Excluir Lançamento</strong>.' },
+      { title: '3. Despesas Fixas com Valor Variável (ex.: Conta de Luz)', icon: 'zap', content: 'No modal <strong>Novo Lançamento</strong>, marque <strong>Fixa Mensal</strong> e depois <strong>Valor variável (estimado)</strong>. Os 12 meses ficam com o selo <em>Estimado</em>. Quando a conta chegar antes de você pagar, clique no botão <strong>Pagar</strong> → <strong>Definir / Editar Valor e Data</strong> para atualizar o valor real.' },
       { title: '4. Rateio / Divisão de Despesas (A Receber)', icon: 'users', content: 'Ao registrar uma despesa, ative <strong>Dividir despesa com alguém (Rateio)</strong>. Escolha dividir meio a meio (50%), por valor fixo ou percentual. A sua parte real entra nas suas despesas do mês e a parte da outra pessoa vai automaticamente para a aba <strong>A Receber</strong>.' },
       { title: '5. Calendário com Filtros, Navegação no Topo e Prévia ao Passar o Mouse', icon: 'calendar-days', content: 'Use a aba <strong>Calendário</strong> e os filtros <strong>Todos, A Pagar, A Receber, Receitas, Despesas e Transferências</strong>. Tanto as setas do topo quanto os botões internos mudam automaticamente de <strong>mês em mês</strong>, <strong>semana em semana</strong>, <strong>dia em dia</strong> ou <strong>ano em ano</strong> conforme a visão selecionada. No computador, passe o mouse sobre qualquer dia (visão <strong>Mês</strong> ou <strong>Semana</strong>), sobre qualquer item da semana ou sobre qualquer mês (visão <strong>Ano</strong>) para ver uma prévia rápida com saldo e detalhes sem precisar clicar.' },
       { title: '6. Gerenciador de Categorias', icon: 'tags', content: 'Clique em <strong>Gerenciar</strong> no modal Novo Lançamento ou vá em <strong>Backup & Config</strong> para adicionar, editar ou excluir categorias. Use o seletor no topo do modal para alternar entre <strong>Despesa</strong> e <strong>Receita</strong>.' },
@@ -1103,7 +1176,7 @@
       el.innerHTML = `
         <div class="max-w-4xl mx-auto">
           <div class="bg-gradient-to-br from-indigo-600 to-violet-600 rounded-2xl p-6 text-white mb-6">
-            <h3 class="text-xl font-bold">Manual Completo do FinançasPro v1.2</h3>
+            <h3 class="text-xl font-bold">Manual Completo do FinançasPro v1.3</h3>
             <p class="text-xs text-indigo-100 mt-1">Sempre atualizado a cada nova versão com todos os recursos disponíveis.</p>
             <input type="text" value="${manualSearch}" oninput="manualSearch=this.value; renderCurrentView()" placeholder="Pesquisar no manual..." class="w-full mt-4 px-4 py-2.5 rounded-xl bg-white text-slate-900 text-sm" />
           </div>
@@ -1223,7 +1296,7 @@
           </div>
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 space-y-4">
-            <h3 class="text-base font-bold">Backup & Portabilidade (v1.2)</h3>
+            <h3 class="text-base font-bold">Backup & Portabilidade (v1.3)</h3>
             <div class="flex flex-wrap gap-3">
               <button onclick="exportJSON()" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Exportar Backup (JSON)</button>
               <label class="px-4 py-2.5 rounded-xl border border-indigo-200 text-indigo-700 dark:text-indigo-300 text-sm font-semibold cursor-pointer">
