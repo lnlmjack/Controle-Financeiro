@@ -173,7 +173,7 @@
         <!-- Valor e Data -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Valor Total (R$)</label>
+            <label id="tx-amount-label" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Valor Total (R$)</label>
             <input type="number" step="0.01" min="0.01" id="tx-amount" required placeholder="0,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div>
@@ -217,68 +217,50 @@
         </div>
 
         <!-- Status e Recorrência -->
-        <div id="tx-status-recurrence" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+        <div id="tx-status-recurrence" class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
           <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60">
             <input type="checkbox" id="tx-paid" checked class="w-4 h-4 accent-emerald-600 rounded" />
             <div>
               <span class="text-sm font-semibold block">Pago / Recebido</span>
-              <span class="text-[11px] text-slate-500">Já efetivado na conta</span>
+              <span class="text-[11px] text-slate-500">Efetivado (1ª parc.)</span>
             </div>
           </label>
           <label id="tx-recurring-label" class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60">
-            <input type="checkbox" id="tx-recurring" class="w-4 h-4 accent-indigo-600 rounded" onchange="toggleInstallmentsVisibility()" />
+            <input type="checkbox" id="tx-recurring" class="w-4 h-4 accent-indigo-600 rounded" onchange="onTxRecurringToggle()" />
             <div>
               <span class="text-sm font-semibold block">Fixa Mensal</span>
               <span class="text-[11px] text-slate-500">Repete por 12 meses</span>
             </div>
           </label>
+          <label id="tx-installment-toggle-label" class="flex items-center gap-3 p-3 rounded-xl border border-indigo-200 dark:border-indigo-900/70 bg-indigo-50/40 dark:bg-indigo-950/20 cursor-pointer hover:bg-indigo-50 dark:hover:bg-indigo-950/40">
+            <input type="checkbox" id="tx-installment-enabled" class="w-4 h-4 accent-indigo-600 rounded" onchange="onTxInstallmentToggle()" />
+            <div>
+              <span class="text-sm font-semibold block text-indigo-700 dark:text-indigo-300">Parcelado</span>
+              <span class="text-[11px] text-slate-500">2x até 48x</span>
+            </div>
+          </label>
         </div>
 
-        <!-- Parcelamento Inteligente (Cartão de Crédito) -->
+        <!-- Parcelamento Inteligente (Despesa e Receita — Conta ou Cartão) -->
         <div id="tx-installments-box" class="hidden p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900 space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between flex-wrap gap-2">
             <div class="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-semibold text-sm">
               <i data-lucide="layers" class="w-4 h-4"></i>
-              <span>Parcelamento no Cartão</span>
+              <span>Parcelamento Inteligente</span>
             </div>
-            <span id="installment-preview" class="text-xs font-bold text-indigo-600 dark:text-indigo-400"></span>
+            <span id="installment-preview" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-800"></span>
           </div>
-          <div class="flex items-center gap-3">
-            <label class="text-xs font-medium text-slate-600 dark:text-slate-300">Número de parcelas:</label>
-            <input type="number" id="tx-installments" min="1" max="48" value="1" oninput="updateInstallmentPreview()" class="w-24 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-sm font-bold" />
-          </div>
-        </div>
-
-        <!-- Rateio / Divisão de Despesa (Split) -->
-        <div id="tx-split-section" class="p-4 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/60 space-y-3">
-          <label class="flex items-center justify-between cursor-pointer">
-            <div class="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-semibold text-sm">
-              <i data-lucide="users" class="w-4 h-4"></i>
-              <span>Dividir despesa com alguém (Rateio)</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Nº de Parcelas (2 a 48)</label>
+              <input type="number" id="tx-installments" min="2" max="48" value="2" oninput="updateInstallmentPreview()" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-sm font-bold" />
             </div>
-            <input type="checkbox" id="tx-split-enabled" onchange="toggleSplitFields()" class="w-4 h-4 accent-amber-600 rounded" />
-          </label>
-          <div id="tx-split-fields" class="hidden space-y-3 pt-2 border-t border-amber-200/70 dark:border-amber-900/50">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Nome da pessoa</label>
-                <input type="text" id="tx-split-person" placeholder="Ex.: João Silva" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Modo de divisão</label>
-                <select id="tx-split-mode" onchange="updateSplitPreview()" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800 text-sm">
-                  <option value="50">Meio a meio (50% / 50%)</option>
-                  <option value="value">Valor fixo da outra pessoa</option>
-                  <option value="percent">Percentual da outra pessoa (%)</option>
-                </select>
-              </div>
-            </div>
-            <div id="tx-split-custom-wrapper" class="hidden">
-              <label id="tx-split-custom-label" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Valor da outra pessoa (R$)</label>
-              <input type="number" step="0.01" min="0" id="tx-split-custom-value" oninput="updateSplitPreview()" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800 text-sm font-semibold" />
-            </div>
-            <div id="tx-split-summary" class="text-xs bg-white/80 dark:bg-slate-900/60 rounded-lg p-2.5 text-slate-700 dark:text-slate-300 leading-relaxed">
-              <!-- Preview dinâmico -->
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">O valor digitado acima é:</label>
+              <select id="tx-installment-value-mode" onchange="updateInstallmentPreview()" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-sm font-medium">
+                <option value="total">Valor Total (divide pelas parcelas)</option>
+                <option value="per_installment">Valor da Parcela (multiplica pelas parcelas)</option>
+              </select>
             </div>
           </div>
         </div>
@@ -361,17 +343,15 @@
     let txFilters = { search: '', type: 'all', category: 'all', status: 'all', source: 'all' };
     let manualSearch = '';
 
+    // Estado da aba Calendário Financeiro
+    let calendarView = 'month'; // 'month' | 'week' | 'day' | 'year'
+    let calendarFocusDate = new Date();
+
     // =========================================================================
-    // UTILITÁRIOS DE FORMATAÇÃO E DATA
+    // UTILITÁRIOS, FORMATAÇÃO E PERSISTÊNCIA (LOCALSTORAGE)
     // =========================================================================
     function uid() {
-      return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-    }
-
-    function formatBRL(value) {
-      if (state && state.settings.privacyMode) return 'R$ ••••••';
-      const num = Number(value) || 0;
-      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
     }
 
     function formatBRLAlways(value) {
@@ -379,22 +359,13 @@
       return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
+    function formatBRL(value) {
+      if (state && state.settings && state.settings.privacyMode) return 'R$ •••••';
+      return formatBRLAlways(value);
+    }
+
     function getMonthKey(year, month) {
       return `${year}-${String(month + 1).padStart(2, '0')}`;
-    }
-
-    function addMonthsToDateStr(dateStr, monthsToAdd) {
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dt = new Date(y, m - 1 + monthsToAdd, 1);
-      const lastDay = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
-      const safeDay = Math.min(d, lastDay);
-      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(safeDay).padStart(2, '0')}`;
-    }
-
-    function formatDateBR(dateStr) {
-      if (!dateStr) return '';
-      const [y, m, d] = dateStr.split('-');
-      return `${d}/${m}/${y}`;
     }
 
     function monthLabel(year, month) {
@@ -402,22 +373,41 @@
     }
 
     function shortMonthLabel(month) {
-      return new Date(2026, month, 1).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
+      return new Date(2025, month, 1).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
     }
 
-    function showToast(msg, type = 'success') {
+    function formatDateBR(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function addMonthsToDateStr(dateStr, monthsToAdd) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1 + monthsToAdd, 1);
+      const lastDay = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
+      const day = Math.min(d, lastDay);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
+      if (!container) return;
       const colors = {
         success: 'bg-emerald-600 text-white',
         error: 'bg-rose-600 text-white',
-        info: 'bg-indigo-600 text-white',
-        warning: 'bg-amber-500 text-white'
+        warning: 'bg-amber-500 text-white',
+        info: 'bg-slate-800 text-white dark:bg-slate-700'
       };
       const el = document.createElement('div');
-      el.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 pointer-events-auto animate-view`;
-      el.textContent = msg;
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
       container.appendChild(el);
-      setTimeout(() => { el.remove(); }, 3200);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
     }
 
     function showConfirm(title, message, onConfirm) {
@@ -425,215 +415,122 @@
       document.getElementById('confirm-title').textContent = title;
       document.getElementById('confirm-message').textContent = message;
       modal.classList.remove('hidden');
+
       const okBtn = document.getElementById('confirm-ok');
       const cancelBtn = document.getElementById('confirm-cancel');
+
       const cleanup = () => {
         modal.classList.add('hidden');
         okBtn.onclick = null;
         cancelBtn.onclick = null;
       };
+
+      okBtn.onclick = () => {
+        cleanup();
+        if (typeof onConfirm === 'function') onConfirm();
+      };
       cancelBtn.onclick = cleanup;
-      okBtn.onclick = () => { cleanup(); onConfirm(); };
+    }
+
+    function buildSeedData() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+      const mk = (offset = 0) => {
+        const dt = new Date(y, m + offset, 1);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+      };
+
+      return {
+        settings: { darkMode: false, privacyMode: false },
+        accounts: [
+          { id: 'acc-1', name: 'Conta Itaú', type: 'Conta Corrente', initialBalance: 3500, color: '#f97316' },
+          { id: 'acc-2', name: 'Nubank', type: 'Conta Digital', initialBalance: 1850, color: '#8b5cf6' },
+          { id: 'acc-3', name: 'Carteira', type: 'Dinheiro', initialBalance: 320, color: '#10b981' }
+        ],
+        cards: [
+          { id: 'card-1', name: 'Nubank Ultravioleta', brand: 'Mastercard', limit: 8000, closingDay: 25, dueDay: 5, color: '#6366f1' },
+          { id: 'card-2', name: 'Itaú Click', brand: 'Visa', limit: 5000, closingDay: 18, dueDay: 28, color: '#f97316' }
+        ],
+        transactions: [
+          { id: 'tx-1', type: 'income', description: 'Salário Mensal', amount: 6500, userAmount: 6500, date: `${mk(0)}-05`, category: 'Salário', accountId: 'acc-1', paid: true, tags: ['#trabalho'] },
+          { id: 'tx-2', type: 'expense', description: 'Aluguel + Condomínio', amount: 1800, userAmount: 1800, date: `${mk(0)}-10`, category: 'Moradia', accountId: 'acc-1', paid: true, tags: ['#fixo'] },
+          { id: 'tx-3', type: 'expense', description: 'Supermercado', amount: 640, userAmount: 640, date: `${mk(0)}-12`, category: 'Alimentação', cardId: 'card-1', paid: false, tags: ['#casa'] },
+          { id: 'tx-4', type: 'expense', description: 'Energia Elétrica', amount: 210, userAmount: 210, date: `${mk(0)}-18`, category: 'Moradia', accountId: 'acc-1', paid: false, tags: ['#fixo'] },
+          { id: 'tx-5', type: 'expense', description: 'Geladeira (1/7)', amount: 500, userAmount: 500, date: `${mk(0)}-15`, category: 'Moradia', cardId: 'card-1', paid: false, installmentGroupId: 'grp-seed-1', installmentIndex: 1, installmentTotal: 7, totalPurchaseAmount: 3500 },
+          { id: 'tx-6', type: 'expense', description: 'Geladeira (2/7)', amount: 500, userAmount: 500, date: `${mk(1)}-15`, category: 'Moradia', cardId: 'card-1', paid: false, installmentGroupId: 'grp-seed-1', installmentIndex: 2, installmentTotal: 7, totalPurchaseAmount: 3500 },
+          { id: 'tx-7', type: 'expense', description: 'Jantar com Amigos', amount: 300, userAmount: 150, date: `${mk(0)}-14`, category: 'Lazer', cardId: 'card-2', paid: false, split: { person: 'Lucas', otherAmount: 150 } },
+          { id: 'tx-8', type: 'income', description: 'Salário Mensal', amount: 6500, userAmount: 6500, date: `${mk(-1)}-05`, category: 'Salário', accountId: 'acc-1', paid: true },
+          { id: 'tx-9', type: 'expense', description: 'Aluguel + Condomínio', amount: 1800, userAmount: 1800, date: `${mk(-1)}-10`, category: 'Moradia', accountId: 'acc-1', paid: true },
+          { id: 'tx-10', type: 'expense', description: 'Supermercado', amount: 590, userAmount: 590, date: `${mk(-1)}-14`, category: 'Alimentação', accountId: 'acc-2', paid: true }
+        ],
+        receivables: [
+          { id: 'rec-1', transactionId: 'tx-7', person: 'Lucas', description: 'Jantar com Amigos', totalPurchaseAmount: 300, myShare: 150, amount: 150, date: `${mk(0)}-14`, received: false, receivedAccountId: null }
+        ],
+        budgets: {
+          Moradia: 2500,
+          Alimentação: 1000,
+          Transporte: 400,
+          Lazer: 500,
+          Assinaturas: 200
+        },
+        goals: [
+          { id: 'g-1', name: 'Reserva de Emergência', target: 30000, current: 12500, deadline: `${y + 1}-12-31`, color: '#10b981' },
+          { id: 'g-2', name: 'Viagem de Férias', target: 8000, current: 2400, deadline: `${y + 1}-07-01`, color: '#6366f1' }
+        ],
+        investments: [
+          { id: 'inv-1', name: 'Tesouro Selic 2029', type: 'Renda Fixa', qty: 1, avgPrice: 12500, currentValue: 13100 },
+          { id: 'inv-2', name: 'HGLG11', type: 'FIIs', qty: 15, avgPrice: 160, currentValue: 2475 }
+        ],
+        paidInvoices: {}
+      };
     }
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        showToast('Erro ao salvar no navegador.', 'error');
+        console.error('Erro ao salvar no localStorage:', e);
       }
-    }
-
-    function buildSeedData() {
-      const y = new Date().getFullYear();
-      const m = new Date().getMonth();
-      const mk = (offset) => {
-        const dt = new Date(y, m + offset, 1);
-        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
-      };
-      const d = (offset, day) => `${mk(offset)}-${String(day).padStart(2, '0')}`;
-
-      const transactions = [
-        // Mês anterior
-        { id: uid(), type: 'income', description: 'Salário Mensal', amount: 8500, userAmount: 8500, date: d(-1, 5), accountId: 'acc-itau', category: 'Salário', subcategory: 'Empresa', tags: ['#renda'], paid: true },
-        { id: uid(), type: 'expense', description: 'Aluguel Apartamento', amount: 2100, userAmount: 2100, date: d(-1, 10), accountId: 'acc-itau', category: 'Moradia', subcategory: 'Aluguel', tags: ['#fixa'], paid: true },
-        { id: uid(), type: 'expense', description: 'Supermercado Mensal', amount: 980, userAmount: 980, date: d(-1, 14), accountId: 'acc-nubank', category: 'Alimentação', subcategory: 'Mercado', tags: [], paid: true },
-        { id: uid(), type: 'expense', description: 'Academia & Saúde', amount: 220, userAmount: 220, date: d(-1, 8), accountId: 'acc-nubank', category: 'Saúde', subcategory: 'Academia', tags: [], paid: true },
-
-        // Mês atual
-        { id: uid(), type: 'income', description: 'Salário Mensal', amount: 8500, userAmount: 8500, date: d(0, 5), accountId: 'acc-itau', category: 'Salário', subcategory: 'Empresa', tags: ['#renda'], paid: true },
-        { id: uid(), type: 'income', description: 'Projeto Freelance UI', amount: 1800, userAmount: 1800, date: d(0, 12), accountId: 'acc-nubank', category: 'Freelance', subcategory: 'Design', tags: ['#extra'], paid: true },
-        { id: uid(), type: 'expense', description: 'Aluguel Apartamento', amount: 2100, userAmount: 2100, date: d(0, 10), accountId: 'acc-itau', category: 'Moradia', subcategory: 'Aluguel', tags: ['#fixa'], paid: true },
-        { id: uid(), type: 'expense', description: 'Conta de Energia + Internet', amount: 340, userAmount: 340, date: d(0, 28), accountId: 'acc-itau', category: 'Moradia', subcategory: 'Utilidades', tags: ['#fixa'], paid: false },
-        { id: uid(), type: 'expense', description: 'Supermercado Atacado', amount: 740, userAmount: 740, date: d(0, 9), accountId: 'acc-va', category: 'Alimentação', subcategory: 'Mercado', tags: [], paid: true },
-        { id: uid(), type: 'expense', description: 'Uber & Transporte', amount: 185, userAmount: 185, date: d(0, 15), cardId: 'card-nubank', category: 'Transporte', subcategory: 'App', tags: [], paid: false },
-        { id: uid(), type: 'expense', description: 'Streaming (Netflix + Spotify)', amount: 79.90, userAmount: 79.90, date: d(0, 18), cardId: 'card-nubank', category: 'Assinaturas', subcategory: 'Digital', tags: ['#fixa'], paid: false },
-        { id: uid(), type: 'transfer', description: 'Transferência p/ Reserva', amount: 1200, userAmount: 1200, date: d(0, 7), accountId: 'acc-itau', destAccountId: 'acc-poup', category: 'Transferência', paid: true },
-      ];
-
-      // Compra parcelada exemplo: Notebook 10x de R$ 450 no cartão Itaú (3ª parcela no mês atual)
-      const noteGroup = 'grp-notebook-10x';
-      for (let i = 1; i <= 10; i++) {
-        transactions.push({
-          id: uid(),
-          type: 'expense',
-          description: 'Notebook Trabalho',
-          amount: 450,
-          userAmount: 450,
-          date: d(i - 3, 20),
-          cardId: 'card-itau',
-          category: 'Compras',
-          subcategory: 'Eletrônicos',
-          tags: ['#trabalho'],
-          paid: i <= 2,
-          installmentGroupId: noteGroup,
-          installmentIndex: i,
-          installmentTotal: 10,
-          totalPurchaseAmount: 4500
-        });
-      }
-
-      // Compra parcelada E DIVIDIDA (Rateio) exemplo: Jantar + Viagem 3x de R$ 300 (R$ 150 meu, R$ 150 do Lucas)
-      const splitGroup = 'grp-viagem-split';
-      const receivables = [];
-      for (let i = 1; i <= 3; i++) {
-        const txId = uid();
-        transactions.push({
-          id: txId,
-          type: 'expense',
-          description: 'Hospedagem Viagem (Dividida)',
-          amount: 300,
-          userAmount: 150,
-          date: d(i - 1, 14),
-          cardId: 'card-nubank',
-          category: 'Lazer',
-          subcategory: 'Viagem',
-          tags: ['#viagem', '#rateio'],
-          paid: false,
-          installmentGroupId: splitGroup,
-          installmentIndex: i,
-          installmentTotal: 3,
-          totalPurchaseAmount: 900,
-          split: { person: 'Lucas Ferreira', otherAmount: 150 }
-        });
-        receivables.push({
-          id: uid(),
-          transactionId: txId,
-          person: 'Lucas Ferreira',
-          description: `Hospedagem Viagem (${i}/3)`,
-          totalPurchaseAmount: 900,
-          myShare: 150,
-          amount: 150,
-          date: d(i - 1, 14),
-          received: false,
-          receivedAccountId: null
-        });
-      }
-
-      // Rateio à vista exemplo
-      const dinnerTxId = uid();
-      transactions.push({
-        id: dinnerTxId,
-        type: 'expense',
-        description: 'Jantar Restaurante',
-        amount: 240,
-        userAmount: 120,
-        date: d(0, 16),
-        cardId: 'card-nubank',
-        category: 'Alimentação',
-        subcategory: 'Restaurante',
-        tags: ['#rateio'],
-        paid: false,
-        split: { person: 'Mariana Costa', otherAmount: 120 }
-      });
-      receivables.push({
-        id: uid(),
-        transactionId: dinnerTxId,
-        person: 'Mariana Costa',
-        description: 'Jantar Restaurante',
-        totalPurchaseAmount: 240,
-        myShare: 120,
-        amount: 120,
-        date: d(0, 16),
-        received: false,
-        receivedAccountId: null
-      });
-
-      return {
-        settings: { darkMode: false, privacyMode: false },
-        accounts: [
-          { id: 'acc-itau', name: 'Conta Itaú', type: 'Conta Corrente', initialBalance: 4200, color: '#6366f1' },
-          { id: 'acc-nubank', name: 'Nubank Digital', type: 'Conta Digital', initialBalance: 1850, color: '#8b5cf6' },
-          { id: 'acc-poup', name: 'Reserva CDB', type: 'Poupança / Caixinha', initialBalance: 12400, color: '#10b981' },
-          { id: 'acc-va', name: 'Vale Alimentação', type: 'Vale-Alimentação', initialBalance: 950, color: '#f59e0b' },
-          { id: 'acc-cash', name: 'Carteira Física', type: 'Dinheiro', initialBalance: 230, color: '#64748b' }
-        ],
-        cards: [
-          { id: 'card-nubank', name: 'Nubank Ultravioleta', brand: 'Mastercard', limit: 12000, closingDay: 25, dueDay: 3, color: '#7c3aed' },
-          { id: 'card-itau', name: 'Itaú Click', brand: 'Visa', limit: 8500, closingDay: 18, dueDay: 26, color: '#ea580c' }
-        ],
-        transactions,
-        receivables,
-        budgets: {
-          Moradia: 2600,
-          Alimentação: 1300,
-          Transporte: 450,
-          Saúde: 400,
-          Lazer: 500,
-          Assinaturas: 150,
-          Compras: 600
-        },
-        goals: [
-          { id: uid(), name: 'Reserva de Emergência', target: 30000, current: 18500, deadline: `${y + 1}-12-31`, color: '#10b981' },
-          { id: uid(), name: 'Viagem Europa', target: 15000, current: 5400, deadline: `${y + 1}-07-15`, color: '#6366f1' },
-          { id: uid(), name: 'Trocar de Celular', target: 5200, current: 2100, deadline: `${y + 1}-03-30`, color: '#f59e0b' }
-        ],
-        investments: [
-          { id: uid(), name: 'Tesouro Selic 2029', type: 'Renda Fixa', qty: 1, avgPrice: 15000, currentValue: 16420 },
-          { id: uid(), name: 'IVVB11', type: 'ETFs', qty: 25, avgPrice: 280, currentValue: 8125 },
-          { id: uid(), name: 'HGLG11', type: 'FIIs', qty: 40, avgPrice: 158, currentValue: 6480 },
-          { id: uid(), name: 'ITUB4', type: 'Ações', qty: 120, avgPrice: 31.5, currentValue: 4140 },
-          { id: uid(), name: 'Bitcoin (BTC)', type: 'Cripto', qty: 0.012, avgPrice: 290000, currentValue: 4680 }
-        ],
-        paidInvoices: {} // { 'cardId_YYYY-MM': true }
-      };
     }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          state = JSON.parse(raw);
-          if (!state.paidInvoices) state.paidInvoices = {};
-          if (!state.receivables) state.receivables = [];
-          if (!state.settings) state.settings = { darkMode: false, privacyMode: false };
-          return;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.accounts) && Array.isArray(parsed.transactions)) {
+            state = parsed;
+            state.settings = state.settings || { darkMode: false, privacyMode: false };
+            state.cards = state.cards || [];
+            state.receivables = state.receivables || [];
+            state.budgets = state.budgets || {};
+            state.goals = state.goals || [];
+            state.investments = state.investments || [];
+            state.paidInvoices = state.paidInvoices || {};
+            return;
+          }
         }
       } catch (e) {
-        console.warn('Falha ao ler localStorage, carregando dados iniciais.');
+        console.warn('Falha ao carregar dados salvos, usando dados iniciais:', e);
       }
       state = buildSeedData();
       saveState();
     }
 
-    // =========================================================================
-    // CÁLCULOS FINANCEIROS CENTRAIS
-    // =========================================================================
     function getAccountBalance(accountId) {
       const acc = state.accounts.find(a => a.id === accountId);
       if (!acc) return 0;
       let bal = Number(acc.initialBalance) || 0;
       for (const tx of state.transactions) {
-        if (tx.cardId) continue;
-        if (!tx.paid) continue;
+        if (!tx.paid || tx.cardId) continue;
         if (tx.type === 'income' && tx.accountId === accountId) bal += Number(tx.amount);
-        if (tx.type === 'expense' && tx.accountId === accountId) bal -= Number(tx.amount);
-        if (tx.type === 'transfer') {
+        else if (tx.type === 'expense' && tx.accountId === accountId) bal -= Number(tx.amount);
+        else if (tx.type === 'transfer') {
           if (tx.accountId === accountId) bal -= Number(tx.amount);
           if (tx.destAccountId === accountId) bal += Number(tx.amount);
         }
       }
-      // Reembolsos recebidos nessa conta
       for (const r of state.receivables) {
         if (r.received && r.receivedAccountId === accountId) bal += Number(r.amount);
       }
@@ -644,68 +541,57 @@
       return state.accounts.reduce((sum, a) => sum + getAccountBalance(a.id), 0);
     }
 
-    function getCardInvoiceTotal(cardId, monthKey) {
+    function getCardInvoiceTotal(cardId, mk) {
       return state.transactions
-        .filter(tx => tx.cardId === cardId && tx.date.startsWith(monthKey))
+        .filter(tx => tx.cardId === cardId && tx.type === 'expense' && tx.date.startsWith(mk))
         .reduce((sum, tx) => sum + Number(tx.amount), 0);
     }
 
     function getCardUsedLimit(cardId) {
-      // Soma todas as compras no cartão cujo mês da fatura NÃO está marcado como pago
       return state.transactions
-        .filter(tx => tx.cardId === cardId && !state.paidInvoices[`${cardId}_${tx.date.slice(0, 7)}`])
+        .filter(tx => tx.cardId === cardId && tx.type === 'expense' && !tx.paid && !state.paidInvoices[`${cardId}_${tx.date.slice(0, 7)}`])
         .reduce((sum, tx) => sum + Number(tx.amount), 0);
     }
 
     function getMonthSummary(year, month) {
       const mk = getMonthKey(year, month);
-      let income = 0, expense = 0, pendingIncome = 0, pendingExpense = 0;
+      let income = 0, expense = 0, pendingIncome = 0;
       const byCategory = {};
-
       for (const tx of state.transactions) {
-        if (!tx.date.startsWith(mk)) continue;
-        if (tx.type === 'transfer') continue;
-        const personalVal = tx.userAmount !== undefined ? Number(tx.userAmount) : Number(tx.amount);
+        if (!tx.date.startsWith(mk) || tx.type === 'transfer') continue;
+        const val = tx.userAmount !== undefined ? Number(tx.userAmount) : Number(tx.amount);
         if (tx.type === 'income') {
-          income += personalVal;
-          if (!tx.paid) pendingIncome += personalVal;
+          income += val;
+          if (!tx.paid) pendingIncome += val;
         } else if (tx.type === 'expense') {
-          expense += personalVal;
-          if (!tx.paid && !tx.cardId) pendingExpense += personalVal;
-          byCategory[tx.category] = (byCategory[tx.category] || 0) + personalVal;
+          expense += val;
+          byCategory[tx.category] = (byCategory[tx.category] || 0) + val;
         }
       }
-
       const openInvoices = state.cards.reduce((sum, c) => {
         if (state.paidInvoices[`${c.id}_${mk}`]) return sum;
         return sum + getCardInvoiceTotal(c.id, mk);
       }, 0);
-
       const pendingReceivables = state.receivables
         .filter(r => !r.received)
         .reduce((sum, r) => sum + Number(r.amount), 0);
-
-      return { income, expense, net: income - expense, pendingIncome, pendingExpense, openInvoices, pendingReceivables, byCategory };
-    }
-
-    function getTotalInvestments() {
-      return state.investments.reduce((sum, inv) => sum + Number(inv.currentValue), 0);
+      return { income, expense, net: income - expense, pendingIncome, openInvoices, pendingReceivables, byCategory };
     }
 
     function getNetWorth() {
-      const assets = getTotalAccountsBalance() + getTotalInvestments();
+      const accountsTotal = getTotalAccountsBalance();
+      const invTotal = state.investments.reduce((sum, i) => sum + (Number(i.currentValue) || 0), 0);
+      const assets = accountsTotal + invTotal;
       const liabilities = state.cards.reduce((sum, c) => sum + getCardUsedLimit(c.id), 0);
       return { assets, liabilities, netWorth: assets - liabilities };
     }
 
-    // =========================================================================
-    // NAVEGAÇÃO
-    // =========================================================================
     const NAV_ITEMS = [
       { id: 'dashboard', label: 'Visão Geral', icon: 'layout-dashboard', mobileMain: true },
       { id: 'transactions', label: 'Lançamentos', icon: 'arrow-left-right', mobileMain: true },
+      { id: 'calendar', label: 'Calendário', icon: 'calendar-days', mobileMain: true },
       { id: 'cards', label: 'Cartões', icon: 'credit-card', mobileMain: true },
-      { id: 'receivables', label: 'A Receber', icon: 'hand-coins', mobileMain: true },
+      { id: 'receivables', label: 'A Receber', icon: 'hand-coins' },
       { id: 'accounts', label: 'Contas', icon: 'landmark' },
       { id: 'budgets', label: 'Orçamento & Metas', icon: 'target' },
       { id: 'investments', label: 'Investimentos', icon: 'trending-up' },
@@ -829,6 +715,7 @@
       switch (currentTab) {
         case 'dashboard': renderDashboard(container); break;
         case 'transactions': renderTransactions(container); break;
+        case 'calendar': renderCalendar(container); break;
         case 'cards': renderCards(container); break;
         case 'receivables': renderReceivables(container); break;
         case 'accounts': renderAccounts(container); break;
@@ -1238,14 +1125,17 @@
     // =========================================================================
     // MODAL DE LANÇAMENTO (PARCELAMENTO + RECORRÊNCIA + RATEIO)
     // =========================================================================
-    function openTransactionModal() {
+    function openTransactionModal(presetDateStr) {
       const modal = document.getElementById('transaction-modal');
       document.getElementById('tx-form').reset();
       document.getElementById('tx-id').value = '';
-      document.getElementById('tx-date').value = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(Math.min(new Date().getDate(), 28)).padStart(2, '0')}`;
+      document.getElementById('tx-date').value = presetDateStr || `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(Math.min(new Date().getDate(), 28)).padStart(2, '0')}`;
       document.getElementById('tx-split-fields').classList.add('hidden');
       document.getElementById('tx-split-enabled').checked = false;
-      document.getElementById('tx-installments').value = 1;
+      document.getElementById('tx-recurring').checked = false;
+      document.getElementById('tx-installment-enabled').checked = false;
+      document.getElementById('tx-installments').value = 2;
+      document.getElementById('tx-installment-value-mode').value = 'total';
       setTxType('expense');
       populateTxSources();
       onTxSourceChange();
@@ -1276,7 +1166,13 @@
       document.getElementById('tx-extra-meta').classList.toggle('hidden', isTransfer);
       document.getElementById('tx-split-section').classList.toggle('hidden', !isExpense);
       document.getElementById('tx-recurring-label').classList.toggle('hidden', isTransfer);
+      document.getElementById('tx-installment-toggle-label').classList.toggle('hidden', isTransfer);
       document.getElementById('tx-source-label').textContent = isTransfer ? 'Conta de Origem' : (isExpense ? 'Conta ou Cartão' : 'Conta de Destino');
+
+      if (isTransfer) {
+        document.getElementById('tx-installment-enabled').checked = false;
+        document.getElementById('tx-recurring').checked = false;
+      }
 
       const catSelect = document.getElementById('tx-category');
       const cats = type === 'income' ? DEFAULT_CATEGORIES.income : DEFAULT_CATEGORIES.expense;
@@ -1301,26 +1197,55 @@
     function onTxSourceChange() {
       const val = document.getElementById('tx-source').value;
       const isCard = val && val.startsWith('card:');
-      toggleInstallmentsVisibility();
       if (isCard) {
         document.getElementById('tx-paid').checked = false;
       }
+      toggleInstallmentsVisibility();
       updateSplitPreview();
     }
 
+    function onTxRecurringToggle() {
+      if (document.getElementById('tx-recurring').checked) {
+        document.getElementById('tx-installment-enabled').checked = false;
+      }
+      toggleInstallmentsVisibility();
+    }
+
+    function onTxInstallmentToggle() {
+      if (document.getElementById('tx-installment-enabled').checked) {
+        document.getElementById('tx-recurring').checked = false;
+      }
+      toggleInstallmentsVisibility();
+    }
+
     function toggleInstallmentsVisibility() {
-      const val = document.getElementById('tx-source').value;
-      const isCard = val && val.startsWith('card:');
-      const isRecurring = document.getElementById('tx-recurring').checked;
-      document.getElementById('tx-installments-box').classList.toggle('hidden', !(isCard && txModalType === 'expense' && !isRecurring));
+      const enabled = document.getElementById('tx-installment-enabled').checked && txModalType !== 'transfer';
+      document.getElementById('tx-installments-box').classList.toggle('hidden', !enabled);
       updateInstallmentPreview();
     }
 
+    function getComputedInstallmentAmounts() {
+      const inputVal = Number(document.getElementById('tx-amount').value) || 0;
+      const enabled = document.getElementById('tx-installment-enabled').checked && txModalType !== 'transfer';
+      const n = enabled ? Math.min(48, Math.max(2, parseInt(document.getElementById('tx-installments').value) || 2)) : 1;
+      const mode = document.getElementById('tx-installment-value-mode').value;
+      if (!enabled) return { n: 1, totalPurchase: inputVal, perInstallment: inputVal, mode };
+      if (mode === 'per_installment') {
+        return { n, totalPurchase: Number((inputVal * n).toFixed(2)), perInstallment: Number(inputVal.toFixed(2)), mode };
+      }
+      return { n, totalPurchase: Number(inputVal.toFixed(2)), perInstallment: Number((inputVal / n).toFixed(2)), mode };
+    }
+
     function updateInstallmentPreview() {
-      const total = Number(document.getElementById('tx-amount').value) || 0;
-      const n = Math.max(1, parseInt(document.getElementById('tx-installments').value) || 1);
-      const each = n > 0 ? total / n : total;
-      document.getElementById('installment-preview').textContent = n > 1 ? `${n}x de ${formatBRLAlways(each)}` : 'À vista';
+      const { n, totalPurchase, perInstallment, mode } = getComputedInstallmentAmounts();
+      const amountLabel = document.getElementById('tx-amount-label');
+      if (n > 1) {
+        amountLabel.textContent = mode === 'per_installment' ? 'Valor da Parcela (R$)' : 'Valor Total (R$)';
+        document.getElementById('installment-preview').textContent = `${n}x de ${formatBRLAlways(perInstallment)} — Total: ${formatBRLAlways(totalPurchase)}`;
+      } else {
+        amountLabel.textContent = 'Valor Total (R$)';
+        document.getElementById('installment-preview').textContent = 'À vista';
+      }
       updateSplitPreview();
     }
 
@@ -1333,7 +1258,8 @@
     function updateSplitPreview() {
       const enabled = document.getElementById('tx-split-enabled').checked;
       if (!enabled) return;
-      const total = Number(document.getElementById('tx-amount').value) || 0;
+      const { n, totalPurchase } = getComputedInstallmentAmounts();
+      const total = totalPurchase;
       const mode = document.getElementById('tx-split-mode').value;
       const customWrap = document.getElementById('tx-split-custom-wrapper');
       const customLabel = document.getElementById('tx-split-custom-label');
@@ -1350,12 +1276,398 @@
         otherTotal = total * (Math.min(100, Math.max(0, customVal)) / 100);
       }
       const myTotal = Math.max(0, total - otherTotal);
-      const n = Math.max(1, parseInt(document.getElementById('tx-installments').value) || 1);
 
       document.getElementById('tx-split-summary').innerHTML = `
         <strong>Total da compra:</strong> ${formatBRLAlways(total)}${n > 1 ? ` (${n}x de ${formatBRLAlways(total / n)})` : ''}<br/>
         <strong>Sua parte real (no orçamento):</strong> ${formatBRLAlways(myTotal)}${n > 1 ? ` (${n}x de ${formatBRLAlways(myTotal / n)})` : ''}<br/>
         <strong>A receber da pessoa:</strong> ${formatBRLAlways(otherTotal)}${n > 1 ? ` (${n}x de ${formatBRLAlways(otherTotal / n)})` : ''}
+      `;
+    }
+
+    document.addEventListener('input', (e) => {
+      if (e.target && e.target.id === 'tx-amount') {
+        updateInstallmentPreview();
+      }
+    });
+
+    function handleSaveTransaction(e) {
+      e.preventDefault();
+      const dateStr = document.getElementById('tx-date').value;
+      const description = document.getElementById('tx-description').value.trim();
+      const sourceRaw = document.getElementById('tx-source').value;
+      const isCard = sourceRaw.startsWith('card:');
+      const sourceId = sourceRaw.split(':')[1];
+      const category = document.getElementById('tx-category').value;
+      const subcategory = document.getElementById('tx-subcategory').value.trim();
+      const tagsRaw = document.getElementById('tx-tags').value;
+      const tags = tagsRaw ? tagsRaw.split(',').map(t => t.trim()).filter(Boolean).map(t => t.startsWith('#') ? t : `#${t}`) : [];
+      const paid = document.getElementById('tx-paid').checked;
+      const isRecurring = document.getElementById('tx-recurring').checked && txModalType !== 'transfer';
+
+      const { n: installments, totalPurchase, perInstallment } = getComputedInstallmentAmounts();
+      const rawTotalAmount = Number(document.getElementById('tx-amount').value);
+
+      if (txModalType === 'transfer') {
+        const destId = document.getElementById('tx-dest').value.split(':')[1];
+        if (sourceId === destId) {
+          showToast('Escolha contas diferentes para transferência.', 'warning');
+          return;
+        }
+        state.transactions.push({
+          id: uid(), type: 'transfer', description, amount: rawTotalAmount, userAmount: rawTotalAmount,
+          date: dateStr, accountId: sourceId, destAccountId: destId, category: 'Transferência', paid
+        });
+        saveState();
+        closeModal('transaction-modal');
+        showToast('Transferência registrada!');
+        renderCurrentView();
+        return;
+      }
+
+      const effectiveTotal = isRecurring ? rawTotalAmount : totalPurchase;
+
+      // Calcular rateio se ativado
+      const splitEnabled = txModalType === 'expense' && document.getElementById('tx-split-enabled').checked;
+      let otherTotal = 0, splitPerson = '';
+      if (splitEnabled) {
+        splitPerson = document.getElementById('tx-split-person').value.trim() || 'Outra Pessoa';
+        const mode = document.getElementById('tx-split-mode').value;
+        const customVal = Number(document.getElementById('tx-split-custom-value').value) || 0;
+        if (mode === '50') otherTotal = effectiveTotal / 2;
+        else if (mode === 'value') otherTotal = Math.min(effectiveTotal, customVal);
+        else otherTotal = effectiveTotal * (Math.min(100, Math.max(0, customVal)) / 100);
+      }
+
+      const repeatCount = isRecurring ? 12 : installments;
+      const groupId = repeatCount > 1 ? `grp-${uid()}` : null;
+
+      for (let i = 0; i < repeatCount; i++) {
+        const txDate = addMonthsToDateStr(dateStr, i);
+        const amountEach = isRecurring ? rawTotalAmount : perInstallment;
+        const otherEach = isRecurring ? otherTotal : Number((otherTotal / installments).toFixed(2));
+        const userEach = Math.max(0, Number((amountEach - otherEach).toFixed(2)));
+        const txId = uid();
+        const txDesc = installments > 1 ? `${description} (${i + 1}/${installments})` : description;
+
+        const txObj = {
+          id: txId,
+          type: txModalType,
+          description: txDesc,
+          amount: amountEach,
+          userAmount: userEach,
+          date: txDate,
+          category,
+          subcategory,
+          tags,
+          paid: i === 0 ? paid : false,
+          ...(isCard ? { cardId: sourceId } : { accountId: sourceId }),
+          ...(installments > 1 ? {
+            installmentGroupId: groupId,
+            installmentIndex: i + 1,
+            installmentTotal: installments,
+            totalPurchaseAmount: totalPurchase
+          } : {}),
+          ...(splitEnabled && otherEach > 0 ? { split: { person: splitPerson, otherAmount: otherEach } } : {})
+        };
+        state.transactions.push(txObj);
+
+        if (splitEnabled && otherEach > 0) {
+          state.receivables.push({
+            id: uid(),
+            transactionId: txId,
+            person: splitPerson,
+            description: txDesc,
+            totalPurchaseAmount: effectiveTotal,
+            myShare: userEach,
+            amount: otherEach,
+            date: txDate,
+            received: false,
+            receivedAccountId: null
+          });
+        }
+      }
+
+      saveState();
+      closeModal('transaction-modal');
+      showToast(
+        installments > 1
+          ? `Parcelamento em ${installments}x de ${formatBRLAlways(perInstallment)} lançado!`
+          : isRecurring
+            ? 'Lançamento fixo criado por 12 meses!'
+            : 'Lançamento salvo com sucesso!'
+      );
+      renderCurrentView();
+    }
+
+    // =========================================================================
+    // 2.5 CALENDÁRIO FINANCEIRO (MÊS, SEMANA, DIA, ANO)
+    // =========================================================================
+    function formatISODate(dt) {
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function setCalendarView(view) {
+      calendarView = view;
+      renderCurrentView();
+    }
+
+    function navigateCalendar(delta) {
+      const dt = new Date(calendarFocusDate.getTime());
+      if (calendarView === 'month') dt.setMonth(dt.getMonth() + delta);
+      else if (calendarView === 'week') dt.setDate(dt.getDate() + delta * 7);
+      else if (calendarView === 'day') dt.setDate(dt.getDate() + delta);
+      else if (calendarView === 'year') dt.setFullYear(dt.getFullYear() + delta);
+      calendarFocusDate = dt;
+      currentYear = dt.getFullYear();
+      currentMonth = dt.getMonth();
+      updateHeaderMonth();
+      renderCurrentView();
+    }
+
+    function goCalendarToday() {
+      calendarFocusDate = new Date();
+      currentYear = calendarFocusDate.getFullYear();
+      currentMonth = calendarFocusDate.getMonth();
+      updateHeaderMonth();
+      renderCurrentView();
+    }
+
+    function openCalendarDay(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      calendarFocusDate = new Date(y, m - 1, d);
+      calendarView = 'day';
+      renderCurrentView();
+    }
+
+    function openCalendarMonth(year, month) {
+      calendarFocusDate = new Date(year, month, 1);
+      currentYear = year;
+      currentMonth = month;
+      updateHeaderMonth();
+      calendarView = 'month';
+      renderCurrentView();
+    }
+
+    function getTransactionsInRange(startISO, endISO) {
+      return state.transactions.filter(tx => tx.type !== 'transfer' && tx.date >= startISO && tx.date <= endISO);
+    }
+
+    function calcPeriodTotals(list) {
+      let income = 0, expense = 0;
+      for (const tx of list) {
+        const val = tx.userAmount !== undefined ? Number(tx.userAmount) : Number(tx.amount);
+        if (tx.type === 'income') income += val;
+        else if (tx.type === 'expense') expense += val;
+      }
+      return { income, expense, net: income - expense };
+    }
+
+    function renderCalendar(el) {
+      const y = calendarFocusDate.getFullYear();
+      const m = calendarFocusDate.getMonth();
+      const d = calendarFocusDate.getDate();
+
+      let title = '';
+      let rangeStart = '', rangeEnd = '';
+      if (calendarView === 'month') {
+        title = monthLabel(y, m);
+        const lastDay = new Date(y, m + 1, 0).getDate();
+        rangeStart = `${y}-${String(m + 1).padStart(2, '0')}-01`;
+        rangeEnd = `${y}-${String(m + 1).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+      } else if (calendarView === 'week') {
+        const start = new Date(y, m, d - calendarFocusDate.getDay());
+        const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+        rangeStart = formatISODate(start);
+        rangeEnd = formatISODate(end);
+        title = `${formatDateBR(rangeStart)} — ${formatDateBR(rangeEnd)}`;
+      } else if (calendarView === 'day') {
+        rangeStart = formatISODate(calendarFocusDate);
+        rangeEnd = rangeStart;
+        title = calendarFocusDate.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+      } else {
+        rangeStart = `${y}-01-01`;
+        rangeEnd = `${y}-12-31`;
+        title = `Ano de ${y}`;
+      }
+
+      const periodTxs = getTransactionsInRange(rangeStart, rangeEnd);
+      const totals = calcPeriodTotals(periodTxs);
+      const viewBtnCls = (v) => calendarView === v
+        ? 'bg-indigo-600 text-white shadow-xs'
+        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700';
+
+      let bodyHtml = '';
+      const todayISO = formatISODate(new Date());
+
+      if (calendarView === 'month') {
+        const firstWeekday = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const weekDays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+        let cells = '';
+        for (let i = 0; i < firstWeekday; i++) {
+          cells += `<div class="min-h-[92px] bg-slate-50/60 dark:bg-slate-900/40 border-b border-r border-slate-100 dark:border-slate-800/70"></div>`;
+        }
+        for (let day = 1; day <= daysInMonth; day++) {
+          const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const dayTxs = periodTxs.filter(tx => tx.date === iso);
+          const isToday = iso === todayISO;
+          cells += `
+            <div onclick="openCalendarDay('${iso}')" class="min-h-[92px] p-1.5 sm:p-2 border-b border-r border-slate-100 dark:border-slate-800 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/20 cursor-pointer transition flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center ${isToday ? 'bg-indigo-600 text-white' : 'text-slate-700 dark:text-slate-300'}">${day}</span>
+                ${dayTxs.length ? `<span class="text-[10px] text-slate-400 font-semibold">${dayTxs.length}</span>` : ''}
+              </div>
+              <div class="space-y-0.5 overflow-hidden">
+                ${dayTxs.slice(0, 3).map(tx => `
+                  <div class="text-[10px] font-semibold px-1.5 py-0.5 rounded truncate ${
+                    tx.type === 'income'
+                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300'
+                      : 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300'
+                  }">
+                    ${tx.type === 'income' ? '+' : '-'}${formatBRL(tx.userAmount ?? tx.amount).replace('R$\u00a0', '')} ${tx.installmentTotal > 1 ? `(${tx.installmentIndex}/${tx.installmentTotal})` : ''}
+                  </div>
+                `).join('')}
+                ${dayTxs.length > 3 ? `<div class="text-[10px] text-slate-400 font-semibold px-1">+${dayTxs.length - 3} mais</div>` : ''}
+              </div>
+            </div>
+          `;
+        }
+        bodyHtml = `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+            <div class="grid grid-cols-7 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800">
+              ${weekDays.map(wd => `<div class="py-2.5 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500">${wd}</div>`).join('')}
+            </div>
+            <div class="grid grid-cols-7">${cells}</div>
+          </div>
+        `;
+      } else if (calendarView === 'week') {
+        const start = new Date(y, m, d - calendarFocusDate.getDay());
+        let cols = '';
+        for (let i = 0; i < 7; i++) {
+          const cur = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+          const iso = formatISODate(cur);
+          const dayTxs = periodTxs.filter(tx => tx.date === iso);
+          const dayTot = calcPeriodTotals(dayTxs);
+          const isToday = iso === todayISO;
+          cols += `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border ${isToday ? 'border-indigo-500 ring-1 ring-indigo-500/30' : 'border-slate-200/80 dark:border-slate-800'} p-3 flex flex-col gap-2 min-h-[200px]">
+              <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800 cursor-pointer" onclick="openCalendarDay('${iso}')">
+                <div>
+                  <p class="text-[10px] uppercase font-bold text-slate-400">${cur.toLocaleDateString('pt-BR', { weekday: 'short' })}</p>
+                  <p class="text-sm font-extrabold ${isToday ? 'text-indigo-600 dark:text-indigo-400' : ''}">${cur.getDate()}/${cur.getMonth() + 1}</p>
+                </div>
+                <span class="text-[11px] font-bold ${dayTot.net >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatBRL(dayTot.net)}</span>
+              </div>
+              <div class="flex-1 space-y-1.5">
+                ${dayTxs.length ? dayTxs.map(tx => `
+                  <div class="p-2 rounded-lg text-xs ${tx.type === 'income' ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300' : 'bg-rose-50 dark:bg-rose-500/10 text-rose-800 dark:text-rose-300'}">
+                    <p class="font-semibold truncate">${tx.description}</p>
+                    <p class="font-bold mt-0.5">${tx.type === 'income' ? '+' : '-'} ${formatBRL(tx.userAmount ?? tx.amount)}</p>
+                  </div>
+                `).join('') : '<p class="text-[11px] text-slate-400 py-4 text-center">Sem movimentações</p>'}
+              </div>
+            </div>
+          `;
+        }
+        bodyHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">${cols}</div>`;
+      } else if (calendarView === 'day') {
+        const dayISO = rangeStart;
+        const dayTxs = periodTxs;
+        bodyHtml = `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+            <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h4 class="font-bold text-base capitalize">${title}</h4>
+                <p class="text-xs text-slate-500">${dayTxs.length} movimentação(ões) neste dia</p>
+              </div>
+              <button onclick="openTransactionModal('${dayISO}')" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm transition">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Lançar nesta data
+              </button>
+            </div>
+            ${dayTxs.length ? `
+              <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${dayTxs.map(tx => {
+                  const sourceName = tx.cardId
+                    ? (state.cards.find(c => c.id === tx.cardId)?.name || 'Cartão')
+                    : (state.accounts.find(a => a.id === tx.accountId)?.name || 'Conta');
+                  return `
+                    <div class="p-4 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                      <div class="min-w-0">
+                        <p class="font-semibold text-sm flex items-center gap-2 flex-wrap">
+                          <span>${tx.description}</span>
+                          ${tx.installmentTotal > 1 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">${tx.installmentIndex}/${tx.installmentTotal}</span>` : ''}
+                        </p>
+                        <p class="text-xs text-slate-500">${tx.category} • ${sourceName}</p>
+                      </div>
+                      <div class="flex items-center gap-3 shrink-0">
+                        <span class="font-extrabold text-sm ${tx.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">${tx.type === 'income' ? '+' : '-'} ${formatBRL(tx.userAmount ?? tx.amount)}</span>
+                        <button onclick="toggleTxPaid('${tx.id}')" class="text-[11px] font-semibold px-2.5 py-1 rounded-full ${tx.paid ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300'}">${tx.paid ? 'Pago' : 'Pendente'}</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : `<div class="p-12 text-center text-slate-400 text-sm">Nenhum lançamento nesta data. Clique em <strong>"+ Lançar nesta data"</strong> para adicionar!</div>`}
+          </div>
+        `;
+      } else {
+        // Visão Ano: 12 meses
+        let cards = '';
+        for (let mo = 0; mo < 12; mo++) {
+          const s = getMonthSummary(y, mo);
+          const isCurrent = y === new Date().getFullYear() && mo === new Date().getMonth();
+          cards += `
+            <div onclick="openCalendarMonth(${y}, ${mo})" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border ${isCurrent ? 'border-indigo-500 ring-1 ring-indigo-500/30' : 'border-slate-200/80 dark:border-slate-800'} hover:border-indigo-400 cursor-pointer transition space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h4 class="font-bold text-sm capitalize">${new Date(y, mo, 1).toLocaleDateString('pt-BR', { month: 'long' })}</h4>
+                <span class="w-2.5 h-2.5 rounded-full ${s.net > 0 ? 'bg-emerald-500' : s.net < 0 ? 'bg-rose-500' : 'bg-slate-300'}"></span>
+              </div>
+              <div class="space-y-1 text-xs">
+                <div class="flex justify-between"><span class="text-slate-500">Entradas:</span><span class="font-semibold text-emerald-600">${formatBRL(s.income)}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Saídas:</span><span class="font-semibold text-rose-600">${formatBRL(s.expense)}</span></div>
+                <div class="flex justify-between pt-1.5 border-t border-slate-100 dark:border-slate-800"><span class="font-semibold">Saldo:</span><span class="font-extrabold ${s.net >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatBRL(s.net)}</span></div>
+              </div>
+            </div>
+          `;
+        }
+        bodyHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">${cards}</div>`;
+      }
+
+      el.innerHTML = `
+        <!-- Controles do Calendário -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="navigateCalendar(-1)" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">← Anterior</button>
+            <button onclick="goCalendarToday()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">Hoje</button>
+            <button onclick="navigateCalendar(1)" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">Próximo →</button>
+            <span class="text-sm font-bold capitalize ml-2">${title}</span>
+          </div>
+          <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl self-start lg:self-auto">
+            <button onclick="setCalendarView('month')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${viewBtnCls('month')}">Mês</button>
+            <button onclick="setCalendarView('week')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${viewBtnCls('week')}">Semana</button>
+            <button onclick="setCalendarView('day')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${viewBtnCls('day')}">Dia</button>
+            <button onclick="setCalendarView('year')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${viewBtnCls('year')}">Ano</button>
+          </div>
+        </div>
+
+        <!-- Resumo do Período -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-5">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Entradas</p>
+            <p class="text-base sm:text-xl font-extrabold text-emerald-600 mt-0.5">${formatBRL(totals.income)}</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Saídas</p>
+            <p class="text-base sm:text-xl font-extrabold text-rose-600 mt-0.5">${formatBRL(totals.expense)}</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Saldo</p>
+            <p class="text-base sm:text-xl font-extrabold ${totals.net >= 0 ? 'text-emerald-600' : 'text-rose-600'} mt-0.5">${formatBRL(totals.net)}</p>
+          </div>
+        </div>
+
+        ${bodyHtml}
       `;
     }
 
@@ -2235,9 +2547,22 @@
     // =========================================================================
     const MANUAL_SECTIONS = [
       {
-        title: '1. Primeiros Passos e Configuração Inicial',
-        icon: 'rocket',
-        content: `O FinançasPro já vem com dados de exemplo realistas para você explorar todas as telas imediatamente. Quando quiser começar a controlar sua vida financeira real, vá em <strong>Backup & Config</strong> e clique em <strong>Zerar Todos os Dados</strong>. Em seguida, cadastre suas <strong>Contas & Carteiras</strong> com o saldo atual de hoje e seus <strong>Cartões de Crédito</strong> com limite, dia de fechamento e vencimento.`
+        title: '3. Compras Parceladas (Ex.: Geladeira 7x de R$ 500)',
+        icon: 'layers',
+        content: `No modal <strong>Novo Lançamento</strong> (para Despesa ou Receita, em conta ou cartão), marque a opção <strong>Parcelado</strong>:<br/><br/>
+        • Informe o <strong>Nº de Parcelas</strong> (ex.: <code>7</code>).<br/>
+        • Escolha se o valor digitado é o <strong>Valor Total</strong> (ex.: <code>3500</code> — o app divide em 7x de R$ 500) ou o <strong>Valor da Parcela</strong> (ex.: <code>500</code> — o app multiplica para R$ 3.500 no total).<br/>
+        • O resumo em tempo real mostra exatamente o que será criado: <em>"7x de R$ 500,00 — Total: R$ 3.500,00"</em>.<br/>
+        • Ao salvar, são gerados 7 lançamentos consecutivos (<code>1/7</code> até <code>7/7</code>) nos meses seguintes. A 1ª parcela segue o status <em>Pago / Recebido</em> e as demais ficam pendentes. Se ativar o <strong>Rateio</strong>, cada parcela também gera sua pendência proporcional na aba <strong>A Receber</strong>.`
+      },
+      {
+        title: '3.1. Calendário Financeiro (Mês, Semana, Dia e Ano)',
+        icon: 'calendar-days',
+        content: `A aba <strong>Calendário</strong> permite enxergar todas as receitas (verde), despesas e parcelas (vermelho) em 4 visões:<br/><br/>
+        • <strong>Mês:</strong> grade de Domingo a Sábado com badges de parcelas (ex.: <code>1/7</code>). Clique em qualquer dia para abrir os detalhes.<br/>
+        • <strong>Semana:</strong> 7 colunas com os lançamentos e o saldo de cada dia.<br/>
+        • <strong>Dia:</strong> lista detalhada da data e botão <strong>"+ Lançar nesta data"</strong>.<br/>
+        • <strong>Ano:</strong> visão dos 12 meses com Entradas, Saídas e Saldo. Clique em um mês para abri-lo.`
       },
       {
         title: '2. Contas e Transferências Internas',
