@@ -2259,37 +2259,218 @@
     }
 
     // =========================================================================
-    // MANUAL COMPLETO (ATUALIZADO v2.0)
+    // MANUAL COMPLETO E DETALHADO (PASSO A PASSO — v2.0)
     // =========================================================================
     function renderManual(el) {
       const sections = [
-        { title: 'Visão Geral', text: 'Exibe as listas de Recebimentos e Despesas lado a lado logo no topo, seguidas pelos cards de totais (Receitas, Despesas e Saldo do Período).' },
-        { title: 'Filtro Global de Período', text: 'A barra Mês / Semana / Dia / Ano / Hoje no topo funciona em todas as abas e fica sincronizada com as setas < e > do cabeçalho.' },
-        { title: 'Pagar / Pago / Receber / Recebido', text: 'Ao clicar no botão de status de qualquer lançamento, abre um menu rápido onde você pode confirmar o pagamento/recebimento informando Valor Real, Data, Hora e Banco/Conta, reverter para pendente, editar valor/data ou excluir.' },
-        { title: 'Calendário Interativo', text: 'Suporta visões Mês, Semana, Dia e Ano com valores em R$. Passe o mouse sobre qualquer dia (Mês/Semana) para ver o resumo rápido antes de clicar.' },
-        { title: 'A Receber & Rateio', text: 'Ao dividir uma despesa com alguém no lançamento, a parte da outra pessoa vai automaticamente para a aba A Receber para você controlar quando ela te pagar.' },
-        { title: 'Contas, Cartões, Metas e Investimentos', text: 'Cada módulo tem sua própria tela com botões para Adicionar, Editar (lápis) e Excluir (lixeira).' },
-        { title: 'Backup & Exportações (v2.0)', text: 'Em Backup & Config cada opção tem uma explicação clara: Backup JSON (salvar/restaurar tudo), Excel .xlsx (nativo sem avisos, colunas autoajustadas), Word .doc (relatório executivo formatado) e CSV.' }
+        {
+          icon: 'layout-dashboard',
+          title: '1. Visão Geral (Tela Inicial)',
+          what: 'É o painel principal do FinançasPro. Ele mostra rapidamente o que você tem a receber e o que você tem a pagar no período selecionado, além do saldo geral.',
+          steps: [
+            'No topo da tela, você vê duas listas lado a lado: <strong>Recebimentos</strong> (em verde) e <strong>Despesas</strong> (em vermelho).',
+            'Cada linha mostra a <strong>descrição</strong>, a <strong>data/vencimento</strong>, a <strong>categoria</strong>, a <strong>conta ou cartão</strong> e o <strong>valor em R$</strong>.',
+            'Logo abaixo das listas ficam os 3 cards de resumo: <strong>Receitas</strong>, <strong>Despesas</strong> e <strong>Saldo do Período</strong> (Receitas − Despesas).',
+            'Você pode clicar direto nos botões <strong>Pagar / Pago / Receber / Recebido</strong> ou no ícone de <strong>lixeira</strong> sem precisar sair da Visão Geral.'
+          ]
+        },
+        {
+          icon: 'plus-circle',
+          title: '2. Como Criar um Novo Lançamento',
+          what: 'Permite registrar qualquer entrada (Receita), saída (Despesa) ou movimentação entre suas próprias contas (Transferência).',
+          steps: [
+            'Clique em <strong>Novo Lançamento</strong> no menu lateral esquerdo (no celular, clique no botão redondo <strong>+</strong> no canto inferior direito).',
+            'Escolha o tipo: <strong>Despesa</strong> (vermelho), <strong>Receita</strong> (verde) ou <strong>Transferência</strong> (azul).',
+            'Informe o <strong>Valor (R$)</strong> e a <strong>Data / Vencimento</strong>.',
+            'Digite a <strong>Descrição</strong> (ex.: Aluguel, Salário, Supermercado).',
+            'Selecione a <strong>Conta ou Cartão</strong> de onde sai ou onde entra o dinheiro e a <strong>Categoria</strong> (se não existir, clique em <strong>Gerenciar</strong> ao lado).',
+            'Marque se já está <strong>Pago / Recebido</strong> ou deixe desmarcado para ficar como <strong>Pendente</strong>.',
+            'Clique em <strong>Salvar Lançamento</strong>.'
+          ]
+        },
+        {
+          icon: 'layers',
+          title: '3. Despesas Fixas, Valor Variável e Parcelamento',
+          what: 'Recursos inteligentes para não precisar digitar contas recorrentes ou compras parceladas todos os meses.',
+          steps: [
+            '<strong>Fixa Mensal (12 meses):</strong> marque a opção <em>Fixa Mensal</em> para repetir o mesmo lançamento automaticamente pelos próximos 12 meses.',
+            '<strong>Valor variável (Estimado):</strong> ao marcar <em>Fixa Mensal</em> em uma despesa (ex.: Conta de Luz ou Água), aparece a caixa <em>Valor variável (estimado)</em>. Os meses seguintes ganham o selo amarelo <strong>Estimado</strong> para lembrar você de atualizar o valor real quando a fatura chegar.',
+            '<strong>Parcelado (2x até 48x):</strong> marque <em>Parcelado</em>, informe o número de parcelas e escolha se o valor digitado é o <strong>Valor Total</strong> (o app divide) ou o <strong>Valor da Parcela</strong> (o app multiplica).'
+          ]
+        },
+        {
+          icon: 'users',
+          title: '4. Rateio (Dividir Despesa com Alguém)',
+          what: 'Ideal para quando você paga uma conta ou compra junto com outra pessoa (amigo, cônjuge, colega de casa) e quer acompanhar quanto ela te deve.',
+          steps: [
+            'Dentro de <strong>Novo Lançamento</strong> (com o tipo <strong>Despesa</strong> selecionado), marque <strong>Dividir despesa com alguém (Rateio)</strong>.',
+            'Digite o <strong>Nome da pessoa</strong> (ex.: Lucas, Maria).',
+            'Escolha como dividir: <strong>Meio a meio (50% / 50%)</strong>, <strong>Valor fixo da outra pessoa (R$)</strong> ou <strong>Percentual (%)</strong>.',
+            'O sistema calcula na hora: <em>Sua parte</em> entra nas suas despesas reais e a <em>parte da outra pessoa</em> é enviada automaticamente para a aba <strong>A Receber</strong>.'
+          ]
+        },
+        {
+          icon: 'check-circle-2',
+          title: '5. Botões Pagar / Pago / Receber / Recebido',
+          what: 'Cada lançamento tem um botão de status que abre um menu rápido completo para controlar o pagamento.',
+          steps: [
+            'Clique no botão <strong>Pagar</strong>, <strong>Pago</strong>, <strong>Receber</strong> ou <strong>Recebido</strong> em qualquer linha.',
+            '<strong>Confirmar Pagamento / Recebimento:</strong> abre o formulário para informar o <strong>Valor Real (R$)</strong>, <strong>Data</strong>, <strong>Hora</strong> e <strong>Banco / Conta</strong> utilizados (essas informações ficam salvas como comprovante no resumo).',
+            '<strong>Voltar para Pendente:</strong> se o lançamento já estiver pago/recebido, você pode reverter para pendente a qualquer momento.',
+            '<strong>Definir / Editar Valor e Data:</strong> ideal para contas com selo <em>Estimado</em> ou para ajustar o vencimento.',
+            '<strong>Excluir Lançamento:</strong> remove o item após pedir sua confirmação.'
+          ]
+        },
+        {
+          icon: 'list',
+          title: '6. Lançamentos e Filtros de Busca',
+          what: 'Exibe a lista completa de movimentações do período selecionado com ferramentas de pesquisa e filtragem.',
+          steps: [
+            'Use a caixa <strong>Buscar por descrição ou categoria</strong> para localizar rapidamente qualquer conta.',
+            'Filtre por <strong>Tipo</strong> (<em>Todos</em>, <em>Receitas</em>, <em>Despesas</em> ou <em>Transferências</em>).',
+            'Filtre por <strong>Status</strong> (<em>Todos</em>, <em>Pagos / Recebidos</em> ou <em>Pendentes</em>).',
+            'No topo da lista ficam os cards com a quantidade de <strong>Registros</strong>, soma de <strong>Receitas</strong> e soma de <strong>Despesas</strong> do filtro atual.'
+          ]
+        },
+        {
+          icon: 'calendar-days',
+          title: '7. Calendário Interativo',
+          what: 'Mostra seus lançamentos distribuídos no tempo com valores formatados em <strong>R$</strong>.',
+          steps: [
+            'Alterne entre <strong>Mês</strong>, <strong>Semana</strong>, <strong>Dia</strong> e <strong>Ano</strong> usando a barra de período no topo.',
+            '<strong>Prévia ao passar o mouse:</strong> nas visões <em>Mês</em> e <em>Semana</em>, passe o mouse sobre qualquer dia para ver um resumo flutuante com os lançamentos daquele dia antes mesmo de clicar.',
+            'Clique em qualquer <strong>dia</strong> para abrir o detalhe completo daquela data (ou clique em qualquer mês na visão <em>Ano</em> para ir direto para ele).'
+          ]
+        },
+        {
+          icon: 'hand-coins',
+          title: '8. A Receber',
+          what: 'Controla empréstimos e divisões (rateios) que outras pessoas devem pagar a você.',
+          steps: [
+            'Os valores divididos pelo <strong>Rateio</strong> aparecem aqui automaticamente.',
+            'Para adicionar manualmente, clique em <strong>Novo A Receber</strong>, preencha <em>Pessoa</em>, <em>Descrição</em>, <em>Valor</em> e <em>Data</em>.',
+            'Quando a pessoa te pagar, clique em <strong>Receber</strong> para mudar o status para <strong>Recebido</strong>.',
+            'Use os cards no topo para acompanhar o total <strong>Pendente</strong> e o <strong>Já recebido</strong> no período.'
+          ]
+        },
+        {
+          icon: 'landmark',
+          title: '9. Contas Bancárias',
+          what: 'Gerencia suas contas correntes, poupanças, carteiras em dinheiro e contas de investimento.',
+          steps: [
+            'O <strong>Saldo atual</strong> de cada conta é calculado automaticamente: <em>Saldo Inicial + Receitas pagas − Despesas pagas ± Transferências</em>.',
+            'Clique em <strong>Nova Conta</strong> para adicionar (nome, tipo, cor e saldo inicial).',
+            'Use o ícone de <strong>lápis</strong> para editar ou a <strong>lixeira</strong> para excluir (o app exige manter pelo menos 1 conta).'
+          ]
+        },
+        {
+          icon: 'credit-card',
+          title: '10. Cartões de Crédito',
+          what: 'Acompanha suas faturas por período, limite total e percentual de uso de cada cartão.',
+          steps: [
+            'Clique em <strong>Novo Cartão</strong> e informe <em>Nome</em>, <em>Limite (R$)</em>, <em>Cor</em>, <em>Dia de Fechamento</em> e <em>Dia de Vencimento</em>.',
+            'A <strong>Fatura do período</strong> soma todas as despesas lançadas naquele cartão dentro do período selecionado.',
+            'A barra de progresso muda de cor automaticamente se o uso passar de <strong>80%</strong> do limite.',
+            'Use os ícones de <strong>lápis</strong> e <strong>lixeira</strong> para editar ou excluir.'
+          ]
+        },
+        {
+          icon: 'target',
+          title: '11. Metas Financeiras',
+          what: 'Ajuda você a acompanhar objetivos como Reserva de Emergência, viagens, compras grandes ou quitação de dívidas.',
+          steps: [
+            'Clique em <strong>Nova Meta</strong> e informe o <em>Nome</em>, <em>Valor Atual (R$)</em>, <em>Objetivo (R$)</em> e <em>Cor</em>.',
+            'O card exibe automaticamente o <strong>% concluído</strong>, a barra de progresso e quanto ainda <strong>falta</strong> para atingir o objetivo.',
+            'Sempre que guardar mais dinheiro, clique no ícone de <strong>lápis</strong> e atualize o <em>Valor Atual</em>.'
+          ]
+        },
+        {
+          icon: 'trending-up',
+          title: '12. Investimentos',
+          what: 'Registra seus ativos financeiros (Renda Fixa, Ações, FIIs, Cripto ou Fundos) e calcula a rentabilidade.',
+          steps: [
+            'Clique em <strong>Novo Ativo</strong> e informe <em>Nome</em>, <em>Tipo</em>, <em>Valor Aplicado (R$)</em> e <em>Valor Atual (R$)</em>.',
+            'No topo da tela ficam os totais consolidados: <strong>Total Aplicado</strong>, <strong>Valor Atual</strong> e <strong>Resultado (R$ e %)</strong>.',
+            'Atualize o <em>Valor Atual</em> clicando no ícone de <strong>lápis</strong> sempre que quiser conferir sua evolução.'
+          ]
+        },
+        {
+          icon: 'settings',
+          title: '13. Backup, Exportações e Configurações (v2.0)',
+          what: 'Protege seus dados e gera relatórios prontos para abrir no Excel, Word ou outros programas.',
+          steps: [
+            '<strong>Exportar Backup (JSON):</strong> salva <em>tudo</em> o que existe no app em um arquivo <code>.json</code> para você guardar como cópia de segurança.',
+            '<strong>Importar Backup (JSON):</strong> restaura um arquivo <code>.json</code> salvo antes (útil ao trocar de PC/celular ou limpar o navegador).',
+            '<strong>Exportar Planilha (Excel .xlsx):</strong> gera um arquivo <code>.xlsx</code> verdadeiro (abre sem avisos de segurança no Excel) com escolha de período, tipos (<em>Receitas, Despesas, Transferências</em>) e status, além de colunas ajustadas automaticamente.',
+            '<strong>Exportar Relatório (Word .doc):</strong> gera um documento bonito e pronto para imprimir, com cabeçalho executivo, cards de resumo e tabela zebrada.',
+            '<strong>Exportar CSV:</strong> tabela simples separada por ponto e vírgula (<code>;</code>) para importar em outros sistemas.',
+            '<strong>Gerenciar Categorias:</strong> adicione ou remova categorias personalizadas de Despesas e Receitas.',
+            '<strong>Carregar Exemplos / Zerar Tudo:</strong> permite testar com dados fictícios ou apagar tudo para começar do zero.'
+          ]
+        },
+        {
+          icon: 'sun-moon',
+          title: '14. Tema Claro/Escuro, Privacidade e Período',
+          what: 'Controles rápidos no cabeçalho superior para personalizar sua experiência.',
+          steps: [
+            '<strong>Ícone de Olho (Privacidade):</strong> oculta ou mostra todos os valores em <code>R$</code> da tela (útil quando estiver em locais públicos).',
+            '<strong>Ícone de Lua / Sol (Tema):</strong> alterna entre o modo <em>Claro</em> (bege elegante) e o modo <em>Escuro</em>.',
+            '<strong>Setas &lt; e &gt; + Barra Mês / Semana / Dia / Ano / Hoje:</strong> navega rapidamente entre períodos em todo o sistema.'
+          ]
+        }
       ];
-      const q = (manualSearch || '').toLowerCase();
-      const filtered = sections.filter(s => !q || s.title.toLowerCase().includes(q) || s.text.toLowerCase().includes(q));
+
+      const q = (manualSearch || '').toLowerCase().trim();
+      const filtered = sections.filter(s =>
+        !q ||
+        s.title.toLowerCase().includes(q) ||
+        s.what.toLowerCase().includes(q) ||
+        s.steps.some(st => st.toLowerCase().includes(q))
+      );
 
       el.innerHTML = `
         <div class="space-y-5">
-          <div class="flex items-center justify-between flex-wrap gap-3">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h3 class="text-lg font-bold">Manual do FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v2.0</span></h3>
-              <p class="text-xs text-slate-500">Guia rápido de todos os módulos e recursos</p>
+              <h3 class="text-lg font-bold">Manual Completo — FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v2.0</span></h3>
+              <p class="text-xs text-slate-500 mt-0.5">Explicação detalhada e passo a passo de cada item e função do programa.</p>
             </div>
-            <input type="text" placeholder="Buscar no manual..." value="${manualSearch}" oninput="manualSearch = this.value; renderManual(document.getElementById('main-content'));" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <input
+                type="text"
+                placeholder="Buscar dúvida no manual (ex.: rateio, excel, cartão)..."
+                value="${manualSearch}"
+                oninput="manualSearch = this.value; renderManual(document.getElementById('main-content'));"
+                class="w-full sm:w-80 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              ${manualSearch ? `<button onclick="manualSearch=''; renderManual(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Limpar</button>` : ''}
+            </div>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            ${filtered.map(s => `
-              <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-1.5">
-                <h4 class="text-sm font-bold text-indigo-600 dark:text-indigo-400">${s.title}</h4>
-                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${s.text}</p>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            ${filtered.length ? filtered.map(s => `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="${s.icon}" class="w-4 h-4"></i>
+                  </div>
+                  <h4 class="text-sm font-bold text-indigo-600 dark:text-indigo-400">${s.title}</h4>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <strong>O que é:</strong> ${s.what}
+                </p>
+                <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Como fazer (passo a passo):</p>
+                  <ul class="space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 list-disc pl-5 leading-relaxed">
+                    ${s.steps.map(st => `<li>${st}</li>`).join('')}
+                  </ul>
+                </div>
               </div>
-            `).join('')}
+            `).join('') : `
+              <div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl p-10 border border-slate-200/80 dark:border-slate-800 text-center">
+                <p class="text-sm font-semibold text-slate-500">Nenhum tópico encontrado para "${manualSearch}".</p>
+              </div>
+            `}
           </div>
         </div>
       `;
