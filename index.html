@@ -141,30 +141,30 @@
     <div class="flex-1 lg:pl-64 flex flex-col min-w-0">
 
       <!-- Top Header -->
-      <header class="sticky top-0 z-20 h-16 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 lg:px-8 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
+      <header class="sticky top-0 z-20 min-h-[4rem] py-2 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-3 sm:px-4 lg:px-8 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
           <div class="lg:hidden w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shrink-0">
             <i data-lucide="wallet" class="w-4 h-4"></i>
           </div>
           <div class="min-w-0">
-            <h2 id="page-title" class="text-base sm:text-lg font-bold truncate">Visão Geral</h2>
+            <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
             <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v2.1</p>
           </div>
         </div>
 
         <!-- Seletor de Período (Mês / Semana / Dia / Ano) -->
-        <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 rounded-xl p-1">
+        <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 rounded-xl p-1 order-3 sm:order-2 w-full sm:w-auto justify-between sm:justify-center">
           <button id="header-prev-btn" onclick="changePeriod(-1)" title="Anterior" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
             <i data-lucide="chevron-left" class="w-4 h-4"></i>
           </button>
-          <span id="current-month-label" class="text-xs sm:text-sm font-semibold px-2 sm:px-3 min-w-[110px] sm:min-w-[140px] text-center capitalize"></span>
+          <span id="current-month-label" class="text-xs sm:text-sm font-semibold px-2 sm:px-3 min-w-[110px] sm:min-w-[140px] text-center capitalize truncate"></span>
           <button id="header-next-btn" onclick="changePeriod(1)" title="Próximo" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">
             <i data-lucide="chevron-right" class="w-4 h-4"></i>
           </button>
         </div>
 
         <!-- Ações Rápidas Header -->
-        <div class="flex items-center gap-1.5 sm:gap-2">
+        <div class="flex items-center gap-1 sm:gap-2 order-2 sm:order-3">
           <button onclick="togglePrivacy()" id="btn-privacy" title="Ocultar / Mostrar valores" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="eye" class="w-5 h-5"></i>
           </button>
@@ -184,7 +184,7 @@
       </div>
 
       <!-- Main View -->
-      <main id="main-content" class="flex-1 p-4 lg:p-8 pb-28 lg:pb-12 max-w-[1440px] w-full mx-auto"></main>
+      <main id="main-content" class="flex-1 p-3 sm:p-4 lg:p-8 pb-28 lg:pb-12 max-w-[1440px] w-full mx-auto overflow-x-hidden"></main>
     </div>
   </div>
 
@@ -418,6 +418,9 @@
       ],
       income: [
         'Salário', 'Freelance', 'Investimentos', 'Bônus', 'Reembolso', 'Outros'
+      ],
+      receivable: [
+        'Empréstimo', 'Rateio', 'Reembolso', 'Venda', 'Outros'
       ]
     };
 
@@ -474,7 +477,7 @@
     }
 
     function getCategories(type) {
-      if (!state.categories) state.categories = { expense: [...DEFAULT_CATEGORIES.expense], income: [...DEFAULT_CATEGORIES.income] };
+      if (!state.categories) state.categories = { expense: [...DEFAULT_CATEGORIES.expense], income: [...DEFAULT_CATEGORIES.income], receivable: [...DEFAULT_CATEGORIES.receivable] };
       if (!state.categories[type] || !state.categories[type].length) state.categories[type] = [...DEFAULT_CATEGORIES[type]];
       return state.categories[type];
     }
@@ -789,7 +792,7 @@
         : 'bg-emerald-600 hover:bg-emerald-700 text-white';
 
       return `
-        <div class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 px-3.5 sm:px-4 py-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
               <p class="text-sm font-semibold truncate">${tx.description}</p>
@@ -797,14 +800,16 @@
             </div>
             <p class="text-[11px] text-slate-500 truncate">${formatDateBR(tx.date)} • ${tx.category || (isTransfer ? 'Transferência' : 'Outros')} • ${sourceName}</p>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800/60">
             <span class="text-sm font-bold ${colorClass} whitespace-nowrap">${sign} ${formatBRL(val)}</span>
-            ${!isTransfer ? `
-              <button onclick="openTxActionsModal('${tx.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${statusBtnClass}">${statusLabel}</button>
-            ` : ''}
-            <button onclick="deleteTransaction('${tx.id}')" title="Excluir" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
+            <div class="flex items-center gap-1.5">
+              ${!isTransfer ? `
+                <button onclick="openTxActionsModal('${tx.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${statusBtnClass}">${statusLabel}</button>
+              ` : ''}
+              <button onclick="deleteTransaction('${tx.id}')" title="Excluir" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
           </div>
         </div>
       `;
@@ -820,7 +825,7 @@
 
       el.innerHTML = `
         <div class="space-y-6">
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <!-- Lista de Recebimentos -->
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden min-w-0">
               <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
@@ -1278,6 +1283,7 @@
     // MODAL: NOVO LANÇAMENTO (SALVAR, PARCELAMENTO, FIXA, RATEIO)
     // =========================================================================
     function openTransactionModal() {
+      if (!state) loadState();
       const form = document.getElementById('tx-form');
       if (form) form.reset();
       document.getElementById('tx-id').value = '';
@@ -1498,19 +1504,24 @@
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
             ${list.length ? list.map(r => `
-              <div class="flex items-center justify-between gap-3 px-4 py-3.5">
-                <div class="min-w-0">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-3.5">
+                <div class="min-w-0 flex-1">
                   <p class="text-sm font-bold truncate">${r.person} — <span class="font-medium text-slate-600 dark:text-slate-300">${r.description}</span></p>
-                  <p class="text-[11px] text-slate-500">${formatDateBR(r.date)}</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-1.5">
+                    <span>${formatDateBR(r.date)}</span>
+                    ${r.category ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 font-semibold">${r.category}</span>` : ''}
+                  </p>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="text-sm font-bold ${r.received ? 'text-emerald-600' : 'text-amber-600'}">${formatBRL(r.amount)}</span>
-                  <button onclick="toggleReceivable('${r.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${r.received ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
-                    ${r.received ? 'Recebido' : 'Receber'}
-                  </button>
-                  <button onclick="deleteReceivable('${r.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                  </button>
+                <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800/60">
+                  <span class="text-sm font-bold whitespace-nowrap ${r.received ? 'text-emerald-600' : 'text-amber-600'}">${formatBRL(r.amount)}</span>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="toggleReceivable('${r.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${r.received ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
+                      ${r.received ? 'Recebido' : 'Receber'}
+                    </button>
+                    <button onclick="deleteReceivable('${r.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                  </div>
                 </div>
               </div>
             `).join('') : `<p class="p-8 text-center text-sm text-slate-500">Nenhum valor a receber neste período.</p>`}
@@ -1520,6 +1531,7 @@
     }
 
     function openReceivableModal() {
+      const recCats = getCategories('receivable');
       document.getElementById('generic-modal-title').textContent = 'Novo Valor a Receber';
       document.getElementById('generic-modal-body').innerHTML = `
         <form onsubmit="handleSaveReceivable(event)" class="space-y-4">
@@ -1531,7 +1543,16 @@
             <label class="block text-xs font-semibold text-slate-500 mb-1">Descrição</label>
             <input type="text" id="rec-desc" required placeholder="Ex.: Metade do jantar" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
           </div>
-          <div class="grid grid-cols-2 gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-slate-500">Categoria</label>
+              <button type="button" onclick="openCategoriesModal()" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Gerenciar</button>
+            </div>
+            <select id="rec-category" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+              ${recCats.map(c => `<option value="${c}">${c}</option>`).join('')}
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Valor (R$)</label>
               <input type="number" step="0.01" min="0.01" id="rec-amount" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
@@ -1553,6 +1574,7 @@
         id: `rec-${Date.now()}`,
         person: document.getElementById('rec-person').value.trim(),
         description: document.getElementById('rec-desc').value.trim(),
+        category: document.getElementById('rec-category').value || 'Outros',
         amount: Number(document.getElementById('rec-amount').value),
         date: document.getElementById('rec-date').value,
         received: false
@@ -2086,6 +2108,7 @@
     function openCategoriesModal() {
       const expCats = getCategories('expense');
       const incCats = getCategories('income');
+      const recCats = getCategories('receivable');
       document.getElementById('generic-modal-title').textContent = 'Gerenciar Categorias';
       document.getElementById('generic-modal-body').innerHTML = `
         <div class="space-y-4">
@@ -2093,20 +2116,27 @@
             <select id="new-cat-type" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
               <option value="expense">Despesa</option>
               <option value="income">Receita</option>
+              <option value="receivable">A Receber</option>
             </select>
             <input type="text" id="new-cat-name" required placeholder="Nova categoria..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
             <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Add</button>
           </form>
           <div>
-            <p class="text-xs font-bold text-blue-600 mb-2">Receitas</p>
+            <p class="text-xs font-bold text-rose-600 mb-2">Despesas</p>
             <div class="flex flex-wrap gap-1.5">
               ${expCats.map(c => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-medium">${c} <button onclick="removeCategory('expense', '${c}')" class="text-rose-500 font-bold">×</button></span>`).join('')}
             </div>
           </div>
           <div>
-            <p class="text-xs font-bold text-emerald-600 mb-2">Receitas</p>
+            <p class="text-xs font-bold text-blue-600 mb-2">Receitas</p>
             <div class="flex flex-wrap gap-1.5">
               ${incCats.map(c => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-medium">${c} <button onclick="removeCategory('income', '${c}')" class="text-rose-500 font-bold">×</button></span>`).join('')}
+            </div>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-amber-600 mb-2">A Receber</p>
+            <div class="flex flex-wrap gap-1.5">
+              ${recCats.map(c => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-medium">${c} <button onclick="removeCategory('receivable', '${c}')" class="text-rose-500 font-bold">×</button></span>`).join('')}
             </div>
           </div>
         </div>
@@ -2131,25 +2161,97 @@
       openCategoriesModal();
     }
 
-    function exportJSONBackup() {
+    function renderSettings(el) {
+      el.innerHTML = `
+        <div class="space-y-6">
+          <div>
+            <h3 class="text-lg font-bold">Backup & Portabilidade (v2.1)</h3>
+            <p class="text-xs text-slate-500">Cada opção abaixo possui uma explicação rápida do que faz antes de você clicar.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
+              <div>
+                <h4 class="text-sm font-bold">Exportar Backup (JSON)</h4>
+                <p class="text-xs text-slate-500 mt-1">Salva uma cópia completa de <strong>tudo</strong> (contas, cartões, lançamentos, categorias, metas e investimentos) no seu computador ou celular.</p>
+              </div>
+              <button onclick="exportBackupJSON()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">Baixar Backup JSON</button>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
+              <div>
+                <h4 class="text-sm font-bold">Importar Backup (JSON)</h4>
+                <p class="text-xs text-slate-500 mt-1">Carrega um arquivo <code>.json</code> exportado anteriormente para restaurar todos os seus dados neste aparelho.</p>
+              </div>
+              <label class="w-full py-2.5 rounded-xl border border-indigo-600 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 text-sm font-semibold text-center cursor-pointer transition">
+                Selecionar Arquivo
+                <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+              </label>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
+              <div>
+                <h4 class="text-sm font-bold">Exportar CSV</h4>
+                <p class="text-xs text-slate-500 mt-1">Gera uma tabela de texto simples com todos os lançamentos, separada por ponto e vírgula, ideal para abrir em qualquer planilha.</p>
+              </div>
+              <button onclick="exportCSV()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 text-white text-sm font-semibold transition">Baixar CSV</button>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
+              <div>
+                <h4 class="text-sm font-bold">Planilha Excel (.xlsx)</h4>
+                <p class="text-xs text-slate-500 mt-1">Exporta seus lançamentos em formato nativo do Microsoft Excel, pronto para filtros e somas.</p>
+              </div>
+              <button onclick="exportExcel()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">Baixar Excel (.xlsx)</button>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
+              <div>
+                <h4 class="text-sm font-bold">Relatório Word (.doc)</h4>
+                <p class="text-xs text-slate-500 mt-1">Gera um documento formatado com o resumo dos seus lançamentos para imprimir ou enviar.</p>
+              </div>
+              <button onclick="exportWord()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">Baixar Word (.doc)</button>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
+              <div>
+                <h4 class="text-sm font-bold">Gerenciar Categorias</h4>
+                <p class="text-xs text-slate-500 mt-1">Adicione ou remova categorias de <strong>Despesas</strong>, <strong>Receitas</strong> e <strong>A Receber</strong>.</p>
+              </div>
+              <button onclick="openCategoriesModal()" class="w-full py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold transition">Abrir Categorias</button>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h4 class="text-sm font-bold text-rose-600">Zona de Manutenção</h4>
+              <p class="text-xs text-slate-500">Use com cuidado: recarregue dados de exemplo ou apague tudo.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="resetSeedData()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition">Carregar Exemplos</button>
+              <button onclick="clearAllData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">Zerar Dados</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportBackupJSON() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = `FinancasPro-Backup-${formatISODate(new Date())}.json`;
+      a.href = URL.createObjectURL(blob);
+      a.download = `financaspro_backup_${formatISODate(new Date())}.json`;
       a.click();
-      URL.revokeObjectURL(url);
       showToast('Backup JSON baixado!');
     }
 
-    function importJSONBackup(event) {
-      const file = event.target.files[0];
+    function importBackupJSON(e) {
+      const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = () => {
         try {
-          const parsed = JSON.parse(e.target.result);
-          if (!parsed.transactions) throw new Error('inválido');
+          const parsed = JSON.parse(reader.result);
           state = parsed;
           saveState();
           applyTheme();
@@ -2163,610 +2265,145 @@
     }
 
     function exportCSV() {
-      const header = ['Data', 'Tipo', 'Descrição', 'Categoria', 'Valor', 'Status'];
-      const rows = state.transactions.map(t => [
-        formatDateBR(t.date),
-        t.type === 'income' ? 'Receita' : t.type === 'expense' ? 'Despesa' : 'Transferência',
-        `"${(t.description || '').replace(/"/g, '""')}"`,
-        t.category || '-',
-        String(Number(t.userAmount ?? t.amount)).replace('.', ','),
-        t.paid ? 'Pago/Recebido' : 'Pendente'
-      ].join(';'));
-      const csv = '\ufeff' + [header.join(';'), ...rows].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
+      const rows = [['Data', 'Tipo', 'Descrição', 'Categoria', 'Valor', 'Status']];
+      state.transactions.forEach(t => {
+        const tipo = t.type === 'income' ? 'Receita' : t.type === 'transfer' ? 'Transferência' : 'Despesa';
+        rows.push([formatDateBR(t.date), tipo, t.description, t.category || '', Number(t.userAmount ?? t.amount).toFixed(2).replace('.', ','), t.paid ? 'Pago/Recebido' : 'Pendente']);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
-      a.href = url;
-      a.download = `FinancasPro-${formatISODate(new Date())}.csv`;
+      a.href = URL.createObjectURL(blob);
+      a.download = `financaspro_lancamentos_${formatISODate(new Date())}.csv`;
       a.click();
-      URL.revokeObjectURL(url);
-      showToast('CSV exportado!');
+      showToast('Arquivo CSV baixado!');
     }
 
-    function renderSettings(el) {
-      el.innerHTML = `
-        <div class="space-y-6">
-          <div>
-            <h3 class="text-lg font-bold">Backup & Portabilidade (v2.1)</h3>
-            <p class="text-xs text-slate-500">Cada opção abaixo explica exatamente o que faz antes de você clicar.</p>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
-              <div>
-                <h4 class="text-sm font-bold text-indigo-600 dark:text-indigo-400">Exportar Backup (JSON)</h4>
-                <p class="text-xs text-slate-500 mt-1">Salva <strong>tudo</strong> do app (contas, cartões, lançamentos, metas, investimentos e categorias) em um arquivo de segurança para guardar no PC ou nuvem.</p>
-              </div>
-              <button onclick="exportJSONBackup()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Baixar Backup JSON</button>
-            </div>
-
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
-              <div>
-                <h4 class="text-sm font-bold text-slate-800 dark:text-slate-100">Importar Backup (JSON)</h4>
-                <p class="text-xs text-slate-500 mt-1">Restaura um arquivo <strong>.json</strong> exportado anteriormente. Útil se você trocar de computador, celular ou limpar o navegador.</p>
-              </div>
-              <label class="w-full py-2.5 px-4 rounded-xl border border-indigo-500 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 text-sm font-semibold text-center cursor-pointer">
-                Selecionar Arquivo JSON
-                <input type="file" accept=".json" onchange="importJSONBackup(event)" class="hidden" />
-              </label>
-            </div>
-
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
-              <div>
-                <h4 class="text-sm font-bold text-emerald-600">Exportar Planilha (Excel .xlsx)</h4>
-                <p class="text-xs text-slate-500 mt-1">Gera uma planilha <strong>.xlsx verdadeira</strong> (abre sem avisos no Excel) com filtros de período, tipo e status, e colunas ajustadas automaticamente.</p>
-              </div>
-              <button onclick="openExportExcelModal('xlsx')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Configurar e Baixar Excel</button>
-            </div>
-
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
-              <div>
-                <h4 class="text-sm font-bold text-sky-600">Exportar Relatório (Word .doc)</h4>
-                <p class="text-xs text-slate-500 mt-1">Gera um documento visual bonito e pronto para imprimir, com cabeçalho executivo, cards de resumo e tabela zebrada.</p>
-              </div>
-              <button onclick="openExportExcelModal('doc')" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold">Configurar e Baixar Word</button>
-            </div>
-
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
-              <div>
-                <h4 class="text-sm font-bold text-slate-700 dark:text-slate-200">Exportar CSV</h4>
-                <p class="text-xs text-slate-500 mt-1">Gera uma tabela de texto simples separada por ponto e vírgula (<strong>;</strong>) para abrir em qualquer programa ou importar em outros sistemas.</p>
-              </div>
-              <button onclick="exportCSV()" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold">Baixar CSV</button>
-            </div>
-
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
-              <div>
-                <h4 class="text-sm font-bold text-amber-600">Gerenciar Categorias</h4>
-                <p class="text-xs text-slate-500 mt-1">Adicione ou remova categorias personalizadas de <strong>Despesas</strong> e <strong>Receitas</strong> usadas nos lançamentos.</p>
-              </div>
-              <button onclick="openCategoriesModal()" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold">Abrir Categorias</button>
-            </div>
-          </div>
-
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h4 class="text-sm font-bold">Manutenção de Dados</h4>
-              <p class="text-xs text-slate-500">Carregue dados fictícios para testar ou apague tudo para começar do zero.</p>
-            </div>
-            <div class="flex gap-2">
-              <button onclick="loadExampleData()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">Carregar Exemplos</button>
-              <button onclick="resetAllData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Zerar Tudo</button>
-            </div>
-          </div>
-        </div>
-      `;
+    function exportExcel() {
+      if (!window.XLSX) {
+        showToast('Biblioteca Excel não carregada.', 'error');
+        return;
+      }
+      const data = state.transactions.map(t => ({
+        Data: formatDateBR(t.date),
+        Tipo: t.type === 'income' ? 'Receita' : t.type === 'transfer' ? 'Transferência' : 'Despesa',
+        Descricao: t.description,
+        Categoria: t.category || '',
+        Valor: Number(t.userAmount ?? t.amount),
+        Status: t.paid ? 'Pago/Recebido' : 'Pendente'
+      }));
+      const ws = XLSX.utils.json_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Lançamentos');
+      XLSX.writeFile(wb, `financaspro_${formatISODate(new Date())}.xlsx`);
+      showToast('Planilha Excel baixada!');
     }
 
-    // =========================================================================
-    // MANUAL COMPLETO E DETALHADO (PASSO A PASSO — v2.0)
-    // =========================================================================
+    function exportWord() {
+      const rows = state.transactions.map(t => {
+        const color = t.type === 'income' ? '#2563eb' : t.type === 'transfer' ? '#059669' : '#e11d48';
+        return `<tr>
+          <td>${formatDateBR(t.date)}</td>
+          <td>${t.description}</td>
+          <td>${t.category || ''}</td>
+          <td style="color:${color};font-weight:bold;">${formatBRLAlways(t.userAmount ?? t.amount)}</td>
+          <td>${t.paid ? 'Pago/Recebido' : 'Pendente'}</td>
+        </tr>`;
+      }).join('');
+      const html = `<html><head><meta charset="utf-8"></head><body>
+        <h2>Relatório FinançasPro v2.1</h2>
+        <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;font-size:12px;">
+          <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th>Status</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </body></html>`;
+      const blob = new Blob(['\uFEFF' + html], { type: 'application/msword' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `financaspro_relatorio_${formatISODate(new Date())}.doc`;
+      a.click();
+      showToast('Relatório Word baixado!');
+    }
+
+    function resetSeedData() {
+      showConfirm('Carregar Exemplos', 'Isso substituirá seus dados atuais pelos exemplos iniciais. Continuar?', () => {
+        state = buildSeedData();
+        saveState();
+        applyTheme();
+        renderCurrentView();
+        showToast('Dados de exemplo carregados!');
+      });
+    }
+
+    function clearAllData() {
+      showConfirm('Zerar Dados', 'Deseja apagar TODOS os lançamentos, metas e investimentos?', () => {
+        state.transactions = [];
+        state.receivables = [];
+        state.goals = [];
+        state.investments = [];
+        saveState();
+        renderCurrentView();
+        showToast('Dados zerados.', 'info');
+      });
+    }
+
     function renderManual(el) {
       const sections = [
-        {
-          icon: 'layout-dashboard',
-          title: '1. Visão Geral (Tela Inicial)',
-          what: 'É o painel principal do FinançasPro. Ele mostra rapidamente o que você tem a receber e o que você tem a pagar no período selecionado, além do saldo geral.',
-          steps: [
-            'No topo da tela, você vê duas listas lado a lado: <strong>Recebimentos</strong> (em azul) e <strong>Despesas</strong> (em vermelho).',
-            'Cada linha mostra a <strong>descrição</strong>, a <strong>data/vencimento</strong>, a <strong>categoria</strong>, a <strong>conta ou cartão</strong> e o <strong>valor em R$</strong>.',
-            'Logo abaixo das listas ficam os 3 cards de resumo: <strong>Receitas</strong>, <strong>Despesas</strong> e <strong>Saldo do Período</strong> (Receitas − Despesas).',
-            'Você pode clicar direto nos botões <strong>Pagar / Pago / Receber / Recebido</strong> ou no ícone de <strong>lixeira</strong> sem precisar sair da Visão Geral.'
-          ]
-        },
-        {
-          icon: 'plus-circle',
-          title: '2. Como Criar um Novo Lançamento',
-          what: 'Permite registrar qualquer entrada (Receita), saída (Despesa) ou movimentação entre suas próprias contas (Transferência).',
-          steps: [
-            'Clique em <strong>Novo Lançamento</strong> no menu lateral esquerdo (no celular, clique no botão redondo <strong>+</strong> no canto inferior direito).',
-            'Escolha o tipo: <strong>Despesa</strong> (vermelho), <strong>Receita</strong> (azul) ou <strong>Transferência</strong> (verde).',
-            'Informe o <strong>Valor (R$)</strong> e a <strong>Data / Vencimento</strong>.',
-            'Digite a <strong>Descrição</strong> (ex.: Aluguel, Salário, Supermercado).',
-            'Selecione a <strong>Conta ou Cartão</strong> de onde sai ou onde entra o dinheiro e a <strong>Categoria</strong> (se não existir, clique em <strong>Gerenciar</strong> ao lado).',
-            'Marque se já está <strong>Pago / Recebido</strong> ou deixe desmarcado para ficar como <strong>Pendente</strong>.',
-            'Clique em <strong>Salvar Lançamento</strong>.'
-          ]
-        },
-        {
-          icon: 'layers',
-          title: '3. Despesas Fixas, Valor Variável e Parcelamento',
-          what: 'Recursos inteligentes para não precisar digitar contas recorrentes ou compras parceladas todos os meses.',
-          steps: [
-            '<strong>Fixa Mensal (12 meses):</strong> marque a opção <em>Fixa Mensal</em> para repetir o mesmo lançamento automaticamente pelos próximos 12 meses.',
-            '<strong>Valor variável (Estimado):</strong> ao marcar <em>Fixa Mensal</em> em uma despesa (ex.: Conta de Luz ou Água), aparece a caixa <em>Valor variável (estimado)</em>. Os meses seguintes ganham o selo amarelo <strong>Estimado</strong> para lembrar você de atualizar o valor real quando a fatura chegar.',
-            '<strong>Parcelado (2x até 48x):</strong> marque <em>Parcelado</em>, informe o número de parcelas e escolha se o valor digitado é o <strong>Valor Total</strong> (o app divide) ou o <strong>Valor da Parcela</strong> (o app multiplica).'
-          ]
-        },
-        {
-          icon: 'users',
-          title: '4. Rateio (Dividir Despesa com Alguém)',
-          what: 'Ideal para quando você paga uma conta ou compra junto com outra pessoa (amigo, cônjuge, colega de casa) e quer acompanhar quanto ela te deve.',
-          steps: [
-            'Dentro de <strong>Novo Lançamento</strong> (com o tipo <strong>Despesa</strong> selecionado), marque <strong>Dividir despesa com alguém (Rateio)</strong>.',
-            'Digite o <strong>Nome da pessoa</strong> (ex.: Lucas, Maria).',
-            'Escolha como dividir: <strong>Meio a meio (50% / 50%)</strong>, <strong>Valor fixo da outra pessoa (R$)</strong> ou <strong>Percentual (%)</strong>.',
-            'O sistema calcula na hora: <em>Sua parte</em> entra nas suas despesas reais e a <em>parte da outra pessoa</em> é enviada automaticamente para a aba <strong>A Receber</strong>.'
-          ]
-        },
-        {
-          icon: 'check-circle-2',
-          title: '5. Botões Pagar / Pago / Receber / Recebido',
-          what: 'Cada lançamento tem um botão de status que abre um menu rápido completo para controlar o pagamento.',
-          steps: [
-            'Clique no botão <strong>Pagar</strong>, <strong>Pago</strong>, <strong>Receber</strong> ou <strong>Recebido</strong> em qualquer linha.',
-            '<strong>Confirmar Pagamento / Recebimento:</strong> abre o formulário para informar o <strong>Valor Real (R$)</strong>, <strong>Data</strong>, <strong>Hora</strong> e <strong>Banco / Conta</strong> utilizados (essas informações ficam salvas como comprovante no resumo).',
-            '<strong>Voltar para Pendente:</strong> se o lançamento já estiver pago/recebido, você pode reverter para pendente a qualquer momento.',
-            '<strong>Definir / Editar Valor e Data:</strong> ideal para contas com selo <em>Estimado</em> ou para ajustar o vencimento.',
-            '<strong>Excluir Lançamento:</strong> remove o item após pedir sua confirmação.'
-          ]
-        },
-        {
-          icon: 'list',
-          title: '6. Lançamentos e Filtros de Busca',
-          what: 'Exibe a lista completa de movimentações do período selecionado com ferramentas de pesquisa e filtragem.',
-          steps: [
-            'Use a caixa <strong>Buscar por descrição ou categoria</strong> para localizar rapidamente qualquer conta.',
-            'Filtre por <strong>Tipo</strong> (<em>Todos</em>, <em>Receitas</em>, <em>Despesas</em> ou <em>Transferências</em>).',
-            'Filtre por <strong>Status</strong> (<em>Todos</em>, <em>Pagos / Recebidos</em> ou <em>Pendentes</em>).',
-            'No topo da lista ficam os cards com a quantidade de <strong>Registros</strong>, soma de <strong>Receitas</strong> e soma de <strong>Despesas</strong> do filtro atual.'
-          ]
-        },
-        {
-          icon: 'calendar-days',
-          title: '7. Calendário Interativo',
-          what: 'Mostra seus lançamentos distribuídos no tempo com valores formatados em <strong>R$</strong>.',
-          steps: [
-            'Alterne entre <strong>Mês</strong>, <strong>Semana</strong>, <strong>Dia</strong> e <strong>Ano</strong> usando a barra de período no topo.',
-            '<strong>Prévia ao passar o mouse:</strong> nas visões <em>Mês</em> e <em>Semana</em>, passe o mouse sobre qualquer dia para ver um resumo flutuante com os lançamentos daquele dia antes mesmo de clicar.',
-            'Clique em qualquer <strong>dia</strong> para abrir o detalhe completo daquela data (ou clique em qualquer mês na visão <em>Ano</em> para ir direto para ele).'
-          ]
-        },
-        {
-          icon: 'hand-coins',
-          title: '8. A Receber',
-          what: 'Controla empréstimos e divisões (rateios) que outras pessoas devem pagar a você.',
-          steps: [
-            'Os valores divididos pelo <strong>Rateio</strong> aparecem aqui automaticamente.',
-            'Para adicionar manualmente, clique em <strong>Novo A Receber</strong>, preencha <em>Pessoa</em>, <em>Descrição</em>, <em>Valor</em> e <em>Data</em>.',
-            'Quando a pessoa te pagar, clique em <strong>Receber</strong> para mudar o status para <strong>Recebido</strong>.',
-            'Use os cards no topo para acompanhar o total <strong>Pendente</strong> e o <strong>Já recebido</strong> no período.'
-          ]
-        },
-        {
-          icon: 'landmark',
-          title: '9. Contas Bancárias',
-          what: 'Gerencia suas contas correntes, poupanças, carteiras em dinheiro e contas de investimento.',
-          steps: [
-            'O <strong>Saldo atual</strong> de cada conta é calculado automaticamente: <em>Saldo Inicial + Receitas pagas − Despesas pagas ± Transferências</em>.',
-            'Clique em <strong>Nova Conta</strong> para adicionar (nome, tipo, cor e saldo inicial).',
-            'Use o ícone de <strong>lápis</strong> para editar ou a <strong>lixeira</strong> para excluir (o app exige manter pelo menos 1 conta).'
-          ]
-        },
-        {
-          icon: 'credit-card',
-          title: '10. Cartões de Crédito',
-          what: 'Acompanha suas faturas por período, limite total e percentual de uso de cada cartão.',
-          steps: [
-            'Clique em <strong>Novo Cartão</strong> e informe <em>Nome</em>, <em>Limite (R$)</em>, <em>Cor</em>, <em>Dia de Fechamento</em> e <em>Dia de Vencimento</em>.',
-            'A <strong>Fatura do período</strong> soma todas as despesas lançadas naquele cartão dentro do período selecionado.',
-            'A barra de progresso muda de cor automaticamente se o uso passar de <strong>80%</strong> do limite.',
-            'Use os ícones de <strong>lápis</strong> e <strong>lixeira</strong> para editar ou excluir.'
-          ]
-        },
-        {
-          icon: 'target',
-          title: '11. Metas Financeiras',
-          what: 'Ajuda você a acompanhar objetivos como Reserva de Emergência, viagens, compras grandes ou quitação de dívidas.',
-          steps: [
-            'Clique em <strong>Nova Meta</strong> e informe o <em>Nome</em>, <em>Valor Atual (R$)</em>, <em>Objetivo (R$)</em> e <em>Cor</em>.',
-            'O card exibe automaticamente o <strong>% concluído</strong>, a barra de progresso e quanto ainda <strong>falta</strong> para atingir o objetivo.',
-            'Sempre que guardar mais dinheiro, clique no ícone de <strong>lápis</strong> e atualize o <em>Valor Atual</em>.'
-          ]
-        },
-        {
-          icon: 'trending-up',
-          title: '12. Investimentos',
-          what: 'Registra seus ativos financeiros (Renda Fixa, Ações, FIIs, Cripto ou Fundos) e calcula a rentabilidade.',
-          steps: [
-            'Clique em <strong>Novo Ativo</strong> e informe <em>Nome</em>, <em>Tipo</em>, <em>Valor Aplicado (R$)</em> e <em>Valor Atual (R$)</em>.',
-            'No topo da tela ficam os totais consolidados: <strong>Total Aplicado</strong>, <strong>Valor Atual</strong> e <strong>Resultado (R$ e %)</strong>.',
-            'Atualize o <em>Valor Atual</em> clicando no ícone de <strong>lápis</strong> sempre que quiser conferir sua evolução.'
-          ]
-        },
-        {
-          icon: 'settings',
-          title: '13. Backup, Exportações e Configurações (v2.1)',
-          what: 'Protege seus dados e gera relatórios prontos para abrir no Excel, Word ou outros programas.',
-          steps: [
-            '<strong>Exportar Backup (JSON):</strong> salva <em>tudo</em> o que existe no app em um arquivo <code>.json</code> para você guardar como cópia de segurança.',
-            '<strong>Importar Backup (JSON):</strong> restaura um arquivo <code>.json</code> salvo antes (útil ao trocar de PC/celular ou limpar o navegador).',
-            '<strong>Exportar Planilha (Excel .xlsx):</strong> gera um arquivo <code>.xlsx</code> verdadeiro (abre sem avisos de segurança no Excel) com escolha de período, tipos (<em>Receitas, Despesas, Transferências</em>) e status, além de colunas ajustadas automaticamente.',
-            '<strong>Exportar Relatório (Word .doc):</strong> gera um documento bonito e pronto para imprimir, com cabeçalho executivo, cards de resumo e tabela zebrada.',
-            '<strong>Exportar CSV:</strong> tabela simples separada por ponto e vírgula (<code>;</code>) para importar em outros sistemas.',
-            '<strong>Gerenciar Categorias:</strong> adicione ou remova categorias personalizadas de Despesas e Receitas.',
-            '<strong>Carregar Exemplos / Zerar Tudo:</strong> permite testar com dados fictícios ou apagar tudo para começar do zero.'
-          ]
-        },
-        {
-          icon: 'sun-moon',
-          title: '14. Tema Claro/Escuro, Privacidade e Período',
-          what: 'Controles rápidos no cabeçalho superior para personalizar sua experiência.',
-          steps: [
-            '<strong>Ícone de Olho (Privacidade):</strong> oculta ou mostra todos os valores em <code>R$</code> da tela (útil quando estiver em locais públicos).',
-            '<strong>Ícone de Lua / Sol (Tema):</strong> alterna entre o modo <em>Claro</em> (bege elegante) e o modo <em>Escuro</em>.',
-            '<strong>Setas &lt; e &gt; + Barra Mês / Semana / Dia / Ano / Hoje:</strong> navega rapidamente entre períodos em todo o sistema.'
-          ]
-        }
+        { title: '1. Visão Geral (v2.1)', body: 'Mostra as listas de Recebimentos (azul) e Despesas (vermelho) logo no topo, seguidas pelos cards de resumo de Receitas, Despesas e Saldo do período.' },
+        { title: '2. Lançamentos', body: 'Lista completa do período selecionado com busca por descrição/categoria e filtros por tipo (Receita, Despesa, Transferência) e status (Pago/Pendente).' },
+        { title: '3. Calendário (Mês / Semana / Dia / Ano)', body: 'Exibe os lançamentos diretamente nos dias com valores em R$. Passe o mouse sobre qualquer dia nas visões Mês e Semana para ver a prévia antes de clicar.' },
+        { title: '4. A Receber', body: 'Registre valores que outras pessoas te devem (empréstimos ou rateios) com categorias próprias.' },
+        { title: '5. Contas e Cartões', body: 'Gerencie saldos bancários, limites de cartão, faturas do período e datas de fechamento/vencimento com adicionar, editar e excluir.' },
+        { title: '6. Metas e Investimentos', body: 'Acompanhe o progresso das suas metas financeiras e a rentabilidade dos seus ativos.' },
+        { title: '7. Backup & Configurações', body: 'Exporte e importe backups em JSON, baixe planilhas CSV/Excel (.xlsx), relatórios Word (.doc) e gerencie categorias.' }
       ];
-
-      const q = (manualSearch || '').toLowerCase().trim();
-      const filtered = sections.filter(s =>
-        !q ||
-        s.title.toLowerCase().includes(q) ||
-        s.what.toLowerCase().includes(q) ||
-        s.steps.some(st => st.toLowerCase().includes(q))
-      );
+      const q = (manualSearch || '').toLowerCase();
+      const filtered = sections.filter(s => !q || s.title.toLowerCase().includes(q) || s.body.toLowerCase().includes(q));
 
       el.innerHTML = `
-        <div class="space-y-5">
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="text-lg font-bold">Manual Completo — FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v2.1</span></h3>
-              <p class="text-xs text-slate-500 mt-0.5">Explicação detalhada e passo a passo de cada item e função do programa.</p>
+              <h3 class="text-lg font-bold">Manual do FinançasPro v2.1</h3>
+              <p class="text-xs text-slate-500">Pesquise abaixo para tirar dúvidas sobre qualquer recurso.</p>
             </div>
-            <div class="flex items-center gap-2 w-full sm:w-auto">
-              <input
-                type="text"
-                placeholder="Buscar dúvida no manual (ex.: rateio, excel, cartão)..."
-                value="${manualSearch}"
-                oninput="manualSearch = this.value; renderManual(document.getElementById('main-content'));"
-                class="w-full sm:w-80 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-              ${manualSearch ? `<button onclick="manualSearch=''; renderManual(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Limpar</button>` : ''}
-            </div>
+            <input
+              type="text"
+              placeholder="Buscar no manual..."
+              value="${manualSearch || ''}"
+              oninput="manualSearch = this.value; renderManual(document.getElementById('main-content'));"
+              class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm"
+            />
           </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            ${filtered.length ? filtered.map(s => `
-              <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-3">
-                <div class="flex items-center gap-2.5">
-                  <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                    <i data-lucide="${s.icon}" class="w-4 h-4"></i>
-                  </div>
-                  <h4 class="text-sm font-bold text-indigo-600 dark:text-indigo-400">${s.title}</h4>
-                </div>
-                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  <strong>O que é:</strong> ${s.what}
-                </p>
-                <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
-                  <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Como fazer (passo a passo):</p>
-                  <ul class="space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 list-disc pl-5 leading-relaxed">
-                    ${s.steps.map(st => `<li>${st}</li>`).join('')}
-                  </ul>
-                </div>
+          <div class="space-y-3">
+            ${filtered.map(s => `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
+                <h4 class="text-sm font-bold text-indigo-600 dark:text-indigo-400">${s.title}</h4>
+                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">${s.body}</p>
               </div>
-            `).join('') : `
-              <div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl p-10 border border-slate-200/80 dark:border-slate-800 text-center">
-                <p class="text-sm font-semibold text-slate-500">Nenhum tópico encontrado para "${manualSearch}".</p>
-              </div>
-            `}
+            `).join('')}
           </div>
         </div>
       `;
     }
 
-    // Modal de filtros para exportar planilha Excel (.xlsx) ou relatório Word (.doc)
-    function openExportExcelModal(defaultFormat = 'xlsx') {
-      const mkLabel = monthLabel(currentYear, currentMonth);
-      const isDoc = defaultFormat === 'doc';
-      document.getElementById('generic-modal-title').textContent = isDoc ? 'Exportar Relatório (Word .doc)' : 'Exportar Planilha (Excel .xlsx)';
-      document.getElementById('generic-modal-body').innerHTML = `
-        <form onsubmit="handleExportReport(event)" class="space-y-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Formato do arquivo</label>
-            <select id="xls-format" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
-              <option value="xlsx" ${!isDoc ? 'selected' : ''}>Planilha Excel (.xlsx) — nativa com colunas ajustadas</option>
-              <option value="doc" ${isDoc ? 'selected' : ''}>Documento Word (.doc) — relatório visual executivo</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Período</label>
-            <select id="xls-period" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium">
-              <option value="month">Mês atual (${mkLabel})</option>
-              <option value="year">Ano atual (${currentYear})</option>
-              <option value="all">Todos os lançamentos</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1.5">O que incluir no relatório?</label>
-            <div class="grid grid-cols-1 gap-2">
-              <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-sm">
-                <input type="checkbox" id="xls-inc" checked class="w-4 h-4 accent-blue-600 rounded" />
-                <span class="font-semibold text-blue-600">Receitas</span>
-              </label>
-              <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-sm">
-                <input type="checkbox" id="xls-exp" checked class="w-4 h-4 accent-rose-600 rounded" />
-                <span class="font-semibold text-rose-600">Despesas</span>
-              </label>
-              <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-sm">
-                <input type="checkbox" id="xls-trf" checked class="w-4 h-4 accent-emerald-600 rounded" />
-                <span class="font-semibold text-emerald-600">Transferências</span>
-              </label>
-              <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-sm">
-                <input type="checkbox" id="xls-exp" checked class="w-4 h-4 accent-rose-600 rounded" />
-                <span class="font-semibold text-rose-600">Despesas</span>
-              </label>
-              <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-sm">
-                <input type="checkbox" id="xls-trf" checked class="w-4 h-4 accent-indigo-600 rounded" />
-                <span class="font-semibold text-indigo-600">Transferências</span>
-              </label>
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Status</label>
-            <select id="xls-status" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium">
-              <option value="all">Todos (Pagos e Pendentes)</option>
-              <option value="paid">Apenas Pagos / Recebidos</option>
-              <option value="pending">Apenas Pendentes</option>
-            </select>
-          </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">Gerar e Baixar Relatório</button>
-        </form>
-      `;
-      document.getElementById('generic-modal').classList.remove('hidden');
-      safeCreateIcons();
-    }
-
-    function handleExportReport(e) {
-      e.preventDefault();
-      const format = document.getElementById('xls-format').value;
-      const period = document.getElementById('xls-period').value;
-      const inc = document.getElementById('xls-inc').checked;
-      const exp = document.getElementById('xls-exp').checked;
-      const trf = document.getElementById('xls-trf').checked;
-      const status = document.getElementById('xls-status').value;
-
-      if (!inc && !exp && !trf) {
-        showToast('Marque pelo menos um tipo para exportar.', 'warning');
-        return;
-      }
-
-      const mk = getMonthKey(currentYear, currentMonth);
-      let list = state.transactions.filter(tx => {
-        if (period === 'month' && !tx.date.startsWith(mk)) return false;
-        if (period === 'year' && !tx.date.startsWith(String(currentYear))) return false;
-        if (tx.type === 'income' && !inc) return false;
-        if (tx.type === 'expense' && !exp) return false;
-        if (tx.type === 'transfer' && !trf) return false;
-        if (status === 'paid' && !tx.paid) return false;
-        if (status === 'pending' && tx.paid) return false;
-        return true;
-      }).sort((a, b) => a.date.localeCompare(b.date));
-
-      if (!list.length) {
-        showToast('Nenhum lançamento encontrado para esses filtros.', 'info');
-        return;
-      }
-
-      let totalInc = 0, totalExp = 0, totalTrf = 0;
-      const periodTitle = period === 'month' ? monthLabel(currentYear, currentMonth) : period === 'year' ? `Ano ${currentYear}` : 'Todos os Períodos';
-
-      const normalized = list.map(tx => {
-        const val = Number(tx.userAmount !== undefined ? tx.userAmount : tx.amount);
-        let typeLabel = 'Transferência';
-        if (tx.type === 'income') { typeLabel = 'Receita'; totalInc += val; }
-        else if (tx.type === 'expense') { typeLabel = 'Despesa'; totalExp += val; }
-        else { totalTrf += Number(tx.amount); }
-
-        const sourceName = tx.cardId
-          ? (state.cards.find(c => c.id === tx.cardId)?.name || 'Cartão')
-          : (state.accounts.find(a => a.id === tx.accountId)?.name || 'Conta');
-        const statusLabel = tx.paid ? (tx.type === 'income' ? 'Recebido' : 'Pago') : (tx.isEstimated ? 'Pendente (Estimado)' : 'Pendente');
-
-        return {
-          date: formatDateBR(tx.date),
-          type: tx.type,
-          typeLabel,
-          description: tx.description,
-          category: tx.category || '-',
-          sourceName,
-          totalAmount: Number(tx.amount),
-          userAmount: val,
-          statusLabel
-        };
-      });
-
-      const saldo = totalInc - totalExp;
-
-      // EXPORTAÇÃO WORD (.doc) BEM FORMATADA
-      if (format === 'doc') {
-        const rowsHtml = normalized.map((r, i) => {
-          const bg = i % 2 === 0 ? '#ffffff' : '#f8fafc';
-          const typeColor = r.type === 'income' ? '#2563eb' : r.type === 'expense' ? '#dc2626' : '#059669';
-          const sign = r.type === 'income' ? '+' : r.type === 'expense' ? '-' : '⇄';
-          return `
-            <tr style="background:${bg};">
-              <td style="padding:7px 8px; border:1px solid #cbd5e1; font-size:10pt;">${r.date}</td>
-              <td style="padding:7px 8px; border:1px solid #cbd5e1; font-size:10pt; font-weight:bold; color:${typeColor};">${r.typeLabel}</td>
-              <td style="padding:7px 8px; border:1px solid #cbd5e1; font-size:10pt;">${r.description}</td>
-              <td style="padding:7px 8px; border:1px solid #cbd5e1; font-size:10pt;">${r.category}</td>
-              <td style="padding:7px 8px; border:1px solid #cbd5e1; font-size:10pt;">${r.sourceName}</td>
-              <td style="padding:7px 8px; border:1px solid #cbd5e1; font-size:10pt; text-align:right; font-weight:bold; color:${typeColor}; white-space:nowrap;">${sign} ${formatBRLAlways(r.userAmount)}</td>
-              <td style="padding:7px 8px; border:1px solid #cbd5e1; font-size:9.5pt; text-align:center;">${r.statusLabel}</td>
-            </tr>
-          `;
-        }).join('');
-
-        const docHtml = `
-          <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
-          <head>
-            <meta charset="utf-8" />
-            <title>Relatório FinançasPro v2.1</title>
-            <style>
-              body { font-family: Calibri, Arial, sans-serif; color: #0f172a; margin: 24px; }
-              table { border-collapse: collapse; width: 100%; }
-            </style>
-          </head>
-          <body>
-            <div style="background:#312e81; color:#ffffff; padding:18px 22px; border-radius:8px; margin-bottom:16px;">
-              <h1 style="margin:0; font-size:18pt;">FinançasPro v2.1 — Relatório Financeiro</h1>
-              <p style="margin:6px 0 0 0; font-size:10.5pt; color:#e0e7ff;">Período: <strong>${periodTitle}</strong> &nbsp;|&nbsp; Gerado em ${formatDateBR(formatISODate(new Date()))} &nbsp;|&nbsp; ${normalized.length} registro(s)</p>
-            </div>
-
-            <table style="margin-bottom:18px; width:100%;">
-              <tr>
-                <td style="background:#ecfdf5; border:1px solid #a7f3d0; padding:12px; width:33%; text-align:center;">
-                  <div style="font-size:9pt; color:#065f46; font-weight:bold; text-transform:uppercase;">Receitas</div>
-                  <div style="font-size:14pt; color:#059669; font-weight:bold; margin-top:4px;">${formatBRLAlways(totalInc)}</div>
-                </td>
-                <td style="background:#fef2f2; border:1px solid #fecaca; padding:12px; width:33%; text-align:center;">
-                  <div style="font-size:9pt; color:#991b1b; font-weight:bold; text-transform:uppercase;">Despesas (sua parte)</div>
-                  <div style="font-size:14pt; color:#dc2626; font-weight:bold; margin-top:4px;">${formatBRLAlways(totalExp)}</div>
-                </td>
-                <td style="background:#eef2ff; border:1px solid #c7d2fe; padding:12px; width:34%; text-align:center;">
-                  <div style="font-size:9pt; color:#3730a3; font-weight:bold; text-transform:uppercase;">Saldo do Período</div>
-                  <div style="font-size:14pt; color:${saldo >= 0 ? '#059669' : '#dc2626'}; font-weight:bold; margin-top:4px;">${formatBRLAlways(saldo)}</div>
-                </td>
-              </tr>
-            </table>
-
-            <table>
-              <thead>
-                <tr style="background:#1e293b; color:#ffffff;">
-                  <th style="padding:9px 8px; border:1px solid #1e293b; font-size:9.5pt; text-align:left;">Data</th>
-                  <th style="padding:9px 8px; border:1px solid #1e293b; font-size:9.5pt; text-align:left;">Tipo</th>
-                  <th style="padding:9px 8px; border:1px solid #1e293b; font-size:9.5pt; text-align:left;">Descrição</th>
-                  <th style="padding:9px 8px; border:1px solid #1e293b; font-size:9.5pt; text-align:left;">Categoria</th>
-                  <th style="padding:9px 8px; border:1px solid #1e293b; font-size:9.5pt; text-align:left;">Conta / Cartão</th>
-                  <th style="padding:9px 8px; border:1px solid #1e293b; font-size:9.5pt; text-align:right;">Valor</th>
-                  <th style="padding:9px 8px; border:1px solid #1e293b; font-size:9.5pt; text-align:center;">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${rowsHtml}
-              </tbody>
-            </table>
-
-            ${trf ? `<p style="margin-top:12px; font-size:10pt; color:#059669;"><strong>Total em Transferências:</strong> ${formatBRLAlways(totalTrf)}</p>` : ''}
-            <p style="margin-top:20px; font-size:8.5pt; color:#64748b; text-align:center;">Documento gerado automaticamente pelo FinançasPro v2.1</p>
-          </body>
-          </html>
-        `;
-
-        const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `FinancasPro-${period}-${formatISODate(new Date())}.doc`;
-        a.click();
-        URL.revokeObjectURL(url);
-        closeModal('generic-modal');
-        showToast('Relatório Word (.doc) exportado!');
-        return;
-      }
-
-      // EXPORTAÇÃO EXCEL (.xlsx) COM TÍTULO/SUBTÍTULO MESCLADOS E AUTO-LARGURA
-      const aoa = [
-        [`FinançasPro v2.1 — Relatório Financeiro (${periodTitle})`, '', '', '', '', '', '', ''],
-        [`Gerado em ${formatDateBR(formatISODate(new Date()))} • Total de registros: ${normalized.length}`, '', '', '', '', '', '', ''],
-        [],
-        ['Data', 'Tipo', 'Descrição', 'Categoria', 'Conta / Cartão', 'Valor Total (R$)', 'Sua Parte (R$)', 'Status']
-      ];
-
-      normalized.forEach(r => {
-        aoa.push([r.date, r.typeLabel, r.description, r.category, r.sourceName, r.totalAmount, r.userAmount, r.statusLabel]);
-      });
-
-      aoa.push([]);
-      aoa.push(['', '', '', '', 'Total Receitas (R$):', '', totalInc, '']);
-      aoa.push(['', '', '', '', 'Total Despesas - sua parte (R$):', '', totalExp, '']);
-      if (trf) aoa.push(['', '', '', '', 'Total Transferências (R$):', totalTrf, '', '']);
-      aoa.push(['', '', '', '', 'Saldo (Receitas - Despesas) (R$):', '', saldo, '']);
-
-      if (window.XLSX && typeof window.XLSX.utils !== 'undefined') {
-        const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.aoa_to_sheet(aoa);
-
-        ws['!merges'] = [
-          { s: { r: 0, c: 0 }, e: { r: 0, c: 7 } },
-          { s: { r: 1, c: 0 }, e: { r: 1, c: 7 } }
-        ];
-
-        const minWidths = [13, 15, 28, 18, 22, 18, 18, 20];
-        const colWidths = minWidths.map((minW, cIdx) => {
-          let maxLen = minW;
-          for (let r = 3; r < aoa.length; r++) {
-            const cellVal = aoa[r] && aoa[r][cIdx] !== undefined ? String(aoa[r][cIdx]) : '';
-            if (cellVal.length + 3 > maxLen) maxLen = cellVal.length + 3;
-          }
-          return { wch: Math.min(50, maxLen) };
-        });
-        ws['!cols'] = colWidths;
-        ws['!rows'] = [{ hpt: 26 }, { hpt: 18 }, { hpt: 10 }, { hpt: 22 }];
-
-        for (let r = 4; r < aoa.length; r++) {
-          [5, 6].forEach(c => {
-            const cellRef = XLSX.utils.encode_cell({ r, c });
-            if (ws[cellRef] && typeof ws[cellRef].v === 'number') {
-              ws[cellRef].t = 'n';
-              ws[cellRef].z = 'R$ #,##0.00';
-            }
-          });
-        }
-
-        XLSX.utils.book_append_sheet(wb, ws, 'Relatório');
-        XLSX.writeFile(wb, `FinancasPro-${period}-${formatISODate(new Date())}.xlsx`);
-        closeModal('generic-modal');
-        showToast('Planilha Excel (.xlsx) exportada!');
-      } else {
-        showToast('Biblioteca Excel não carregou. Verifique sua internet ou use CSV.', 'error');
-      }
-    }
-
-    function loadExampleData() {
-      showConfirm('Carregar Exemplos', 'Substituir dados atuais pelos exemplos?', () => {
-        state = buildSeedData(); saveState(); applyTheme(); renderCurrentView(); showToast('Exemplos carregados!');
-      });
-    }
-
-    function resetAllData() {
-      showConfirm('Zerar Todos os Dados', 'Apagar tudo deste navegador?', () => {
-        state = { settings: state.settings, categories: { expense: [...DEFAULT_CATEGORIES.expense], income: [...DEFAULT_CATEGORIES.income] }, accounts: [{ id: 'acc-main', name: 'Conta Principal', type: 'Conta Corrente', initialBalance: 0, color: '#6366f1' }], cards: [], transactions: [], receivables: [], budgets: {}, goals: [], investments: [], paidInvoices: {} };
-        saveState(); renderCurrentView(); showToast('Dados zerados.', 'info');
-      });
-    }
-
     // =========================================================================
-    // INICIALIZAÇÃO
+    // INICIALIZAÇÃO DA APLICAÇÃO
     // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
+    function initApp() {
       loadState();
       applyTheme();
       updateHeaderMonth();
       renderNavigation();
       renderCurrentView();
-    });
+      safeCreateIcons();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
