@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v2.3</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v2.4</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -123,7 +123,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v2.3</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v2.4</span></p>
         </div>
       </div>
 
@@ -148,7 +148,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v2.3</p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v2.4</p>
           </div>
         </div>
 
@@ -405,12 +405,86 @@
   <!-- Tooltip flutuante de prévia do Calendário (Desktop Hover) -->
   <div id="calendar-hover-tooltip" class="hidden fixed z-[80] w-72 max-w-[90vw] pointer-events-none bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-3.5 text-xs transition-opacity duration-150"></div>
 
+  <!-- Firebase SDK (Sincronização automática em tempo real entre dispositivos) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+    window.__cloudReady = false;
+    window.__cloudUser = null;
+    window.__cloudDb = null;
+    window.__cloudDocRef = null;
+
+    window.__saveCloudState = async function(data) {
+      if (!window.__cloudUser || !window.__cloudDocRef || !data) return;
+      try {
+        await setDoc(window.__cloudDocRef, {
+          payload: JSON.stringify(data),
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        console.error('Erro ao salvar na nuvem:', err);
+      }
+    };
+
+    async function initCloudSync() {
+      if (!firebaseConfig) return;
+      try {
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        window.__cloudDb = db;
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        const user = auth.currentUser;
+        if (!user) return;
+        window.__cloudUser = user;
+        window.__cloudDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'financaspro_shared', 'state');
+
+        let firstSnapshot = true;
+        onSnapshot(
+          window.__cloudDocRef,
+          (snap) => {
+            if (snap.exists() && snap.data()?.payload) {
+              try {
+                const remote = JSON.parse(snap.data().payload);
+                if (typeof window.__applyRemoteState === 'function') {
+                  window.__applyRemoteState(remote);
+                }
+              } catch (e) {
+                console.error('Erro ao ler dados sincronizados:', e);
+              }
+            } else if (firstSnapshot && typeof window.__seedCloudIfEmpty === 'function') {
+              window.__seedCloudIfEmpty();
+            }
+            firstSnapshot = false;
+            window.__cloudReady = true;
+          },
+          (err) => {
+            console.error('Erro na sincronização em tempo real:', err);
+          }
+        );
+      } catch (err) {
+        console.error('Falha ao iniciar sincronização:', err);
+      }
+    }
+
+    initCloudSync();
+  </script>
+
   <script>
     // =========================================================================
-    // FINANÇAS PRO v2.3 — ESTADO, STORAGE E PERÍODO GLOBAL
+    // FINANÇAS PRO v2.4 — ESTADO, SINCRONIZAÇÃO NA NUVEM E PERÍODO GLOBAL
     // =========================================================================
-    const STORAGE_KEY = 'financaspro_data_v1';
-
     const DEFAULT_CATEGORIES = {
       expense: [
         'Moradia', 'Alimentação', 'Transporte', 'Saúde', 'Educação',
@@ -555,15 +629,7 @@
     }
 
     function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          state = JSON.parse(raw);
-        } else {
-          state = buildSeedData();
-          saveState();
-        }
-      } catch (e) {
+      if (!state) {
         state = buildSeedData();
       }
       if (!state.settings) state.settings = { theme: 'light', privacy: false };
@@ -576,41 +642,131 @@
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      if (typeof window.__saveCloudState === 'function') {
+        window.__saveCloudState(state);
+      }
     }
 
-    // =========================================================================
-    // TEMA, PRIVACIDADE & PERÍODO GLOBAL
-    // =========================================================================
-    function applyTheme() {
-      const html = document.documentElement;
-      const isDark = state.settings && state.settings.theme === 'dark';
-      html.classList.toggle('dark', isDark);
-      html.classList.toggle('light', !isDark);
-      const btn = document.getElementById('btn-theme');
-      if (btn) btn.innerHTML = `<i data-lucide="${isDark ? 'sun' : 'moon'}" class="w-5 h-5"></i>`;
-      const pBtn = document.getElementById('btn-privacy');
-      if (pBtn) pBtn.innerHTML = `<i data-lucide="${state.settings.privacy ? 'eye-off' : 'eye'}" class="w-5 h-5"></i>`;
+    window.__applyRemoteState = function(remote) {
+      if (!remote || typeof remote !== 'object') return;
+      state = remote;
+      loadState();
+      applyTheme();
+      updateHeaderMonth();
+      renderNavigation();
+      renderCurrentView();
       safeCreateIcons();
+    };
+
+    window.__seedCloudIfEmpty = function() {
+      if (!state) state = buildSeedData();
+      saveState();
+    };
+
+    // =========================================================================
+    // NAVEGAÇÃO, TEMA, PRIVACIDADE E PERÍODO GLOBAL
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'Visão Geral', icon: 'layout-dashboard' },
+      { id: 'transactions', label: 'Lançamentos', icon: 'list' },
+      { id: 'calendar', label: 'Calendário', icon: 'calendar' },
+      { id: 'receivables', label: 'A Receber', icon: 'hand-coins' },
+      { id: 'accounts', label: 'Contas', icon: 'landmark' },
+      { id: 'cards', label: 'Cartões', icon: 'credit-card' },
+      { id: 'goals', label: 'Metas', icon: 'target' },
+      { id: 'investments', label: 'Investimentos', icon: 'trending-up' },
+      { id: 'settings', label: 'Backup & Config', icon: 'settings' },
+      { id: 'manual', label: 'Manual', icon: 'book-open' }
+    ];
+
+    const PERIOD_TABS = new Set(['dashboard', 'transactions', 'calendar', 'receivables']);
+
+    function applyTheme() {
+      const theme = (state && state.settings && state.settings.theme) || 'light';
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+      document.documentElement.classList.toggle('light', theme !== 'dark');
+      const themeBtn = document.getElementById('btn-theme');
+      if (themeBtn) {
+        themeBtn.innerHTML = `<i data-lucide="${theme === 'dark' ? 'sun' : 'moon'}" class="w-5 h-5"></i>`;
+      }
+      const privBtn = document.getElementById('btn-privacy');
+      if (privBtn) {
+        const isPriv = state && state.settings && state.settings.privacy;
+        privBtn.innerHTML = `<i data-lucide="${isPriv ? 'eye-off' : 'eye'}" class="w-5 h-5"></i>`;
+      }
     }
 
     function toggleTheme() {
+      if (!state.settings) state.settings = { theme: 'light', privacy: false };
       state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
       saveState();
       applyTheme();
+      safeCreateIcons();
     }
 
     function togglePrivacy() {
+      if (!state.settings) state.settings = { theme: 'light', privacy: false };
       state.settings.privacy = !state.settings.privacy;
       saveState();
       applyTheme();
       renderCurrentView();
+      safeCreateIcons();
+    }
+
+    function getGlobalPeriodLabel() {
+      const d = globalFocusDate;
+      if (globalPeriodView === 'day') return formatDateBR(formatISODate(d));
+      if (globalPeriodView === 'year') return String(d.getFullYear());
+      if (globalPeriodView === 'week') {
+        const start = new Date(d);
+        start.setDate(d.getDate() - d.getDay());
+        const end = new Date(start);
+        end.setDate(start.getDate() + 6);
+        return `${formatDateBR(formatISODate(start))} – ${formatDateBR(formatISODate(end))}`;
+      }
+      return monthLabel(d.getFullYear(), d.getMonth());
+    }
+
+    function updateHeaderMonth() {
+      const lbl = getGlobalPeriodLabel();
+      const headerLbl = document.getElementById('current-month-label');
+      const barLbl = document.getElementById('global-period-label');
+      if (headerLbl) headerLbl.textContent = lbl;
+      if (barLbl) barLbl.textContent = lbl;
+
+      const btns = document.getElementById('global-period-buttons');
+      if (btns) {
+        const opts = [
+          { id: 'month', label: 'Mês' },
+          { id: 'week', label: 'Semana' },
+          { id: 'day', label: 'Dia' },
+          { id: 'year', label: 'Ano' }
+        ];
+        btns.innerHTML = opts.map(o => `
+          <button onclick="setGlobalPeriodView('${o.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold transition ${
+            globalPeriodView === o.id
+              ? 'bg-indigo-600 text-white shadow-xs'
+              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }">${o.label}</button>
+        `).join('');
+      }
     }
 
     function setGlobalPeriodView(view) {
       globalPeriodView = view;
+      updateHeaderMonth();
+      renderCurrentView();
+    }
+
+    function changePeriod(delta) {
+      const d = new Date(globalFocusDate);
+      if (globalPeriodView === 'day') d.setDate(d.getDate() + delta);
+      else if (globalPeriodView === 'week') d.setDate(d.getDate() + delta * 7);
+      else if (globalPeriodView === 'year') d.setFullYear(d.getFullYear() + delta);
+      else d.setMonth(d.getMonth() + delta);
+      globalFocusDate = d;
+      currentMonth = d.getMonth();
+      currentYear = d.getFullYear();
       updateHeaderMonth();
       renderCurrentView();
     }
@@ -623,196 +779,157 @@
       renderCurrentView();
     }
 
-    function changePeriod(delta) {
-      if (globalPeriodView === 'month') {
-        globalFocusDate.setMonth(globalFocusDate.getMonth() + delta);
-      } else if (globalPeriodView === 'week') {
-        globalFocusDate.setDate(globalFocusDate.getDate() + delta * 7);
-      } else if (globalPeriodView === 'day') {
-        globalFocusDate.setDate(globalFocusDate.getDate() + delta);
-      } else if (globalPeriodView === 'year') {
-        globalFocusDate.setFullYear(globalFocusDate.getFullYear() + delta);
-      }
-      currentMonth = globalFocusDate.getMonth();
-      currentYear = globalFocusDate.getFullYear();
-      updateHeaderMonth();
-      renderCurrentView();
-    }
-
-    function getGlobalPeriodRange() {
-      const d = new Date(globalFocusDate);
+    function filterByGlobalPeriod(items) {
+      if (!Array.isArray(items)) return [];
+      const d = globalFocusDate;
       if (globalPeriodView === 'day') {
         const iso = formatISODate(d);
-        return { start: iso, end: iso, label: formatDateBR(iso) };
+        return items.filter(i => i.date === iso);
       }
       if (globalPeriodView === 'week') {
         const start = new Date(d);
         start.setDate(d.getDate() - d.getDay());
+        start.setHours(0, 0, 0, 0);
         const end = new Date(start);
         end.setDate(start.getDate() + 6);
-        return { start: formatISODate(start), end: formatISODate(end), label: `${formatDateBR(formatISODate(start))} – ${formatDateBR(formatISODate(end))}` };
+        end.setHours(23, 59, 59, 999);
+        const sISO = formatISODate(start);
+        const eISO = formatISODate(end);
+        return items.filter(i => i.date >= sISO && i.date <= eISO);
       }
       if (globalPeriodView === 'year') {
-        const y = d.getFullYear();
-        return { start: `${y}-01-01`, end: `${y}-12-31`, label: String(y) };
+        const yPrefix = `${d.getFullYear()}-`;
+        return items.filter(i => i.date && i.date.startsWith(yPrefix));
       }
-      const y = d.getFullYear(), m = d.getMonth();
-      const start = new Date(y, m, 1);
-      const end = new Date(y, m + 1, 0);
-      return { start: formatISODate(start), end: formatISODate(end), label: monthLabel(y, m) };
+      const mk = getMonthKey(d.getFullYear(), d.getMonth());
+      return items.filter(i => i.date && i.date.startsWith(mk));
     }
-
-    function filterByGlobalPeriod(list) {
-      const { start, end } = getGlobalPeriodRange();
-      return list.filter(tx => tx.date >= start && tx.date <= end);
-    }
-
-    function updateHeaderMonth() {
-      const { label } = getGlobalPeriodRange();
-      const lbl = document.getElementById('current-month-label');
-      if (lbl) lbl.textContent = label;
-      const gLbl = document.getElementById('global-period-label');
-      if (gLbl) gLbl.textContent = label;
-      const btns = document.getElementById('global-period-buttons');
-      if (btns) {
-        const items = [
-          { id: 'month', label: 'Mês' },
-          { id: 'week', label: 'Semana' },
-          { id: 'day', label: 'Dia' },
-          { id: 'year', label: 'Ano' }
-        ];
-        btns.innerHTML = items.map(it => `
-          <button onclick="setGlobalPeriodView('${it.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold transition ${globalPeriodView === it.id ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100 dark:hover:bg-indigo-950/60'}">${it.label}</button>
-        `).join('');
-      }
-    }
-
-    // =========================================================================
-    // NAVEGAÇÃO (DESKTOP, MOBILE & MORE DRAWER)
-    // =========================================================================
-    const NAV_ITEMS = [
-      { id: 'dashboard', label: 'Visão Geral', icon: 'layout-dashboard' },
-      { id: 'transactions', label: 'Lançamentos', icon: 'list' },
-      { id: 'calendar', label: 'Calendário', icon: 'calendar-days' },
-      { id: 'receivables', label: 'A Receber', icon: 'hand-coins' },
-      { id: 'accounts', label: 'Contas', icon: 'landmark' },
-      { id: 'cards', label: 'Cartões', icon: 'credit-card' },
-      { id: 'goals', label: 'Metas', icon: 'target' },
-      { id: 'investments', label: 'Investimentos', icon: 'trending-up' },
-      { id: 'settings', label: 'Backup & Config', icon: 'settings' },
-      { id: 'manual', label: 'Manual', icon: 'book-open' }
-    ];
 
     function renderNavigation() {
-      const desktopNav = document.getElementById('desktop-nav');
-      if (desktopNav) {
-        desktopNav.innerHTML = NAV_ITEMS.map(item => `
-          <button onclick="switchTab('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${currentTab === item.id ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+      const desktop = document.getElementById('desktop-nav');
+      if (desktop) {
+        desktop.innerHTML = NAV_ITEMS.map(item => `
+          <button onclick="navigateTo('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${
+            currentTab === item.id
+              ? 'bg-indigo-600 text-white shadow-sm'
+              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }">
             <i data-lucide="${item.icon}" class="w-4 h-4"></i>
             <span>${item.label}</span>
           </button>
         `).join('');
       }
-      const mobileNav = document.getElementById('mobile-nav');
-      if (mobileNav) {
+
+      const mobile = document.getElementById('mobile-nav');
+      if (mobile) {
         const primary = NAV_ITEMS.slice(0, 4);
-        mobileNav.innerHTML = primary.map(item => `
-          <button onclick="switchTab('${item.id}')" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ${currentTab === item.id ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500'}">
+        mobile.innerHTML = primary.map(item => `
+          <button onclick="navigateTo('${item.id}')" class="flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-semibold ${
+            currentTab === item.id ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500'
+          }">
             <i data-lucide="${item.icon}" class="w-5 h-5"></i>
             <span class="truncate max-w-[64px]">${item.label}</span>
           </button>
         `).join('') + `
-          <button onclick="openMobileMore()" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500">
+          <button onclick="openMobileMore()" class="flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-semibold text-slate-500">
             <i data-lucide="menu" class="w-5 h-5"></i>
             <span>Mais</span>
           </button>
         `;
       }
+
+      const more = document.getElementById('mobile-more-items');
+      if (more) {
+        more.innerHTML = NAV_ITEMS.slice(4).map(item => `
+          <button onclick="closeMobileMore(); navigateTo('${item.id}')" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold ${
+            currentTab === item.id ? 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800' : ''
+          }">
+            <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+            <span>${item.label}</span>
+          </button>
+        `).join('');
+      }
       safeCreateIcons();
     }
 
     function openMobileMore() {
-      const items = NAV_ITEMS.slice(4);
-      document.getElementById('mobile-more-items').innerHTML = items.map(item => `
-        <button onclick="switchTab('${item.id}'); closeMobileMore();" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm font-semibold">
-          <i data-lucide="${item.icon}" class="w-4 h-4 text-indigo-600"></i>
-          <span>${item.label}</span>
-        </button>
-      `).join('');
-      document.getElementById('mobile-more-modal').classList.remove('hidden');
+      document.getElementById('mobile-more-modal')?.classList.remove('hidden');
       safeCreateIcons();
     }
 
     function closeMobileMore() {
-      document.getElementById('mobile-more-modal').classList.add('hidden');
+      document.getElementById('mobile-more-modal')?.classList.add('hidden');
     }
 
-    function switchTab(tab) {
+    function navigateTo(tab) {
       currentTab = tab;
-      const item = NAV_ITEMS.find(i => i.id === tab);
-      document.getElementById('page-title').textContent = item ? item.label : 'FinançasPro';
+      const item = NAV_ITEMS.find(n => n.id === tab);
+      const titleEl = document.getElementById('page-title');
+      if (titleEl && item) titleEl.textContent = item.label;
+
+      const showPeriod = PERIOD_TABS.has(tab);
+      const headerPeriod = document.getElementById('header-period-selector');
+      const globalBar = document.getElementById('global-period-bar');
+      if (headerPeriod) headerPeriod.classList.toggle('hidden', !showPeriod);
+      if (globalBar) globalBar.classList.toggle('hidden', !showPeriod);
+
       renderNavigation();
       renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function renderCurrentView() {
       const el = document.getElementById('main-content');
       if (!el) return;
-      const showPeriod = ['dashboard', 'transactions', 'calendar', 'receivables'].includes(currentTab);
-      const periodBar = document.getElementById('global-period-bar');
-      if (periodBar) periodBar.classList.toggle('hidden', !showPeriod);
-      const headerPeriod = document.getElementById('header-period-selector');
-      if (headerPeriod) headerPeriod.classList.toggle('hidden', !showPeriod);
+      if (!state) loadState();
       el.classList.remove('animate-view');
       void el.offsetWidth;
       el.classList.add('animate-view');
 
-      if (currentTab === 'dashboard') renderDashboard(el);
-      else if (currentTab === 'transactions') renderTransactions(el);
-      else if (currentTab === 'calendar') renderCalendar(el);
-      else if (currentTab === 'receivables') renderReceivables(el);
-      else if (currentTab === 'accounts') renderAccounts(el);
-      else if (currentTab === 'cards') renderCards(el);
-      else if (currentTab === 'goals') renderGoals(el);
-      else if (currentTab === 'investments') renderInvestments(el);
-      else if (currentTab === 'settings') renderSettings(el);
-      else if (currentTab === 'manual') renderManual(el);
+      switch (currentTab) {
+        case 'dashboard': renderDashboard(el); break;
+        case 'transactions': renderTransactions(el); break;
+        case 'calendar': renderCalendar(el); break;
+        case 'receivables': renderReceivables(el); break;
+        case 'accounts': renderAccounts(el); break;
+        case 'cards': renderCards(el); break;
+        case 'goals': renderGoals(el); break;
+        case 'investments': renderInvestments(el); break;
+        case 'settings': renderSettings(el); break;
+        case 'manual': renderManual(el); break;
+        default: renderDashboard(el);
+      }
       safeCreateIcons();
     }
 
     // =========================================================================
-    // VISÃO GERAL, LANÇAMENTOS, CALENDÁRIO, A RECEBER
+    // LINHA DE LANÇAMENTO & AÇÕES (PAGAR / RECEBER / EDITAR / EXCLUIR)
     // =========================================================================
     function txRowHTML(tx) {
+      const val = Number(tx.userAmount ?? tx.amount);
       const isIncome = tx.type === 'income';
       const isTransfer = tx.type === 'transfer';
-      const val = Number(tx.userAmount ?? tx.amount);
-      const sourceName = tx.cardId
-        ? (state.cards.find(c => c.id === tx.cardId)?.name || 'Cartão')
-        : (state.accounts.find(a => a.id === tx.accountId)?.name || 'Conta');
-      const colorClass = isIncome ? 'text-blue-600' : isTransfer ? 'text-emerald-600' : 'text-rose-600';
-      const sign = isIncome ? '+' : isTransfer ? '⇄' : '-';
-      const statusLabel = tx.paid ? (isIncome ? 'Recebido' : 'Pago') : (isIncome ? 'Receber' : 'Pagar');
-      const statusBtnClass = tx.paid
+      const color = isIncome ? 'text-blue-600' : isTransfer ? 'text-emerald-600' : 'text-rose-600';
+      const prefix = isIncome ? '+' : isTransfer ? '⇄' : '-';
+      const actionLabel = tx.paid ? (isIncome ? 'Recebido' : 'Pago') : (isIncome ? 'Receber' : 'Pagar');
+      const actionCls = tx.paid
         ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
-        : 'bg-emerald-600 hover:bg-emerald-700 text-white';
+        : (isIncome ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-rose-600 text-white hover:bg-rose-700');
 
       return `
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 px-3.5 sm:px-4 py-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
               <p class="text-sm font-semibold truncate">${tx.description}</p>
-              ${tx.isEstimated ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 shrink-0">Estimado</span>` : ''}
+              ${tx.isEstimated ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">Estimado</span>` : ''}
             </div>
-            <p class="text-[11px] text-slate-500 truncate">${formatDateBR(tx.date)} • ${tx.category || (isTransfer ? 'Transferência' : 'Outros')} • ${sourceName}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${formatDateBR(tx.date)} • ${tx.category || 'Outros'}</p>
           </div>
-          <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800/60">
-            <span class="text-sm font-bold ${colorClass} whitespace-nowrap">${sign} ${formatBRL(val)}</span>
-            <div class="flex items-center gap-1.5">
-              ${!isTransfer ? `
-                <button onclick="openTxActionsModal('${tx.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${statusBtnClass}">${statusLabel}</button>
-              ` : ''}
-              <button onclick="deleteTransaction('${tx.id}')" title="Excluir" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+          <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+            <span class="text-sm font-bold whitespace-nowrap ${color}">${prefix} ${formatBRL(val)}</span>
+            <div class="flex items-center gap-1">
+              <button onclick="openTxActionsModal('${tx.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${actionCls}">${actionLabel}</button>
+              <button onclick="deleteTransaction('${tx.id}')" title="Excluir" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </div>
@@ -821,96 +938,11 @@
       `;
     }
 
-    function renderDashboard(el) {
-      const list = filterByGlobalPeriod(state.transactions).sort((a, b) => a.date.localeCompare(b.date));
-      const incomeList = list.filter(t => t.type === 'income');
-      const expenseList = list.filter(t => t.type === 'expense');
-      const receivableList = filterByGlobalPeriod(state.receivables).sort((a, b) => a.date.localeCompare(b.date));
-      const inc = incomeList.reduce((s, t) => s + Number(t.userAmount ?? t.amount), 0);
-      const exp = expenseList.reduce((s, t) => s + Number(t.userAmount ?? t.amount), 0);
-      const recTotal = receivableList.reduce((s, r) => s + Number(r.amount), 0);
-      const bal = inc - exp;
-
-      el.innerHTML = `
-        <div class="space-y-6">
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <!-- Lista de Recebimentos -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden min-w-0">
-              <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                <h3 class="text-sm font-bold text-blue-600">Recebimentos (${incomeList.length})</h3>
-                <span class="text-xs font-bold text-blue-600">${formatBRL(inc)}</span>
-              </div>
-              <div class="divide-y divide-slate-100 dark:divide-slate-800">
-                ${incomeList.length ? incomeList.map(txRowHTML).join('') : `<p class="p-6 text-center text-sm text-slate-500">Nenhum recebimento neste período.</p>`}
-              </div>
-            </div>
-
-            <!-- Lista de Despesas -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden min-w-0">
-              <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                <h3 class="text-sm font-bold text-rose-600">Despesas (${expenseList.length})</h3>
-                <span class="text-xs font-bold text-rose-600">${formatBRL(exp)}</span>
-              </div>
-              <div class="divide-y divide-slate-100 dark:divide-slate-800">
-                ${expenseList.length ? expenseList.map(txRowHTML).join('') : `<p class="p-6 text-center text-sm text-slate-500">Nenhuma despesa neste período.</p>`}
-              </div>
-            </div>
-
-            <!-- Lista de A Receber -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden min-w-0">
-              <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                <h3 class="text-sm font-bold text-amber-600">A Receber (${receivableList.length})</h3>
-                <span class="text-xs font-bold text-amber-600">${formatBRL(recTotal)}</span>
-              </div>
-              <div class="divide-y divide-slate-100 dark:divide-slate-800">
-                ${receivableList.length ? receivableList.map(r => `
-                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 px-3.5 sm:px-4 py-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
-                    <div class="min-w-0 flex-1">
-                      <p class="text-sm font-semibold truncate">${r.person} — <span class="font-medium text-slate-600 dark:text-slate-300">${r.description}</span></p>
-                      <p class="text-[11px] text-slate-500 truncate">${formatDateBR(r.date)}${r.category ? ` • ${r.category}` : ''}</p>
-                    </div>
-                    <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800/60">
-                      <span class="text-sm font-bold ${r.received ? 'text-emerald-600' : 'text-amber-600'} whitespace-nowrap">${formatBRL(r.amount)}</span>
-                      <div class="flex items-center gap-1.5">
-                        <button onclick="openReceivableActionsModal('${r.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${r.received ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">${r.received ? 'Recebido' : 'Receber'}</button>
-                        <button onclick="deleteReceivable('${r.id}')" title="Excluir" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
-                          <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                `).join('') : `<p class="p-6 text-center text-sm text-slate-500">Nenhum valor a receber neste período.</p>`}
-              </div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
-              <p class="text-xs font-semibold text-slate-500">Receitas</p>
-              <p class="text-2xl font-bold text-blue-600 mt-1">${formatBRL(inc)}</p>
-            </div>
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
-              <p class="text-xs font-semibold text-slate-500">Despesas</p>
-              <p class="text-2xl font-bold text-rose-600 mt-1">${formatBRL(exp)}</p>
-            </div>
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
-              <p class="text-xs font-semibold text-slate-500">Saldo do Período</p>
-              <p class="text-2xl font-bold ${bal >= 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-rose-600'} mt-1">${formatBRL(bal)}</p>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // AÇÕES RÁPIDAS DO LANÇAMENTO (PAGAR / PAGO / EDITAR / EXCLUIR)
-    // =========================================================================
     function openTxActionsModal(id) {
       const tx = state.transactions.find(t => t.id === id);
       if (!tx) return;
       const isIncome = tx.type === 'income';
       const val = Number(tx.userAmount ?? tx.amount);
-      const statusText = tx.paid ? (isIncome ? 'Recebido' : 'Pago') : (tx.isEstimated ? 'Pendente (Estimado)' : 'Pendente');
       const bankInfo = tx.paidBank ? `<p><span class="text-slate-500">Banco / Conta:</span> <strong class="float-right">${tx.paidBank}</strong></p>` : '';
       const paidDateInfo = tx.paidDate ? `<p><span class="text-slate-500">${isIncome ? 'Recebido em' : 'Pago em'}:</span> <strong class="float-right">${formatDateBR(tx.paidDate)}${tx.paidTime ? ' às ' + tx.paidTime : ''}</strong></p>` : '';
 
@@ -918,15 +950,15 @@
       document.getElementById('generic-modal-body').innerHTML = `
         <div class="space-y-3">
           <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm space-y-1.5">
-            <p><span class="text-slate-500">Valor:</span> <strong class="float-right ${isIncome ? 'text-blue-600' : 'text-rose-600'}">${formatBRLAlways(val)}</strong></p>
+            <p><span class="text-slate-500">Valor:</span> <strong class="float-right">${formatBRLAlways(val)}</strong></p>
             <p><span class="text-slate-500">Vencimento:</span> <strong class="float-right">${formatDateBR(tx.date)}</strong></p>
-            <p><span class="text-slate-500">Status:</span> <strong class="float-right">${statusText}</strong></p>
+            <p><span class="text-slate-500">Status:</span> <strong class="float-right">${tx.paid ? (isIncome ? 'Recebido' : 'Pago') : 'Pendente'}</strong></p>
             ${paidDateInfo}
             ${bankInfo}
           </div>
 
           ${!tx.paid ? `
-            <button onclick="openPayModal('${tx.id}')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition">
+            <button onclick="openPayTxModal('${tx.id}')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition">
               ${isIncome ? 'Confirmar Recebimento' : 'Confirmar Pagamento'}
             </button>
           ` : `
@@ -934,10 +966,6 @@
               Voltar para Pendente
             </button>
           `}
-
-          <button onclick="openEditTxValueModal('${tx.id}')" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">
-            Definir / Editar Valor e Data
-          </button>
 
           <button onclick="closeModal('generic-modal'); deleteTransaction('${tx.id}')" class="w-full py-2.5 px-4 rounded-xl border border-rose-300 dark:border-rose-800 text-rose-600 font-semibold text-sm hover:bg-rose-50 dark:hover:bg-rose-950/30 transition">
             Excluir Lançamento
@@ -948,19 +976,18 @@
       safeCreateIcons();
     }
 
-    function openPayModal(id) {
+    function openPayTxModal(id) {
       const tx = state.transactions.find(t => t.id === id);
       if (!tx) return;
-      const isIncome = tx.type === 'income';
       const now = new Date();
       const todayISO = formatISODate(now);
       const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       const val = Number(tx.userAmount ?? tx.amount);
-      const defaultBank = state.accounts.find(a => a.id === tx.accountId)?.name || (state.accounts[0]?.name || '');
+      const defaultBank = tx.paidBank || (state.accounts.find(a => a.id === tx.accountId)?.name || state.accounts[0]?.name || '');
 
-      document.getElementById('generic-modal-title').textContent = isIncome ? 'Confirmar Recebimento' : 'Confirmar Pagamento';
+      document.getElementById('generic-modal-title').textContent = tx.type === 'income' ? 'Confirmar Recebimento' : 'Confirmar Pagamento';
       document.getElementById('generic-modal-body').innerHTML = `
-        <form onsubmit="handleConfirmPay(event, '${tx.id}')" class="space-y-4">
+        <form onsubmit="handleConfirmPayTx(event, '${tx.id}')" class="space-y-4">
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm font-semibold">${tx.description}</div>
           <div>
             <label class="block text-xs font-semibold text-slate-500 mb-1">Valor Real (R$)</label>
@@ -978,16 +1005,16 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-500 mb-1">Banco / Conta</label>
-            <input type="text" id="pay-bank" value="${defaultBank}" placeholder="Ex.: Nubank, Itaú, Pix..." class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            <input type="text" id="pay-bank" value="${defaultBank}" placeholder="Ex.: Nubank, Itaú..." class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
           </div>
           <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm">
-            ${isIncome ? 'Salvar Recebimento' : 'Salvar Pagamento'}
+            ${tx.type === 'income' ? 'Salvar Recebimento' : 'Salvar Pagamento'}
           </button>
         </form>
       `;
     }
 
-    function handleConfirmPay(e, id) {
+    function handleConfirmPayTx(e, id) {
       e.preventDefault();
       const tx = state.transactions.find(t => t.id === id);
       if (!tx) return;
@@ -1018,46 +1045,8 @@
       showToast('Lançamento voltou para Pendente.', 'info');
     }
 
-    function openEditTxValueModal(id) {
-      const tx = state.transactions.find(t => t.id === id);
-      if (!tx) return;
-      const val = Number(tx.userAmount ?? tx.amount);
-      document.getElementById('generic-modal-title').textContent = 'Editar Valor e Data';
-      document.getElementById('generic-modal-body').innerHTML = `
-        <form onsubmit="handleSaveTxValue(event, '${tx.id}')" class="space-y-4">
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm font-semibold">${tx.description}</div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">Valor (R$)</label>
-            <input type="number" step="0.01" min="0.01" id="edit-tx-amount" value="${val.toFixed(2)}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">Data / Vencimento</label>
-            <input type="date" id="edit-tx-date" value="${tx.date}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-          </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">Salvar Alterações</button>
-        </form>
-      `;
-    }
-
-    function handleSaveTxValue(e, id) {
-      e.preventDefault();
-      const tx = state.transactions.find(t => t.id === id);
-      if (!tx) return;
-      const newVal = Number(document.getElementById('edit-tx-amount').value);
-      tx.amount = newVal;
-      tx.userAmount = newVal;
-      tx.date = document.getElementById('edit-tx-date').value;
-      tx.isEstimated = false;
-      saveState();
-      closeModal('generic-modal');
-      renderCurrentView();
-      showToast('Lançamento atualizado!');
-    }
-
     function deleteTransaction(id) {
-      const tx = state.transactions.find(t => t.id === id);
-      if (!tx) return;
-      showConfirm('Excluir Lançamento', `Deseja realmente excluir "${tx.description}"?`, () => {
+      showConfirm('Excluir Lançamento', 'Deseja realmente excluir este lançamento?', () => {
         state.transactions = state.transactions.filter(t => t.id !== id);
         saveState();
         renderCurrentView();
@@ -1065,139 +1054,166 @@
       });
     }
 
-    function renderTransactions(el) {
-      const base = filterByGlobalPeriod(state.transactions).sort((a, b) => b.date.localeCompare(a.date));
-      const filtered = base.filter(tx => {
-        if (txFilters.type !== 'all' && tx.type !== txFilters.type) return false;
-        if (txFilters.status === 'paid' && !tx.paid) return false;
-        if (txFilters.status === 'pending' && tx.paid) return false;
-        if (txFilters.search) {
-          const q = txFilters.search.toLowerCase();
-          const matchDesc = (tx.description || '').toLowerCase().includes(q);
-          const matchCat = (tx.category || '').toLowerCase().includes(q);
-          if (!matchDesc && !matchCat) return false;
-        }
-        return true;
-      });
+    // =========================================================================
+    // VISÃO GERAL (3 COLUNAS NO TOPO: RECEBIMENTOS, DESPESAS E A RECEBER)
+    // =========================================================================
+    function renderDashboard(el) {
+      const periodTxs = filterByGlobalPeriod(state.transactions).sort((a, b) => a.date.localeCompare(b.date));
+      const incomes = periodTxs.filter(t => t.type === 'income');
+      const expenses = periodTxs.filter(t => t.type === 'expense');
+      const receivables = filterByGlobalPeriod(state.receivables).sort((a, b) => a.date.localeCompare(b.date));
 
-      const totalInc = filtered.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.userAmount ?? t.amount), 0);
-      const totalExp = filtered.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.userAmount ?? t.amount), 0);
+      const totalIncome = incomes.reduce((s, t) => s + Number(t.userAmount ?? t.amount), 0);
+      const totalExpense = expenses.reduce((s, t) => s + Number(t.userAmount ?? t.amount), 0);
+      const totalReceivable = receivables.reduce((s, r) => s + Number(r.amount), 0);
+      const balance = totalIncome - totalExpense;
+
+      el.innerHTML = `
+        <div class="space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden flex flex-col">
+              <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-blue-50/50 dark:bg-blue-950/20">
+                <h3 class="text-sm font-bold text-blue-700 dark:text-blue-400">Recebimentos (${incomes.length})</h3>
+                <span class="text-xs font-bold text-blue-600">${formatBRL(totalIncome)}</span>
+              </div>
+              <div class="divide-y divide-slate-100 dark:divide-slate-800 max-h-[340px] overflow-y-auto">
+                ${incomes.length ? incomes.map(txRowHTML).join('') : `<p class="p-6 text-center text-xs text-slate-500">Nenhum recebimento no período.</p>`}
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden flex flex-col">
+              <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-rose-50/50 dark:bg-rose-950/20">
+                <h3 class="text-sm font-bold text-rose-700 dark:text-rose-400">Despesas (${expenses.length})</h3>
+                <span class="text-xs font-bold text-rose-600">${formatBRL(totalExpense)}</span>
+              </div>
+              <div class="divide-y divide-slate-100 dark:divide-slate-800 max-h-[340px] overflow-y-auto">
+                ${expenses.length ? expenses.map(txRowHTML).join('') : `<p class="p-6 text-center text-xs text-slate-500">Nenhuma despesa no período.</p>`}
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden flex flex-col md:col-span-2 lg:col-span-1">
+              <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-amber-50/50 dark:bg-amber-950/20">
+                <h3 class="text-sm font-bold text-amber-700 dark:text-amber-400">A Receber (${receivables.length})</h3>
+                <span class="text-xs font-bold text-amber-600">${formatBRL(totalReceivable)}</span>
+              </div>
+              <div class="divide-y divide-slate-100 dark:divide-slate-800 max-h-[340px] overflow-y-auto">
+                ${receivables.length ? receivables.map(r => `
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-3">
+                    <div class="min-w-0 flex-1">
+                      <p class="text-sm font-semibold truncate">${r.person} — ${r.description}</p>
+                      <p class="text-[11px] text-slate-500 mt-0.5">${formatDateBR(r.date)} • ${r.category || 'Outros'}</p>
+                    </div>
+                    <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                      <span class="text-sm font-bold ${r.received ? 'text-emerald-600' : 'text-amber-600'}">${formatBRL(r.amount)}</span>
+                      <button onclick="openReceivableActionsModal('${r.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${r.received ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">${r.received ? 'Recebido' : 'Receber'}</button>
+                    </div>
+                  </div>
+                `).join('') : `<p class="p-6 text-center text-xs text-slate-500">Nenhum valor a receber no período.</p>`}
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
+              <p class="text-xs font-semibold text-slate-500">Receitas do período</p>
+              <p class="text-2xl font-bold text-blue-600 mt-1">${formatBRL(totalIncome)}</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
+              <p class="text-xs font-semibold text-slate-500">Despesas do período</p>
+              <p class="text-2xl font-bold text-rose-600 mt-1">${formatBRL(totalExpense)}</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
+              <p class="text-xs font-semibold text-slate-500">Saldo do período</p>
+              <p class="text-2xl font-bold ${balance >= 0 ? 'text-emerald-600' : 'text-rose-600'} mt-1">${formatBRL(balance)}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // LANÇAMENTOS (BUSCA E FILTROS)
+    // =========================================================================
+    function renderTransactions(el) {
+      let list = filterByGlobalPeriod(state.transactions).sort((a, b) => a.date.localeCompare(b.date));
+      const q = (txFilters.search || '').toLowerCase();
+      if (q) list = list.filter(t => (t.description || '').toLowerCase().includes(q) || (t.category || '').toLowerCase().includes(q));
+      if (txFilters.type !== 'all') list = list.filter(t => t.type === txFilters.type);
+      if (txFilters.status === 'paid') list = list.filter(t => t.paid);
+      if (txFilters.status === 'pending') list = list.filter(t => !t.paid);
 
       el.innerHTML = `
         <div class="space-y-4">
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center gap-3">
-            <input
-              type="text"
-              placeholder="Buscar por descrição ou categoria..."
-              value="${txFilters.search || ''}"
+          <div class="flex flex-wrap gap-2">
+            <input type="text" value="${txFilters.search || ''}" placeholder="Buscar por descrição ou categoria..."
               oninput="txFilters.search = this.value; renderTransactions(document.getElementById('main-content'));"
-              class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-            <select onchange="txFilters.type = this.value; renderTransactions(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium">
+              class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
+            <select onchange="txFilters.type = this.value; renderTransactions(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
               <option value="all" ${txFilters.type === 'all' ? 'selected' : ''}>Todos os tipos</option>
               <option value="income" ${txFilters.type === 'income' ? 'selected' : ''}>Receitas</option>
               <option value="expense" ${txFilters.type === 'expense' ? 'selected' : ''}>Despesas</option>
               <option value="transfer" ${txFilters.type === 'transfer' ? 'selected' : ''}>Transferências</option>
             </select>
-            <select onchange="txFilters.status = this.value; renderTransactions(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium">
+            <select onchange="txFilters.status = this.value; renderTransactions(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
               <option value="all" ${txFilters.status === 'all' ? 'selected' : ''}>Todos os status</option>
               <option value="paid" ${txFilters.status === 'paid' ? 'selected' : ''}>Pagos / Recebidos</option>
               <option value="pending" ${txFilters.status === 'pending' ? 'selected' : ''}>Pendentes</option>
             </select>
           </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-            <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
-              <span class="text-slate-500 font-medium">Registros</span>
-              <span class="font-bold">${filtered.length}</span>
-            </div>
-            <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
-              <span class="text-slate-500 font-medium">Receitas</span>
-              <span class="font-bold text-blue-600">${formatBRL(totalInc)}</span>
-            </div>
-            <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
-              <span class="text-slate-500 font-medium">Despesas</span>
-              <span class="font-bold text-rose-600">${formatBRL(totalExp)}</span>
-            </div>
-          </div>
-
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
-            <div class="divide-y divide-slate-100 dark:divide-slate-800">
-              ${filtered.length ? filtered.map(txRowHTML).join('') : `<p class="p-8 text-center text-sm text-slate-500">Nenhum lançamento encontrado neste período.</p>`}
-            </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
+            ${list.length ? list.map(txRowHTML).join('') : `<p class="p-8 text-center text-sm text-slate-500">Nenhum lançamento encontrado.</p>`}
           </div>
         </div>
       `;
-      safeCreateIcons();
     }
 
     // =========================================================================
-    // CALENDÁRIO (MÊS / SEMANA / DIA / ANO + TOOLTIP HOVER + R$)
+    // CALENDÁRIO (MÊS / SEMANA / DIA / ANO + TOOLTIP HOVER)
     // =========================================================================
-    function showCalendarHover(e, isoDate) {
-      const tip = document.getElementById('calendar-hover-tooltip');
-      if (!tip) return;
-      const txs = state.transactions.filter(t => t.date === isoDate);
-      if (!txs.length) {
-        tip.classList.add('hidden');
-        return;
-      }
-      tip.innerHTML = `
-        <p class="font-bold text-slate-800 dark:text-slate-100 mb-2">${formatDateBR(isoDate)} • ${txs.length} lançamento(s)</p>
-        <div class="space-y-1.5">
-          ${txs.map(t => {
-            const val = Number(t.userAmount ?? t.amount);
-            const isInc = t.type === 'income';
-            const isTrf = t.type === 'transfer';
-            const sign = isInc ? '+' : isTrf ? '⇄' : '-';
-            const col = isInc ? 'text-blue-600' : isTrf ? 'text-emerald-600' : 'text-rose-600';
-            return `
-              <div class="flex items-center justify-between gap-2">
-                <span class="truncate text-slate-600 dark:text-slate-300">${t.description}</span>
-                <span class="font-bold whitespace-nowrap ${col}">${sign} ${formatBRL(val)}</span>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-      const x = Math.min(window.innerWidth - 300, e.clientX + 14);
-      const y = Math.min(window.innerHeight - 180, e.clientY + 14);
-      tip.style.left = `${Math.max(12, x)}px`;
-      tip.style.top = `${Math.max(12, y)}px`;
-      tip.classList.remove('hidden');
-    }
-
-    function hideCalendarHover() {
-      const tip = document.getElementById('calendar-hover-tooltip');
-      if (tip) tip.classList.add('hidden');
-    }
-
-    function openDayFromCalendar(isoDate) {
-      hideCalendarHover();
-      const [y, m, d] = isoDate.split('-').map(Number);
+    function openDayFromCalendar(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
       globalFocusDate = new Date(y, m - 1, d);
-      currentMonth = globalFocusDate.getMonth();
-      currentYear = globalFocusDate.getFullYear();
       globalPeriodView = 'day';
       updateHeaderMonth();
       renderCurrentView();
     }
 
-    function renderCalendar(el) {
-      const todayISO = formatISODate(new Date());
-      const weekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    function showCalendarHover(event, iso) {
+      const tip = document.getElementById('calendar-hover-tooltip');
+      if (!tip) return;
+      const txs = state.transactions.filter(t => t.date === iso);
+      if (!txs.length) {
+        tip.classList.add('hidden');
+        return;
+      }
+      tip.innerHTML = `
+        <p class="font-bold mb-1.5">${formatDateBR(iso)} (${txs.length})</p>
+        <div class="space-y-1">
+          ${txs.slice(0, 6).map(t => {
+            const c = t.type === 'income' ? 'text-blue-600' : t.type === 'transfer' ? 'text-emerald-600' : 'text-rose-600';
+            return `<div class="flex justify-between gap-2"><span class="truncate">${t.description}</span><span class="font-bold shrink-0 ${c}">${formatBRL(t.userAmount ?? t.amount)}</span></div>`;
+          }).join('')}
+        </div>
+      `;
+      tip.style.left = Math.min(window.innerWidth - 300, event.clientX + 12) + 'px';
+      tip.style.top = Math.min(window.innerHeight - 160, event.clientY + 12) + 'px';
+      tip.classList.remove('hidden');
+    }
 
+    function hideCalendarHover() {
+      document.getElementById('calendar-hover-tooltip')?.classList.add('hidden');
+    }
+
+    function renderCalendar(el) {
+      const weekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      const todayISO = formatISODate(new Date());
       const badgeHTML = (t) => {
-        const val = Number(t.userAmount ?? t.amount);
-        const isInc = t.type === 'income';
-        const isTrf = t.type === 'transfer';
-        const cls = isInc
-          ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300'
-          : isTrf
-            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-            : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300';
-        const sign = isInc ? '+' : isTrf ? '⇄' : '-';
-        return `<div class="text-[10px] font-bold px-1.5 py-0.5 rounded truncate ${cls}">${sign} ${formatBRL(val)}</div>`;
+        const cls = t.type === 'income'
+          ? 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+          : t.type === 'transfer'
+            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+            : 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300';
+        return `<div class="text-[10px] font-semibold px-1.5 py-0.5 rounded truncate ${cls}">${formatBRL(t.userAmount ?? t.amount)}</div>`;
       };
 
       if (globalPeriodView === 'day') {
@@ -2309,8 +2325,8 @@
       el.innerHTML = `
         <div class="space-y-6">
           <div>
-            <h3 class="text-lg font-bold">Backup & Portabilidade (v2.3)</h3>
-            <p class="text-xs text-slate-500">Cada opção abaixo possui uma explicação rápida do que faz antes de você clicar.</p>
+            <h3 class="text-lg font-bold">Backup & Portabilidade (v2.4)</h3>
+            <p class="text-xs text-slate-500">Seus dados já são sincronizados automaticamente entre dispositivos. Cada opção abaixo possui uma explicação rápida do que faz antes de você clicar.</p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -2455,7 +2471,7 @@
         </tr>`;
       }).join('');
       const html = `<html><head><meta charset="utf-8"></head><body>
-        <h2>Relatório FinançasPro v2.3</h2>
+        <h2>Relatório FinançasPro v2.4</h2>
         <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;font-size:12px;">
           <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th>Status</th></tr></thead>
           <tbody>${rows}</tbody>
@@ -2494,7 +2510,7 @@
     function renderManual(el) {
       const sections = [
         {
-          title: '1. Visão Geral (Painel Principal — v2.3)',
+          title: '1. Visão Geral (Painel Principal — v2.4)',
           what: 'É a tela inicial do FinançasPro. Logo no topo, ela exibe três listas lado a lado no notebook/computador (e empilhadas no celular): Recebimentos (em azul), Despesas (em vermelho) e A Receber (em âmbar). Abaixo das listas ficam os 3 cards de resumo: Receitas, Despesas e Saldo do Período.',
           steps: [
             'Use a barra global de período (Mês / Semana / Dia / Ano / Hoje) ou as setas < e > no topo para escolher qual período deseja analisar.',
@@ -2642,7 +2658,7 @@
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="text-lg font-bold">Manual Completo do FinançasPro v2.3</h3>
+              <h3 class="text-lg font-bold">Manual Completo do FinançasPro v2.4</h3>
               <p class="text-xs text-slate-500">Pesquise abaixo para tirar dúvidas passo a passo sobre qualquer recurso.</p>
             </div>
             <input
