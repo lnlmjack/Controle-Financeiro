@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v2.2</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v2.3</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -123,7 +123,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v2.2</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v2.3</span></p>
         </div>
       </div>
 
@@ -148,7 +148,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v2.2</p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v2.3</p>
           </div>
         </div>
 
@@ -407,7 +407,7 @@
 
   <script>
     // =========================================================================
-    // FINANÇAS PRO v2.2 — ESTADO, STORAGE E PERÍODO GLOBAL
+    // FINANÇAS PRO v2.3 — ESTADO, STORAGE E PERÍODO GLOBAL
     // =========================================================================
     const STORAGE_KEY = 'financaspro_data_v1';
 
@@ -872,7 +872,7 @@
                     <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800/60">
                       <span class="text-sm font-bold ${r.received ? 'text-emerald-600' : 'text-amber-600'} whitespace-nowrap">${formatBRL(r.amount)}</span>
                       <div class="flex items-center gap-1.5">
-                        <button onclick="toggleReceivable('${r.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${r.received ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">${r.received ? 'Recebido' : 'Receber'}</button>
+                        <button onclick="openReceivableActionsModal('${r.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${r.received ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">${r.received ? 'Recebido' : 'Receber'}</button>
                         <button onclick="deleteReceivable('${r.id}')" title="Excluir" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
                           <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
@@ -1553,7 +1553,7 @@
                 <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800/60">
                   <span class="text-sm font-bold whitespace-nowrap ${r.received ? 'text-emerald-600' : 'text-amber-600'}">${formatBRL(r.amount)}</span>
                   <div class="flex items-center gap-1.5">
-                    <button onclick="toggleReceivable('${r.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${r.received ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
+                    <button onclick="openReceivableActionsModal('${r.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${r.received ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
                       ${r.received ? 'Recebido' : 'Receber'}
                     </button>
                     <button onclick="deleteReceivable('${r.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40">
@@ -1630,6 +1630,112 @@
       saveState();
       renderCurrentView();
       showToast(r.received ? 'Marcado como recebido!' : 'Voltou para pendente.');
+    }
+
+    function openReceivableActionsModal(id) {
+      const r = state.receivables.find(x => x.id === id);
+      if (!r) return;
+      const val = Number(r.amount);
+      const statusText = r.received ? 'Recebido' : 'Pendente';
+      const bankInfo = r.receivedBank ? `<p><span class="text-slate-500">Banco / Conta:</span> <strong class="float-right">${r.receivedBank}</strong></p>` : '';
+      const recDateInfo = r.receivedDate ? `<p><span class="text-slate-500">Recebido em:</span> <strong class="float-right">${formatDateBR(r.receivedDate)}${r.receivedTime ? ' às ' + r.receivedTime : ''}</strong></p>` : '';
+
+      document.getElementById('generic-modal-title').textContent = `${r.person} — ${r.description}`;
+      document.getElementById('generic-modal-body').innerHTML = `
+        <div class="space-y-3">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm space-y-1.5">
+            <p><span class="text-slate-500">Pessoa:</span> <strong class="float-right">${r.person}</strong></p>
+            <p><span class="text-slate-500">Categoria:</span> <strong class="float-right">${r.category || 'Outros'}</strong></p>
+            <p><span class="text-slate-500">Valor:</span> <strong class="float-right ${r.received ? 'text-emerald-600' : 'text-amber-600'}">${formatBRLAlways(val)}</strong></p>
+            <p><span class="text-slate-500">Vencimento:</span> <strong class="float-right">${formatDateBR(r.date)}</strong></p>
+            <p><span class="text-slate-500">Status:</span> <strong class="float-right">${statusText}</strong></p>
+            ${recDateInfo}
+            ${bankInfo}
+          </div>
+
+          ${!r.received ? `
+            <button onclick="openReceiveModal('${r.id}')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition">
+              Confirmar Recebimento
+            </button>
+          ` : `
+            <button onclick="revertReceivableToPending('${r.id}')" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition">
+              Voltar para Pendente
+            </button>
+          `}
+
+          <button onclick="closeModal('generic-modal'); deleteReceivable('${r.id}')" class="w-full py-2.5 px-4 rounded-xl border border-rose-300 dark:border-rose-800 text-rose-600 font-semibold text-sm hover:bg-rose-50 dark:hover:bg-rose-950/30 transition">
+            Excluir Registro
+          </button>
+        </div>
+      `;
+      document.getElementById('generic-modal').classList.remove('hidden');
+      safeCreateIcons();
+    }
+
+    function openReceiveModal(id) {
+      const r = state.receivables.find(x => x.id === id);
+      if (!r) return;
+      const now = new Date();
+      const todayISO = formatISODate(now);
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const val = Number(r.amount);
+      const defaultBank = r.receivedBank || (state.accounts[0]?.name || '');
+
+      document.getElementById('generic-modal-title').textContent = 'Confirmar Recebimento';
+      document.getElementById('generic-modal-body').innerHTML = `
+        <form onsubmit="handleConfirmReceive(event, '${r.id}')" class="space-y-4">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm font-semibold">${r.person} — ${r.description}</div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Valor Real (R$)</label>
+            <input type="number" step="0.01" min="0.01" id="receive-amount" value="${val.toFixed(2)}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Data</label>
+              <input type="date" id="receive-date" value="${todayISO}" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Hora</label>
+              <input type="time" id="receive-time" value="${timeStr}" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Banco / Conta</label>
+            <input type="text" id="receive-bank" value="${defaultBank}" placeholder="Ex.: Nubank, Itaú, Pix..." class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm">
+            Salvar Recebimento
+          </button>
+        </form>
+      `;
+    }
+
+    function handleConfirmReceive(e, id) {
+      e.preventDefault();
+      const r = state.receivables.find(x => x.id === id);
+      if (!r) return;
+      r.amount = Number(document.getElementById('receive-amount').value);
+      r.received = true;
+      r.receivedDate = document.getElementById('receive-date').value;
+      r.receivedTime = document.getElementById('receive-time').value;
+      r.receivedBank = document.getElementById('receive-bank').value.trim();
+      saveState();
+      closeModal('generic-modal');
+      renderCurrentView();
+      showToast('Recebimento confirmado!');
+    }
+
+    function revertReceivableToPending(id) {
+      const r = state.receivables.find(x => x.id === id);
+      if (!r) return;
+      r.received = false;
+      delete r.receivedDate;
+      delete r.receivedTime;
+      delete r.receivedBank;
+      saveState();
+      closeModal('generic-modal');
+      renderCurrentView();
+      showToast('Registro voltou para Pendente.', 'info');
     }
 
     function deleteReceivable(id) {
@@ -2203,7 +2309,7 @@
       el.innerHTML = `
         <div class="space-y-6">
           <div>
-            <h3 class="text-lg font-bold">Backup & Portabilidade (v2.2)</h3>
+            <h3 class="text-lg font-bold">Backup & Portabilidade (v2.3)</h3>
             <p class="text-xs text-slate-500">Cada opção abaixo possui uma explicação rápida do que faz antes de você clicar.</p>
           </div>
 
@@ -2349,7 +2455,7 @@
         </tr>`;
       }).join('');
       const html = `<html><head><meta charset="utf-8"></head><body>
-        <h2>Relatório FinançasPro v2.2</h2>
+        <h2>Relatório FinançasPro v2.3</h2>
         <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;font-size:12px;">
           <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th>Status</th></tr></thead>
           <tbody>${rows}</tbody>
@@ -2388,7 +2494,7 @@
     function renderManual(el) {
       const sections = [
         {
-          title: '1. Visão Geral (Painel Principal — v2.2)',
+          title: '1. Visão Geral (Painel Principal — v2.3)',
           what: 'É a tela inicial do FinançasPro. Logo no topo, ela exibe três listas lado a lado no notebook/computador (e empilhadas no celular): Recebimentos (em azul), Despesas (em vermelho) e A Receber (em âmbar). Abaixo das listas ficam os 3 cards de resumo: Receitas, Despesas e Saldo do Período.',
           steps: [
             'Use a barra global de período (Mês / Semana / Dia / Ano / Hoje) ou as setas < e > no topo para escolher qual período deseja analisar.',
@@ -2536,7 +2642,7 @@
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="text-lg font-bold">Manual Completo do FinançasPro v2.2</h3>
+              <h3 class="text-lg font-bold">Manual Completo do FinançasPro v2.3</h3>
               <p class="text-xs text-slate-500">Pesquise abaixo para tirar dúvidas passo a passo sobre qualquer recurso.</p>
             </div>
             <input
