@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v3.0</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v3.1</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -113,7 +113,7 @@
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
 
   <!-- Container Principal -->
-  <div class="min-h-screen flex">
+  <div id="app-shell" class="min-h-screen flex hidden">
 
     <!-- Sidebar Desktop Fixa -->
     <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800 z-30">
@@ -123,17 +123,21 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.0</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.1</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
         </div>
       </div>
 
       <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1" id="desktop-nav"></nav>
 
-      <div class="p-4 border-t border-slate-100 dark:border-slate-800">
+      <div class="p-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
         <button onclick="openTransactionModal()" class="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm transition active:scale-[0.98]">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>Novo Lançamento</span>
         </button>
+        <div class="flex items-center justify-between gap-2 px-1 pt-1 text-[11px] text-slate-500 dark:text-slate-400">
+          <span id="logged-user-label" class="truncate font-semibold"></span>
+          <button onclick="logoutSession()" class="text-rose-500 hover:underline font-semibold shrink-0">Sair</button>
+        </div>
       </div>
     </aside>
 
@@ -148,7 +152,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.0 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.1 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
           </div>
         </div>
 
@@ -405,11 +409,39 @@
   <!-- Tooltip flutuante de prévia do Calendário (Desktop Hover) -->
   <div id="calendar-hover-tooltip" class="hidden fixed z-[80] w-72 max-w-[90vw] pointer-events-none bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-3.5 text-xs transition-opacity duration-150"></div>
 
+  <!-- Tela de Login por Código e Senha -->
+  <div id="auth-gate" class="fixed inset-0 z-[100] bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 p-7 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md">
+          <i data-lucide="wallet" class="w-6 h-6"></i>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.1</span></h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Digite seu código de acesso e senha para entrar na sua conta.</p>
+      </div>
+      <form id="auth-login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Código de Acesso</label>
+          <input type="text" id="auth-code" required autocomplete="username" placeholder="Ex.: ADMIN ou IRMA-2026" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Senha</label>
+          <input type="password" id="auth-password" required autocomplete="current-password" placeholder="••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <p id="auth-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 dark:bg-rose-950/40 px-3 py-2 rounded-xl"></p>
+        <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition active:scale-[0.98]">
+          Entrar
+        </button>
+      </form>
+      <p class="text-[11px] text-center text-slate-400">Cada código possui dados 100% independentes e sincronizados em tempo real.</p>
+    </div>
+  </div>
+
   <!-- Sincronização em Tempo Real (Firebase Firestore) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const appId = 'financaspro-d3852';
     const firebaseConfig = {
@@ -431,8 +463,12 @@
       });
     }
 
+    let __db = null;
+    let __unsubscribeState = null;
     window.__cloudUser = null;
     window.__cloudDocRef = null;
+    window.__usersDocRef = null;
+    window.__registry = null;
 
     window.__saveCloudState = async function(data) {
       if (!window.__cloudDocRef || !data) return;
@@ -449,64 +485,103 @@
       }
     };
 
-    async function initCloudSync() {
-      if (!firebaseConfig) return;
-      try {
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
+    window.__saveUsersRegistry = async function(registry) {
+      if (!window.__usersDocRef) return;
+      window.__registry = registry;
+      await setDoc(window.__usersDocRef, {
+        payload: JSON.stringify(registry),
+        updatedAt: Date.now()
+      });
+    };
 
-        try {
-          await signInAnonymously(auth);
-          window.__cloudUser = auth.currentUser;
-        } catch (authErr) {
-          if (authErr && authErr.code === 'auth/admin-restricted-operation') {
-            console.warn('Login anônimo desativado no Firebase; conectando diretamente ao Firestore (modo de teste).');
-          } else {
-            throw authErr;
-          }
-        }
-
-        window.__cloudDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'financaspro_shared', 'state');
-
-        let firstSnapshot = true;
-        onSnapshot(
-          window.__cloudDocRef,
-          (snap) => {
-            if (snap.exists() && snap.data()?.payload) {
-              try {
-                const remote = JSON.parse(snap.data().payload);
-                if (typeof window.__applyRemoteState === 'function') {
-                  window.__applyRemoteState(remote);
-                }
-                setSyncStatus('Sincronizado', 'text-emerald-600 dark:text-emerald-400');
-              } catch (e) {
-                console.error('Erro ao ler dados sincronizados:', e);
-              }
-            } else if (firstSnapshot && typeof window.__seedCloudIfEmpty === 'function') {
-              window.__seedCloudIfEmpty();
-              setSyncStatus('Sincronizado', 'text-emerald-600 dark:text-emerald-400');
-            }
-            firstSnapshot = false;
-          },
-          (err) => {
-            console.error('Erro na sincronização em tempo real:', err);
-            setSyncStatus('Erro de conexão', 'text-rose-500');
-          }
-        );
-      } catch (err) {
-        console.error('Falha ao iniciar sincronização:', err);
-        setSyncStatus('Offline', 'text-rose-500');
+    window.__connectUserDoc = function(docKey) {
+      if (!__db) return;
+      if (__unsubscribeState) {
+        __unsubscribeState();
+        __unsubscribeState = null;
       }
-    }
+      window.__cloudDocRef = doc(__db, 'artifacts', appId, 'public', 'data', docKey, 'state');
+      let firstSnapshot = true;
+      setSyncStatus('Conectando...', 'text-amber-500');
+      __unsubscribeState = onSnapshot(
+        window.__cloudDocRef,
+        (snap) => {
+          if (snap.exists() && snap.data()?.payload) {
+            try {
+              const remote = JSON.parse(snap.data().payload);
+              if (typeof window.__applyRemoteState === 'function') {
+                window.__applyRemoteState(remote);
+              }
+              setSyncStatus('Sincronizado', 'text-emerald-600 dark:text-emerald-400');
+            } catch (e) {
+              console.error('Erro ao ler dados sincronizados:', e);
+            }
+          } else if (firstSnapshot && typeof window.__seedCloudIfEmpty === 'function') {
+            window.__seedCloudIfEmpty();
+            setSyncStatus('Sincronizado', 'text-emerald-600 dark:text-emerald-400');
+          }
+          firstSnapshot = false;
+        },
+        (err) => {
+          console.error('Erro na sincronização em tempo real:', err);
+          setSyncStatus('Erro de conexão', 'text-rose-500');
+        }
+      );
+    };
 
-    initCloudSync();
+    window.__ensureFirebaseReady = async function() {
+      if (__db) return true;
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      __db = getFirestore(app);
+      try {
+        await signInAnonymously(auth);
+        window.__cloudUser = auth.currentUser;
+      } catch (authErr) {
+        if (authErr && authErr.code === 'auth/admin-restricted-operation') {
+          console.warn('Login anônimo desativado no Firebase; conectando diretamente ao Firestore (modo de teste).');
+        } else {
+          console.warn('Aviso Auth:', authErr);
+        }
+      }
+      window.__usersDocRef = doc(__db, 'artifacts', appId, 'public', 'data', 'financaspro_registry', 'users');
+      try {
+        const snap = await getDoc(window.__usersDocRef);
+        if (snap.exists() && snap.data()?.payload) {
+          window.__registry = JSON.parse(snap.data().payload);
+        }
+      } catch (e) {
+        console.warn('Aviso ao ler registro de usuários:', e);
+      }
+      if (!window.__registry || !Array.isArray(window.__registry.users)) {
+        window.__registry = {
+          users: [
+            { code: 'ADMIN', name: 'Administrador', password: '1234', role: 'admin', active: true, docKey: 'financaspro_shared' }
+          ]
+        };
+        try {
+          await window.__saveUsersRegistry(window.__registry);
+        } catch (e) {}
+      }
+      return true;
+    };
+
+    window.__ensureFirebaseReady().then(() => {
+      if (typeof window.__tryAutoLogin === 'function') {
+        window.__tryAutoLogin();
+      }
+    }).catch((err) => {
+      console.error('Falha ao iniciar sincronização:', err);
+      setSyncStatus('Offline', 'text-rose-500');
+    });
   </script>
 
   <script>
     // =========================================================================
-    // FINANÇAS PRO v3.0 — ESTADO, SINCRONIZAÇÃO NA NUVEM E PERÍODO GLOBAL
+    // FINANÇAS PRO v3.1 — ESTADO, LOGIN, PAINEL ADMIN E SINCRONIZAÇÃO
     // =========================================================================
+    const SESSION_STORAGE_KEY = 'financaspro_session_v31';
+    let currentSessionUser = null; // { code, name, role, docKey }
     const DEFAULT_CATEGORIES = {
       expense: [
         'Moradia', 'Alimentação', 'Transporte', 'Saúde', 'Educação',
@@ -834,10 +909,19 @@
       { id: 'manual', label: 'Manual', icon: 'book-open' }
     ];
 
+    function getVisibleNavItems() {
+      const items = [...NAV_ITEMS];
+      if (currentSessionUser && currentSessionUser.role === 'admin') {
+        items.push({ id: 'admin', label: 'Painel Admin', icon: 'shield-check' });
+      }
+      return items;
+    }
+
     function renderNavigation() {
+      const navList = getVisibleNavItems();
       const desktopNav = document.getElementById('desktop-nav');
       if (desktopNav) {
-        desktopNav.innerHTML = NAV_ITEMS.map(item => `
+        desktopNav.innerHTML = navList.map(item => `
           <button onclick="switchTab('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${currentTab === item.id ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}">
             <i data-lucide="${item.icon}" class="w-4 h-4"></i>
             <span>${item.label}</span>
@@ -846,7 +930,7 @@
       }
       const mobileNav = document.getElementById('mobile-nav');
       if (mobileNav) {
-        const primary = NAV_ITEMS.slice(0, 4);
+        const primary = navList.slice(0, 4);
         mobileNav.innerHTML = primary.map(item => `
           <button onclick="switchTab('${item.id}')" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ${currentTab === item.id ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500'}">
             <i data-lucide="${item.icon}" class="w-5 h-5"></i>
@@ -859,17 +943,24 @@
           </button>
         `;
       }
+      const lbl = document.getElementById('logged-user-label');
+      if (lbl && currentSessionUser) lbl.textContent = `${currentSessionUser.name} (${currentSessionUser.code})`;
       safeCreateIcons();
     }
 
     function openMobileMore() {
-      const items = NAV_ITEMS.slice(4);
+      const items = getVisibleNavItems().slice(4);
       document.getElementById('mobile-more-items').innerHTML = items.map(item => `
         <button onclick="switchTab('${item.id}'); closeMobileMore();" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm font-semibold">
           <i data-lucide="${item.icon}" class="w-4 h-4 text-indigo-600"></i>
           <span>${item.label}</span>
         </button>
-      `).join('');
+      `).join('') + `
+        <button onclick="closeMobileMore(); logoutSession();" class="flex items-center gap-2.5 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 text-sm font-semibold">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>Sair da Conta</span>
+        </button>
+      `;
       document.getElementById('mobile-more-modal').classList.remove('hidden');
       safeCreateIcons();
     }
@@ -879,8 +970,11 @@
     }
 
     function switchTab(tab) {
+      if (tab === 'admin' && (!currentSessionUser || currentSessionUser.role !== 'admin')) {
+        tab = 'dashboard';
+      }
       currentTab = tab;
-      const item = NAV_ITEMS.find(i => i.id === tab);
+      const item = getVisibleNavItems().find(i => i.id === tab);
       document.getElementById('page-title').textContent = item ? item.label : 'FinançasPro';
       renderNavigation();
       renderCurrentView();
@@ -909,6 +1003,7 @@
       else if (currentTab === 'investments') renderInvestments(el);
       else if (currentTab === 'settings') renderSettings(el);
       else if (currentTab === 'manual') renderManual(el);
+      else if (currentTab === 'admin' && currentSessionUser && currentSessionUser.role === 'admin') renderAdminPanel(el);
       safeCreateIcons();
     }
 
@@ -2151,7 +2246,7 @@
       el.innerHTML = `
         <div class="space-y-6">
           <div>
-            <h3 class="text-lg font-bold">Backup & Portabilidade (v3.0)</h3>
+            <h3 class="text-lg font-bold">Backup & Portabilidade (v3.1)</h3>
             <p class="text-xs text-slate-500">Seus dados já são sincronizados automaticamente entre dispositivos. Cada opção abaixo possui uma explicação rápida do que faz antes de você clicar.</p>
           </div>
 
@@ -2297,7 +2392,7 @@
         </tr>`;
       }).join('');
       const html = `<html><head><meta charset="utf-8"></head><body>
-        <h2>Relatório FinançasPro v3.0</h2>
+        <h2>Relatório FinançasPro v3.1</h2>
         <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;font-size:12px;">
           <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th>Status</th></tr></thead>
           <tbody>${rows}</tbody>
@@ -2512,7 +2607,7 @@
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="text-lg font-bold">Manual Completo do FinançasPro v3.0</h3>
+              <h3 class="text-lg font-bold">Manual Completo do FinançasPro v3.1</h3>
               <p class="text-xs text-slate-500">Pesquise abaixo para tirar dúvidas passo a passo sobre qualquer recurso.</p>
             </div>
             <input
@@ -2548,12 +2643,233 @@
     // =========================================================================
     // INICIALIZAÇÃO DA APLICAÇÃO
     // =========================================================================
-    function initApp() {
+    // AUTENTICAÇÃO POR CÓDIGO/SENHA & PAINEL ADMIN (EXCLUSIVO DO ADMINISTRADOR)
+    // =========================================================================
+    function showAuthError(msg) {
+      const el = document.getElementById('auth-error');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function enterSession(user) {
+      currentSessionUser = {
+        code: user.code,
+        name: user.name,
+        role: user.role || 'user',
+        docKey: user.docKey
+      };
+      try { localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentSessionUser)); } catch (e) {}
+      document.getElementById('auth-gate')?.classList.add('hidden');
+      document.getElementById('app-shell')?.classList.remove('hidden');
+      currentTab = 'dashboard';
+      state = null;
       loadState();
       applyTheme();
       updateHeaderMonth();
       renderNavigation();
       renderCurrentView();
+      if (typeof window.__connectUserDoc === 'function') {
+        window.__connectUserDoc(user.docKey);
+      }
+      safeCreateIcons();
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('auth-submit-btn');
+      const errEl = document.getElementById('auth-error');
+      if (errEl) errEl.classList.add('hidden');
+      const code = (document.getElementById('auth-code').value || '').trim().toUpperCase();
+      const pass = document.getElementById('auth-password').value || '';
+      if (!code || !pass) return;
+      if (btn) { btn.disabled = true; btn.textContent = 'Verificando...'; }
+      try {
+        if (typeof window.__ensureFirebaseReady === 'function') {
+          await window.__ensureFirebaseReady();
+        }
+        const users = (window.__registry && Array.isArray(window.__registry.users)) ? window.__registry.users : [];
+        const found = users.find(u => (u.code || '').toUpperCase() === code);
+        if (!found || found.password !== pass) {
+          showAuthError('Código ou senha inválidos.');
+          return;
+        }
+        if (found.active === false) {
+          showAuthError('Este acesso está bloqueado pelo administrador.');
+          return;
+        }
+        enterSession(found);
+      } catch (err) {
+        console.error(err);
+        showAuthError('Erro ao conectar ao servidor. Tente novamente.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Entrar'; }
+      }
+    }
+
+    window.__tryAutoLogin = function() {
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        const users = (window.__registry && Array.isArray(window.__registry.users)) ? window.__registry.users : [];
+        const found = users.find(u => u.code === saved.code && u.active !== false);
+        if (found) {
+          enterSession(found);
+        } else {
+          localStorage.removeItem(SESSION_STORAGE_KEY);
+        }
+      } catch (e) {}
+    };
+
+    function logoutSession() {
+      currentSessionUser = null;
+      try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (e) {}
+      document.getElementById('app-shell')?.classList.add('hidden');
+      document.getElementById('auth-gate')?.classList.remove('hidden');
+      const form = document.getElementById('auth-login-form');
+      if (form) form.reset();
+      document.getElementById('auth-error')?.classList.add('hidden');
+      safeCreateIcons();
+    }
+
+    function renderAdminPanel(el) {
+      if (!currentSessionUser || currentSessionUser.role !== 'admin') return;
+      const users = (window.__registry && Array.isArray(window.__registry.users)) ? window.__registry.users : [];
+      el.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <div>
+              <h3 class="text-lg font-bold">Painel Admin — Gerenciar Acessos</h3>
+              <p class="text-xs text-slate-500">Crie códigos e senhas para outras pessoas usarem o FinançasPro com dados 100% independentes.</p>
+            </div>
+            <button onclick="openNewUserModal()" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+              <i data-lucide="user-plus" class="w-4 h-4"></i><span>Novo Acesso</span>
+            </button>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
+            ${users.map(u => {
+              const isAdmin = u.role === 'admin';
+              const isActive = u.active !== false;
+              return `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <p class="text-sm font-bold">${u.name}</p>
+                      <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">${u.code}</span>
+                      ${isAdmin ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">ADMIN</span>` : ''}
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded ${isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${isActive ? 'Ativo' : 'Bloqueado'}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Senha: <strong class="font-mono">${u.password}</strong></p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                    <button onclick="openChangePasswordModal('${u.code}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-indigo-100">Trocar senha</button>
+                    ${!isAdmin ? `
+                      <button onclick="toggleUserActive('${u.code}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${isActive ? 'bg-amber-500 text-white hover:bg-amber-600' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">${isActive ? 'Bloquear' : 'Reativar'}</button>
+                      <button onclick="deleteUserAccount('${u.code}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    ` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      safeCreateIcons();
+    }
+
+    function openNewUserModal() {
+      const randPass = Math.random().toString(36).slice(-6).toUpperCase();
+      document.getElementById('generic-modal-title').textContent = 'Criar Novo Acesso';
+      document.getElementById('generic-modal-body').innerHTML = `
+        <form onsubmit="handleCreateUser(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Nome da pessoa</label>
+            <input type="text" id="new-user-name" required placeholder="Ex.: Irmã, João, Maria..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Código de Acesso (sem espaços)</label>
+            <input type="text" id="new-user-code" required placeholder="Ex.: IRMA-2026" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Senha</label>
+            <input type="text" id="new-user-pass" required value="${randPass}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">Criar Acesso</button>
+        </form>
+      `;
+      document.getElementById('generic-modal').classList.remove('hidden');
+    }
+
+    async function handleCreateUser(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-user-name').value.trim();
+      const code = document.getElementById('new-user-code').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      const password = document.getElementById('new-user-pass').value.trim();
+      if (!code || !password) return;
+      const users = window.__registry.users || [];
+      if (users.some(u => u.code === code)) {
+        showToast('Já existe um acesso com esse código.', 'error');
+        return;
+      }
+      users.push({ code, name, password, role: 'user', active: true, docKey: `financaspro_user_${code.toLowerCase()}` });
+      window.__registry.users = users;
+      await window.__saveUsersRegistry(window.__registry);
+      closeModal('generic-modal');
+      renderCurrentView();
+      showToast(`Acesso ${code} criado com sucesso!`);
+    }
+
+    function openChangePasswordModal(code) {
+      const u = (window.__registry.users || []).find(x => x.code === code);
+      if (!u) return;
+      document.getElementById('generic-modal-title').textContent = `Trocar Senha — ${u.code}`;
+      document.getElementById('generic-modal-body').innerHTML = `
+        <form onsubmit="handleChangePassword(event, '${u.code}')" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Nova senha</label>
+            <input type="text" id="chg-user-pass" required value="${u.password}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">Salvar Nova Senha</button>
+        </form>
+      `;
+      document.getElementById('generic-modal').classList.remove('hidden');
+    }
+
+    async function handleChangePassword(e, code) {
+      e.preventDefault();
+      const u = (window.__registry.users || []).find(x => x.code === code);
+      if (!u) return;
+      u.password = document.getElementById('chg-user-pass').value.trim();
+      await window.__saveUsersRegistry(window.__registry);
+      closeModal('generic-modal');
+      renderCurrentView();
+      showToast('Senha atualizada!');
+    }
+
+    async function toggleUserActive(code) {
+      const u = (window.__registry.users || []).find(x => x.code === code);
+      if (!u || u.role === 'admin') return;
+      u.active = u.active === false ? true : false;
+      await window.__saveUsersRegistry(window.__registry);
+      renderCurrentView();
+      showToast(u.active ? `Acesso ${code} reativado!` : `Acesso ${code} bloqueado!`, 'info');
+    }
+
+    function deleteUserAccount(code) {
+      showConfirm('Excluir Acesso', `Deseja realmente excluir o acesso "${code}"?`, async () => {
+        window.__registry.users = (window.__registry.users || []).filter(x => x.code !== code);
+        await window.__saveUsersRegistry(window.__registry);
+        renderCurrentView();
+        showToast('Acesso excluído.', 'info');
+      });
+    }
+
+    // =========================================================================
+    // INICIALIZAÇÃO DA APLICAÇÃO
+    // =========================================================================
+    function initApp() {
       safeCreateIcons();
     }
 
