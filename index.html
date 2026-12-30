@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v2.7</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v2.9</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -123,7 +123,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v2.7</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v2.9</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
         </div>
       </div>
 
@@ -148,7 +148,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v2.7 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v2.9 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
           </div>
         </div>
 
@@ -389,6 +389,28 @@
 
   <!-- Toast de Notificação -->
   <div id="toast-container" class="fixed top-20 right-4 z-[60] space-y-2 pointer-events-none"></div>
+
+  <!-- Modal de Confirmação Personalizado -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[70] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+      <h3 id="confirm-title" class="text-base font-bold">Confirmar ação</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-400"></p>
+      <div class="flex gap-3 pt-2">
+        <button id="confirm-cancel" class="flex-1 py-2 px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">Cancelar</button>
+        <button id="confirm-ok" class="flex-1 py-2 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tooltip flutuante de prévia do Calendário (Desktop Hover) -->
+  <div id="calendar-hover-tooltip" class="hidden fixed z-[80] w-72 max-w-[90vw] pointer-events-none bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-3.5 text-xs transition-opacity duration-150"></div>
+
+  <!-- Sincronização em Tempo Real (Firebase Firestore) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
     const appId = 'financaspro-d3852';
     const firebaseConfig = {
       apiKey: "AIzaSyDlMbViTZx3c6b3h377jcF6C3eBteUtQwQ",
@@ -413,7 +435,7 @@
     window.__cloudDocRef = null;
 
     window.__saveCloudState = async function(data) {
-      if (!window.__cloudUser || !window.__cloudDocRef || !data) return;
+      if (!window.__cloudDocRef || !data) return;
       try {
         setSyncStatus('Salvando...', 'text-amber-500');
         await setDoc(window.__cloudDocRef, {
@@ -434,11 +456,17 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        await signInAnonymously(auth);
+        try {
+          await signInAnonymously(auth);
+          window.__cloudUser = auth.currentUser;
+        } catch (authErr) {
+          if (authErr && authErr.code === 'auth/admin-restricted-operation') {
+            console.warn('Login anônimo desativado no Firebase; conectando diretamente ao Firestore (modo de teste).');
+          } else {
+            throw authErr;
+          }
+        }
 
-        const user = auth.currentUser;
-        if (!user) return;
-        window.__cloudUser = user;
         window.__cloudDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'financaspro_shared', 'state');
 
         let firstSnapshot = true;
@@ -477,9 +505,7 @@
 
   <script>
     // =========================================================================
-    // FINANÇAS PRO v2.7 — ESTADO, SINCRONIZAÇÃO NA NUVEM E PERÍODO GLOBAL
-    // =========================================================================
-    // FINANÇAS PRO v2.6 — ESTADO, SINCRONIZAÇÃO NA NUVEM E PERÍODO GLOBAL
+    // FINANÇAS PRO v2.9 — ESTADO, SINCRONIZAÇÃO NA NUVEM E PERÍODO GLOBAL
     // =========================================================================
     const DEFAULT_CATEGORIES = {
       expense: [
@@ -2565,7 +2591,7 @@
       el.innerHTML = `
         <div class="space-y-6">
           <div>
-            <h3 class="text-lg font-bold">Backup & Portabilidade (v2.7)</h3>
+            <h3 class="text-lg font-bold">Backup & Portabilidade (v2.9)</h3>
             <p class="text-xs text-slate-500">Seus dados já são sincronizados automaticamente entre dispositivos. Cada opção abaixo possui uma explicação rápida do que faz antes de você clicar.</p>
           </div>
 
@@ -2711,7 +2737,7 @@
         </tr>`;
       }).join('');
       const html = `<html><head><meta charset="utf-8"></head><body>
-        <h2>Relatório FinançasPro v2.7</h2>
+        <h2>Relatório FinançasPro v2.9</h2>
         <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;font-size:12px;">
           <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th>Status</th></tr></thead>
           <tbody>${rows}</tbody>
@@ -2898,7 +2924,7 @@
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-            <h3 class="text-lg font-bold">Manual Completo do FinançasPro v2.7</h3>
+            <h3 class="text-lg font-bold">Manual Completo do FinançasPro v2.9</h3>
             <p class="text-xs text-slate-500">Pesquise abaixo para tirar dúvidas passo a passo sobre qualquer recurso.</p>
           </div>
             <input
