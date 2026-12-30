@@ -1274,6 +1274,408 @@
       });
     }
 
+    // =========================================================================
+    // CARTÕES DE CRÉDITO (TELA PRÓPRIA + CRUD)
+    // =========================================================================
+    function renderCards(el) {
+      const periodTxs = filterItemsByPeriod(state.transactions);
+      const pName = getPeriodShortName();
+      el.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold">Meus Cartões de Crédito</h3>
+              <p class="text-xs text-slate-500">Acompanhe limite, fatura ${pName}, fechamento e vencimento.</p>
+            </div>
+            <button onclick="openCardModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shrink-0">+ Novo Cartão</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${state.cards.length ? state.cards.map(c => {
+              const bill = periodTxs.filter(t => t.cardId === c.id && t.type === 'expense').reduce((s, t) => s + Number(t.userAmount ?? t.amount), 0);
+              const limit = Number(c.limit || 0);
+              const pct = limit > 0 ? Math.min(100, Math.round((bill / limit) * 100)) : 0;
+              const avail = Math.max(0, limit - bill);
+              return `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-4">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0" style="background:${c.color || '#6366f1'}">
+                        <i data-lucide="credit-card" class="w-4 h-4"></i>
+                      </span>
+                      <div class="min-w-0">
+                        <p class="text-sm font-bold truncate">${c.name}</p>
+                        <p class="text-[11px] text-slate-500">Fecha dia ${c.closingDay || 1} • Vence dia ${c.dueDay || 10}</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button onclick="openCardModal('${c.id}')" title="Editar cartão" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 hover:text-indigo-700 transition">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button onclick="deleteCard('${c.id}')" title="Excluir cartão" class="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 hover:bg-rose-100 transition">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs">
+                      <span class="text-slate-500">Fatura ${pName}:</span>
+                      <span class="font-bold text-rose-600">${formatBRL(bill)}</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                      <div class="h-full rounded-full transition-all ${pct >= 85 ? 'bg-rose-500' : pct >= 60 ? 'bg-amber-500' : 'bg-indigo-600'}" style="width:${pct}%"></div>
+                    </div>
+                    <div class="flex justify-between text-[11px] text-slate-500">
+                      <span>${pct}% do limite usado</span>
+                      <span>Disponível: <strong>${formatBRL(avail)}</strong></span>
+                    </div>
+                  </div>
+                  <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-between text-xs">
+                    <span class="text-slate-500">Limite Total:</span>
+                    <span class="font-bold">${formatBRL(limit)}</span>
+                  </div>
+                </div>
+              `;
+            }).join('') : '<div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 text-sm text-slate-500 text-center">Nenhum cartão cadastrado. Clique em <strong>+ Novo Cartão</strong> para adicionar.</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function openCardModal(id = null) {
+      const card = id ? state.cards.find(c => c.id === id) : null;
+      const isEdit = Boolean(card);
+      document.getElementById('generic-modal-title').textContent = isEdit ? 'Editar Cartão' : 'Novo Cartão';
+      document.getElementById('generic-modal-body').innerHTML = `
+        <form onsubmit="handleSaveCard(event, '${id || ''}')" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Nome do Cartão</label>
+            <input id="card-name" required value="${card ? card.name : ''}" placeholder="Ex.: Nubank Ultravioleta, Itaú Click..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Limite Total (R$)</label>
+            <input type="number" step="0.01" min="0" id="card-limit" required value="${card ? Number(card.limit || 0).toFixed(2) : '5000.00'}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1.5">Dia de Fechamento</label>
+              <input type="number" min="1" max="31" id="card-closing" required value="${card ? (card.closingDay || 1) : 2}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1.5">Dia de Vencimento</label>
+              <input type="number" min="1" max="31" id="card-due" required value="${card ? (card.dueDay || 10) : 10}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Cor</label>
+            <input type="color" id="card-color" value="${card ? (card.color || '#6366f1') : '#6366f1'}" class="w-full h-10 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-1 cursor-pointer" />
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="closeModal('generic-modal')" class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Cancelar</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">${isEdit ? 'Salvar' : 'Adicionar'}</button>
+          </div>
+        </form>
+      `;
+      document.getElementById('generic-modal').classList.remove('hidden');
+      safeCreateIcons();
+    }
+
+    function handleSaveCard(e, id) {
+      e.preventDefault();
+      const name = document.getElementById('card-name').value.trim();
+      const limit = Number(document.getElementById('card-limit').value || 0);
+      const closingDay = Number(document.getElementById('card-closing').value || 1);
+      const dueDay = Number(document.getElementById('card-due').value || 10);
+      const color = document.getElementById('card-color').value || '#6366f1';
+      if (!name) return;
+
+      if (id) {
+        const card = state.cards.find(c => c.id === id);
+        if (card) {
+          card.name = name;
+          card.limit = limit;
+          card.closingDay = closingDay;
+          card.dueDay = dueDay;
+          card.color = color;
+        }
+        showToast('Cartão atualizado!');
+      } else {
+        state.cards.push({ id: uid(), name, limit, closingDay, dueDay, color });
+        showToast('Cartão adicionado!');
+      }
+      saveState();
+      closeModal('generic-modal');
+      renderCurrentView();
+    }
+
+    function deleteCard(id) {
+      const card = state.cards.find(c => c.id === id);
+      if (!card) return;
+      showConfirm('Excluir Cartão', `Deseja realmente excluir o cartão "${card.name}"?`, () => {
+        state.cards = state.cards.filter(c => c.id !== id);
+        saveState();
+        renderCurrentView();
+        showToast('Cartão excluído.', 'info');
+      });
+    }
+
+    // =========================================================================
+    // METAS / "CAIXINHAS" (TELA PRÓPRIA + CRUD)
+    // =========================================================================
+    function renderGoals(el) {
+      const totalCurrent = state.goals.reduce((s, g) => s + Number(g.current || 0), 0);
+      const totalTarget = state.goals.reduce((s, g) => s + Number(g.target || 0), 0);
+      el.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold">Metas e "Caixinhas"</h3>
+              <p class="text-xs text-slate-500">Guardado: <strong class="text-emerald-600">${formatBRL(totalCurrent)}</strong> de <strong>${formatBRL(totalTarget)}</strong></p>
+            </div>
+            <button onclick="openGoalModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shrink-0">+ Nova Meta</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${state.goals.length ? state.goals.map(g => {
+              const cur = Number(g.current || 0);
+              const tgt = Number(g.target || 0);
+              const pct = tgt > 0 ? Math.min(100, Math.round((cur / tgt) * 100)) : 0;
+              const missing = Math.max(0, tgt - cur);
+              return `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-4">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0" style="background:${g.color || '#10b981'}">
+                        <i data-lucide="target" class="w-4 h-4"></i>
+                      </span>
+                      <div class="min-w-0">
+                        <p class="text-sm font-bold truncate">${g.name}</p>
+                        <p class="text-[11px] text-slate-500">${pct}% concluído</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button onclick="openGoalModal('${g.id}')" title="Editar meta" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 hover:text-indigo-700 transition">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button onclick="deleteGoal('${g.id}')" title="Excluir meta" class="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 hover:bg-rose-100 transition">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div class="h-full rounded-full transition-all" style="width:${pct}%; background:${g.color || '#10b981'}"></div>
+                  </div>
+                  <div class="space-y-1 text-xs">
+                    <div class="flex justify-between"><span class="text-slate-500">Guardado:</span><span class="font-bold text-emerald-600">${formatBRL(cur)}</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Objetivo:</span><span class="font-bold">${formatBRL(tgt)}</span></div>
+                    <div class="flex justify-between pt-1 border-t border-slate-100 dark:border-slate-800"><span class="text-slate-500">Falta:</span><span class="font-semibold">${missing === 0 ? 'Meta atingida! 🎉' : formatBRL(missing)}</span></div>
+                  </div>
+                </div>
+              `;
+            }).join('') : '<div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 text-sm text-slate-500 text-center">Nenhuma meta cadastrada. Clique em <strong>+ Nova Meta</strong> para começar.</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function openGoalModal(id = null) {
+      const g = id ? state.goals.find(x => x.id === id) : null;
+      const isEdit = Boolean(g);
+      document.getElementById('generic-modal-title').textContent = isEdit ? 'Editar Meta' : 'Nova Meta';
+      document.getElementById('generic-modal-body').innerHTML = `
+        <form onsubmit="handleSaveGoal(event, '${id || ''}')" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Nome da Meta</label>
+            <input id="goal-name" required value="${g ? g.name : ''}" placeholder="Ex.: Reserva de Emergência, Viagem..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1.5">Valor Atual (R$)</label>
+              <input type="number" step="0.01" min="0" id="goal-current" required value="${g ? Number(g.current || 0).toFixed(2) : '0.00'}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1.5">Objetivo Final (R$)</label>
+              <input type="number" step="0.01" min="0.01" id="goal-target" required value="${g ? Number(g.target || 0).toFixed(2) : '10000.00'}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Cor</label>
+            <input type="color" id="goal-color" value="${g ? (g.color || '#10b981') : '#10b981'}" class="w-full h-10 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-1 cursor-pointer" />
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="closeModal('generic-modal')" class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Cancelar</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">${isEdit ? 'Salvar' : 'Adicionar'}</button>
+          </div>
+        </form>
+      `;
+      document.getElementById('generic-modal').classList.remove('hidden');
+      safeCreateIcons();
+    }
+
+    function handleSaveGoal(e, id) {
+      e.preventDefault();
+      const name = document.getElementById('goal-name').value.trim();
+      const current = Number(document.getElementById('goal-current').value || 0);
+      const target = Number(document.getElementById('goal-target').value || 0);
+      const color = document.getElementById('goal-color').value || '#10b981';
+      if (!name) return;
+
+      if (id) {
+        const g = state.goals.find(x => x.id === id);
+        if (g) { g.name = name; g.current = current; g.target = target; g.color = color; }
+        showToast('Meta atualizada!');
+      } else {
+        state.goals.push({ id: uid(), name, current, target, color });
+        showToast('Meta adicionada!');
+      }
+      saveState();
+      closeModal('generic-modal');
+      renderCurrentView();
+    }
+
+    function deleteGoal(id) {
+      const g = state.goals.find(x => x.id === id);
+      if (!g) return;
+      showConfirm('Excluir Meta', `Deseja realmente excluir a meta "${g.name}"?`, () => {
+        state.goals = state.goals.filter(x => x.id !== id);
+        saveState();
+        renderCurrentView();
+        showToast('Meta excluída.', 'info');
+      });
+    }
+
+    // =========================================================================
+    // INVESTIMENTOS (TELA PRÓPRIA + CRUD)
+    // =========================================================================
+    function renderInvestments(el) {
+      const totalInvested = state.investments.reduce((s, i) => s + Number(i.invested || 0), 0);
+      const totalCurrent = state.investments.reduce((s, i) => s + Number(i.current || i.invested || 0), 0);
+      const profit = totalCurrent - totalInvested;
+      el.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold">Meus Investimentos</h3>
+              <p class="text-xs text-slate-500">Acompanhe patrimônio aplicado, valor atual e rentabilidade.</p>
+            </div>
+            <button onclick="openInvestmentModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shrink-0">+ Novo Ativo</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Aplicado</p>
+              <p class="text-xl font-bold mt-1">${formatBRL(totalInvested)}</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase">Patrimônio Atual</p>
+              <p class="text-xl font-bold text-indigo-600 mt-1">${formatBRL(totalCurrent)}</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase">Resultado</p>
+              <p class="text-xl font-bold ${profit >= 0 ? 'text-emerald-600' : 'text-rose-600'} mt-1">${profit >= 0 ? '+' : ''}${formatBRL(profit)}</p>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
+            ${state.investments.length ? state.investments.map(i => {
+              const inv = Number(i.invested || 0);
+              const cur = Number(i.current || inv);
+              const diff = cur - inv;
+              const pct = inv > 0 ? ((diff / inv) * 100).toFixed(1) : '0.0';
+              return `
+                <div class="flex flex-wrap items-center justify-between gap-3 p-4">
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold truncate">${i.name}</p>
+                    <p class="text-xs text-slate-500">${i.type || 'Renda Fixa'} • Aplicado: ${formatBRL(inv)}</p>
+                  </div>
+                  <div class="flex items-center gap-3 shrink-0">
+                    <div class="text-right">
+                      <p class="text-sm font-bold">${formatBRL(cur)}</p>
+                      <p class="text-[11px] font-semibold ${diff >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${diff >= 0 ? '+' : ''}${formatBRL(diff)} (${pct}%)</p>
+                    </div>
+                    <button onclick="openInvestmentModal('${i.id}')" title="Editar ativo" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 hover:text-indigo-700 transition">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button onclick="deleteInvestment('${i.id}')" title="Excluir ativo" class="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 hover:bg-rose-100 transition">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('') : '<p class="p-6 text-sm text-slate-500 text-center">Nenhum investimento cadastrado. Clique em <strong>+ Novo Ativo</strong> para adicionar.</p>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function openInvestmentModal(id = null) {
+      const inv = id ? state.investments.find(x => x.id === id) : null;
+      const isEdit = Boolean(inv);
+      document.getElementById('generic-modal-title').textContent = isEdit ? 'Editar Investimento' : 'Novo Investimento';
+      document.getElementById('generic-modal-body').innerHTML = `
+        <form onsubmit="handleSaveInvestment(event, '${id || ''}')" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Nome / Ticker do Ativo</label>
+            <input id="inv-name" required value="${inv ? inv.name : ''}" placeholder="Ex.: Tesouro Selic 2029, PETR4, CDB..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Categoria</label>
+            <select id="inv-type" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+              <option value="Renda Fixa" ${inv && inv.type === 'Renda Fixa' ? 'selected' : ''}>Renda Fixa (CDB / Tesouro / LCI)</option>
+              <option value="Ações" ${inv && inv.type === 'Ações' ? 'selected' : ''}>Ações</option>
+              <option value="FIIs" ${inv && inv.type === 'FIIs' ? 'selected' : ''}>Fundos Imobiliários (FIIs)</option>
+              <option value="Cripto" ${inv && inv.type === 'Cripto' ? 'selected' : ''}>Criptomoedas</option>
+              <option value="Outro" ${inv && inv.type === 'Outro' ? 'selected' : ''}>Outro</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1.5">Valor Aplicado (R$)</label>
+              <input type="number" step="0.01" min="0" id="inv-invested" required value="${inv ? Number(inv.invested || 0).toFixed(2) : '0.00'}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1.5">Valor Atual (R$)</label>
+              <input type="number" step="0.01" min="0" id="inv-current" required value="${inv ? Number(inv.current || inv.invested || 0).toFixed(2) : '0.00'}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+            </div>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="closeModal('generic-modal')" class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Cancelar</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">${isEdit ? 'Salvar' : 'Adicionar'}</button>
+          </div>
+        </form>
+      `;
+      document.getElementById('generic-modal').classList.remove('hidden');
+      safeCreateIcons();
+    }
+
+    function handleSaveInvestment(e, id) {
+      e.preventDefault();
+      const name = document.getElementById('inv-name').value.trim();
+      const type = document.getElementById('inv-type').value;
+      const invested = Number(document.getElementById('inv-invested').value || 0);
+      const current = Number(document.getElementById('inv-current').value || 0);
+      if (!name) return;
+
+      if (id) {
+        const inv = state.investments.find(x => x.id === id);
+        if (inv) { inv.name = name; inv.type = type; inv.invested = invested; inv.current = current; }
+        showToast('Investimento atualizado!');
+      } else {
+        state.investments.push({ id: uid(), name, type, invested, current });
+        showToast('Investimento adicionado!');
+      }
+      saveState();
+      closeModal('generic-modal');
+      renderCurrentView();
+    }
+
+    function deleteInvestment(id) {
+      const inv = state.investments.find(x => x.id === id);
+      if (!inv) return;
+      showConfirm('Excluir Investimento', `Deseja realmente excluir "${inv.name}"?`, () => {
+        state.investments = state.investments.filter(x => x.id !== id);
+        saveState();
+        renderCurrentView();
+        showToast('Investimento excluído.', 'info');
+      });
+    }
+
     function deleteTransaction(id) {
       const tx = state.transactions.find(t => t.id === id);
       if (!tx) return;
