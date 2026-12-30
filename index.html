@@ -69,7 +69,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v2.1.0</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v2.1.1</span></p>
         </div>
       </div>
 
@@ -97,7 +97,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-base sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v2.1.0</p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v2.1.1</p>
           </div>
         </div>
 
@@ -143,20 +143,24 @@
   </button>
 
   <!-- Menu "Mais" Mobile (Drawer) -->
-  <div id="mobile-more-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end lg:hidden" onclick="if(event.target===this) closeMobileMore()">
+  <div id="mobile-more-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end lg:hidden">
     <div class="w-full bg-white dark:bg-slate-900 rounded-t-3xl p-5 space-y-2 border-t border-slate-200 dark:border-slate-800 pb-8">
-      <div class="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-4"></div>
-      <h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 px-2 mb-2">Mais Módulos</h3>
+      <div class="flex items-center justify-between px-2 mb-2">
+        <h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400">Mais Módulos</h3>
+        <button type="button" onclick="closeMobileMore()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
       <div id="mobile-more-items" class="grid grid-cols-2 gap-2"></div>
     </div>
   </div>
 
   <!-- Modal: Novo / Editar Lançamento -->
-  <div id="transaction-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto" onclick="if(event.target===this) closeModal('transaction-modal')">
+  <div id="transaction-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
     <div class="bg-white dark:bg-slate-900 w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92vh] flex flex-col">
       <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
         <h3 id="tx-modal-title" class="text-lg font-bold">Novo Lançamento</h3>
-        <button onclick="closeModal('transaction-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+        <button type="button" onclick="closeModal('transaction-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -307,11 +311,11 @@
   </div>
 
   <!-- Modal Genérico (Contas, Cartões, Metas, Investimentos, Receber) -->
-  <div id="generic-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeModal('generic-modal')">
+  <div id="generic-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
         <h3 id="generic-modal-title" class="text-lg font-bold">Título</h3>
-        <button onclick="closeModal('generic-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+        <button type="button" onclick="closeModal('generic-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
