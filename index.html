@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v3.4</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v3.8</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -123,7 +123,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.4</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.8</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
         </div>
       </div>
 
@@ -152,7 +152,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.4 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.8 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
           </div>
         </div>
 
@@ -428,7 +428,7 @@
         <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md">
           <i data-lucide="wallet" class="w-6 h-6"></i>
         </div>
-        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.4</span></h1>
+        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.8</span></h1>
         <p class="text-xs text-slate-500 dark:text-slate-400">Digite seu código de acesso e senha para entrar na sua conta.</p>
       </div>
       <form id="auth-login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
@@ -1210,18 +1210,46 @@
     }
 
     function openPayModal(id) {
-      const tx = state.transactions.find(t => t.id === id);
+      const tx = (state.transactions || []).find(t => t.id === id);
       if (!tx) return;
       const isIncome = tx.type === 'income';
       const now = new Date();
-      const val = Number(tx.userAmount ?? tx.amount);
+      const val = Number(tx.userAmount ?? tx.amount ?? 0);
       const currentSource = tx.cardId ? `card:${tx.cardId}` : tx.accountId ? `acc:${tx.accountId}` : (state.accounts[0] ? `acc:${state.accounts[0].id}` : '');
       const currentMethod = tx.paymentMethod || (tx.cardId ? 'Cartão' : 'Conta');
       document.getElementById('generic-modal-title').textContent = isIncome ? 'Confirmar Recebimento' : 'Confirmar Pagamento';
       document.getElementById('generic-modal-body').innerHTML = `
         <form onsubmit="handleConfirmPay(event, '${tx.id}')" class="space-y-4">
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm font-semibold">${tx.description}</div>
-          <div><label class="block text-xs font-semibold text-slate-500 mb-1">Valor Real (R$)</label><input type="number" step="0.01" min="0.01" id="pay-amount" value="${val.toFixed(2)}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold" /></div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Valor Real (R$) <span class="font-normal text-slate-400">• Original: ${formatBRLAlways(val)}</span></label>
+            <input type="number" step="0.01" min="0.01" id="pay-amount" value="${val.toFixed(2)}" oninput="checkPartialPay(${val}, ${isIncome})" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold" />
+          </div>
+          ${!isIncome ? `
+            <div id="pay-partial-box" class="hidden p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 space-y-3">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-amber-800 dark:text-amber-300">Pagamento parcial detectado!</span>
+                <span class="font-bold text-rose-600" id="pay-partial-rem-label">Restante: R$ 0,00</span>
+              </div>
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">
+                <input type="checkbox" id="pay-partial-create" checked class="w-4 h-4 accent-amber-600 rounded" />
+                <span>Agendar o valor restante para uma nova data</span>
+              </label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nova data (prospecção)</label>
+                  <input type="date" id="pay-partial-date" value="${formatISODate(now)}" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">Lançar restante em:</label>
+                  <select id="pay-partial-target" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800 text-sm">
+                    <option value="expense">Despesas</option>
+                    <option value="payable">A Pagar</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          ` : ''}
           <div class="grid grid-cols-2 gap-3">
             <div><label class="block text-xs font-semibold text-slate-500 mb-1">Data</label><input type="date" id="pay-date" value="${formatISODate(now)}" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
             <div><label class="block text-xs font-semibold text-slate-500 mb-1">Hora</label><input type="time" id="pay-time" value="${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
@@ -1238,14 +1266,29 @@
           </div>
           <div>
             <label id="pay-source-label" class="block text-xs font-semibold text-slate-500 mb-1">Banco / Conta${!isIncome ? ' ou Cartão' : ''}</label>
-            <select id="pay-source" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-              ${accOpts}${cardOpts}
-            </select>
+            <select id="pay-source" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
           </div>
           <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm">${isIncome ? 'Salvar Recebimento' : 'Salvar Pagamento'}</button>
         </form>
       `;
+      document.getElementById('generic-modal').classList.remove('hidden');
       updatePaySourceOptions(isIncome, currentSource);
+    }
+
+    // Exibe a seção de pagamento parcial automaticamente quando o valor digitado for menor que o original
+    function checkPartialPay(originalVal, isIncome) {
+      if (isIncome) return;
+      const box = document.getElementById('pay-partial-box');
+      const remLabel = document.getElementById('pay-partial-rem-label');
+      const paidVal = Number(document.getElementById('pay-amount')?.value || 0);
+      if (!box) return;
+      const rem = Number((originalVal - paidVal).toFixed(2));
+      if (paidVal > 0 && rem > 0.009) {
+        box.classList.remove('hidden');
+        if (remLabel) remLabel.textContent = `Restante: ${formatBRLAlways(rem)}`;
+      } else {
+        box.classList.add('hidden');
+      }
     }
 
     // Filtra dinamicamente as opções de Conta / Cartão conforme a Forma de Pagamento escolhida
@@ -1270,6 +1313,15 @@
         optionsHTML = cashAccs.length
           ? cashAccs.map(a => `<option value="acc:${a.id}" ${preferredSource === `acc:${a.id}` ? 'selected' : ''}>💵 ${formatAccountLabel(a)}</option>`).join('')
           : `<option value="cash:Dinheiro">💵 Dinheiro</option>`;
+      } else if (method === 'Boleto' && !isIncome) {
+        if (labelEl) labelEl.textContent = 'Banco / Conta ou Cartão';
+        const accOpts = (state.accounts || []).map(a =>
+          `<option value="acc:${a.id}" ${preferredSource === `acc:${a.id}` ? 'selected' : ''}>🏦 ${formatAccountLabel(a)}</option>`
+        ).join('');
+        const cardOpts = (state.cards || []).map(c =>
+          `<option value="card:${c.id}" ${preferredSource === `card:${c.id}` ? 'selected' : ''}>💳 ${formatCardLabel(c)}</option>`
+        ).join('');
+        optionsHTML = accOpts + cardOpts;
       } else {
         if (labelEl) labelEl.textContent = 'Banco / Conta';
         optionsHTML = (state.accounts || []).map(a =>
@@ -1284,9 +1336,15 @@
       e.preventDefault();
       const tx = state.transactions.find(t => t.id === id);
       if (!tx) return;
+      const originalVal = Number(tx.userAmount ?? tx.amount);
       const newVal = Number(document.getElementById('pay-amount').value);
       const method = document.getElementById('pay-method')?.value || 'Conta';
       const sourceRaw = document.getElementById('pay-source')?.value || '';
+      const createPartial = tx.type === 'expense' && document.getElementById('pay-partial-create')?.checked;
+      const rem = Number((originalVal - newVal).toFixed(2));
+      const partialDate = document.getElementById('pay-partial-date')?.value || tx.date;
+      const partialTarget = document.getElementById('pay-partial-target')?.value || 'expense';
+
       tx.amount = newVal;
       tx.userAmount = newVal;
       tx.paid = true;
@@ -1309,8 +1367,38 @@
         tx.cardId = null;
         tx.paidBank = 'Dinheiro';
       }
+
+      if (createPartial && newVal > 0 && rem > 0.009) {
+        const remDesc = `Restante (pagamento parcial): ${tx.description}`;
+        if (partialTarget === 'payable') {
+          state.payables.push({
+            id: `pay-part-${Date.now()}`,
+            person: 'Pagamento parcial',
+            description: remDesc,
+            category: tx.category || 'Outros',
+            amount: rem,
+            date: partialDate,
+            paid: false
+          });
+        } else {
+          state.transactions.push({
+            id: `tx-part-${Date.now()}`,
+            type: 'expense',
+            description: remDesc,
+            amount: rem,
+            userAmount: rem,
+            date: partialDate,
+            category: tx.category || 'Outros',
+            paymentMethod: method,
+            accountId: tx.accountId,
+            cardId: tx.cardId,
+            paid: false
+          });
+        }
+      }
+
       saveState(); closeModal('generic-modal'); renderCurrentView();
-      showToast(tx.type === 'income' ? 'Recebimento confirmado!' : 'Pagamento confirmado!');
+      showToast(createPartial && rem > 0.009 ? `Pago ${formatBRLAlways(newVal)}! Restante de ${formatBRLAlways(rem)} agendado.` : (tx.type === 'income' ? 'Recebimento confirmado!' : 'Pagamento confirmado!'));
     }
 
     function revertTxToPending(id) {
@@ -1946,14 +2034,6 @@
       }
       saveState(); closeModal('generic-modal'); renderCurrentView();
       showToast(id ? 'Conta atualizada!' : 'Conta adicionada!');
-    }
-
-    function handleSaveAccount(e, id) {
-      e.preventDefault();
-      const data = { name: document.getElementById('acc-name').value.trim(), type: document.getElementById('acc-type').value, color: document.getElementById('acc-color').value, initialBalance: Number(document.getElementById('acc-balance').value) };
-      if (id) { const idx = state.accounts.findIndex(a => a.id === id); if (idx >= 0) state.accounts[idx] = { ...state.accounts[idx], ...data }; }
-      else state.accounts.push({ id: `acc-${Date.now()}`, ...data });
-      saveState(); closeModal('generic-modal'); renderCurrentView(); showToast(id ? 'Conta atualizada!' : 'Conta adicionada!');
     }
 
     function deleteAccount(id) {
