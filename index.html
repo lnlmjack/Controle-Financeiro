@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v3.11</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v3.13</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -123,7 +123,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.11</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.13</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
         </div>
       </div>
 
@@ -152,7 +152,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.11 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.13 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
           </div>
         </div>
 
@@ -169,6 +169,9 @@
 
         <!-- Ações Rápidas Header -->
         <div class="flex items-center gap-1 sm:gap-2 order-2 sm:order-3">
+          <button onclick="switchTab('search')" title="Buscar despesas e receitas" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+            <i data-lucide="search" class="w-5 h-5"></i>
+          </button>
           <button onclick="togglePrivacy()" id="btn-privacy" title="Ocultar / Mostrar valores" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="eye" class="w-5 h-5"></i>
           </button>
@@ -276,14 +279,14 @@
           </div>
         </div>
 
-        <!-- Subcategoria -->
+        <!-- Subcategoria e Forma de Pagamento / Recebimento -->
         <div id="tx-extra-meta" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Subcategoria (opcional)</label>
             <input type="text" id="tx-subcategory" placeholder="Ex.: Delivery, Combustível, Energia..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div id="tx-method-wrapper">
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Forma de Pagamento</label>
+            <label id="tx-method-label" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Forma de Pagamento</label>
             <select id="tx-payment-method" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="Conta">Conta / Débito em Conta</option>
               <option value="Pix">Pix</option>
@@ -297,7 +300,7 @@
         <!-- Status, Recorrência e Parcelamento -->
         <div id="tx-status-recurrence" class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
           <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60">
-            <input type="checkbox" id="tx-paid" checked class="w-4 h-4 accent-emerald-600 rounded" />
+            <input type="checkbox" id="tx-paid" class="w-4 h-4 accent-emerald-600 rounded" />
             <div>
               <span class="text-sm font-semibold block">Pago / Recebido</span>
               <span class="text-[11px] text-slate-500">Efetivado (1ª parc.)</span>
@@ -439,7 +442,7 @@
         <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md">
           <i data-lucide="wallet" class="w-6 h-6"></i>
         </div>
-        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.11</span></h1>
+        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.13</span></h1>
         <p class="text-xs text-slate-500 dark:text-slate-400">Digite seu código de acesso e senha para entrar na sua conta.</p>
       </div>
       <form id="auth-login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
@@ -601,7 +604,7 @@
 
   <script>
     // =========================================================================
-    // FINANÇAS PRO v3.11 — ESTADO, LOGIN, PAINEL ADMIN E SINCRONIZAÇÃO
+    // FINANÇAS PRO v3.13 — ESTADO, LOGIN, PAINEL ADMIN E SINCRONIZAÇÃO
     // =========================================================================
     const SESSION_STORAGE_KEY = 'financaspro_session_v31';
     let currentSessionUser = null; // { code, name, role, docKey }
@@ -1076,9 +1079,9 @@
 
       return `
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 px-3.5 sm:px-4 py-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
-          <div class="min-w-0 flex-1">
+          <div onclick="openTxActionsModal('${tx.id}')" title="Clique para editar ou excluir" class="min-w-0 flex-1 cursor-pointer group">
             <div class="flex items-center gap-2 flex-wrap">
-              <p class="text-sm font-semibold truncate">${tx.description}</p>
+              <p class="text-sm font-semibold truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">${tx.description}</p>
               ${methodBadge}
               ${tx.isEstimated ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 shrink-0">Estimado</span>` : ''}
             </div>
@@ -1690,11 +1693,15 @@
       const accOpts = state.accounts.map(a => `<option value="acc:${a.id}">🏦 ${formatAccountLabel(a)}</option>`).join('');
       const cardOpts = state.cards.map(c => `<option value="card:${c.id}">💳 ${formatCardLabel(c)}</option>`).join('');
       const srcSelect = document.getElementById('tx-source');
+      const srcLabel = document.getElementById('tx-source-label');
       const dstSelect = document.getElementById('tx-dest');
       const methodWrap = document.getElementById('tx-method-wrapper');
+      const methodLabel = document.getElementById('tx-method-label');
+      const methodSelect = document.getElementById('tx-payment-method');
       const unknownWrap = document.getElementById('tx-unknown-amount-wrapper');
       if (unknownWrap) unknownWrap.classList.toggle('hidden', type !== 'expense');
       if (type === 'transfer') {
+        if (srcLabel) srcLabel.textContent = 'Conta de Origem';
         srcSelect.innerHTML = accOpts; dstSelect.innerHTML = accOpts;
         document.getElementById('tx-dest-wrapper').classList.remove('hidden');
         document.getElementById('tx-category-wrapper').classList.add('hidden');
@@ -1702,15 +1709,44 @@
         document.getElementById('tx-recurring-label').classList.add('hidden');
         document.getElementById('tx-installment-toggle-label').classList.add('hidden');
         if (methodWrap) methodWrap.classList.add('hidden');
-      } else {
-        srcSelect.innerHTML = type === 'expense' ? accOpts + cardOpts : accOpts;
+      } else if (type === 'income') {
+        if (srcLabel) srcLabel.textContent = 'Receber onde? (Banco / Conta)';
+        srcSelect.innerHTML = accOpts + `<option value="cash:Dinheiro">💵 Dinheiro (Em mãos)</option>`;
+        if (methodLabel) methodLabel.textContent = 'Forma de Recebimento';
+        if (methodSelect) {
+          methodSelect.innerHTML = `
+            <option value="Conta">Depósito / Transferência</option>
+            <option value="Pix">Pix</option>
+            <option value="Dinheiro">Dinheiro</option>
+          `;
+        }
         document.getElementById('tx-dest-wrapper').classList.add('hidden');
         document.getElementById('tx-category-wrapper').classList.remove('hidden');
-        document.getElementById('tx-split-section').classList.toggle('hidden', type !== 'expense');
+        document.getElementById('tx-split-section').classList.add('hidden');
         document.getElementById('tx-recurring-label').classList.remove('hidden');
-        document.getElementById('tx-installment-toggle-label').classList.toggle('hidden', type !== 'expense');
+        document.getElementById('tx-installment-toggle-label').classList.add('hidden');
         if (methodWrap) methodWrap.classList.remove('hidden');
-        document.getElementById('tx-category').innerHTML = getCategories(type).map(c => `<option value="${c}">${c}</option>`).join('');
+        document.getElementById('tx-category').innerHTML = getCategories('income').map(c => `<option value="${c}">${c}</option>`).join('');
+      } else {
+        if (srcLabel) srcLabel.textContent = 'Conta ou Cartão';
+        srcSelect.innerHTML = accOpts + cardOpts;
+        if (methodLabel) methodLabel.textContent = 'Forma de Pagamento';
+        if (methodSelect) {
+          methodSelect.innerHTML = `
+            <option value="Conta">Conta / Débito em Conta</option>
+            <option value="Pix">Pix</option>
+            <option value="Cartão">Cartão (Crédito/Débito)</option>
+            <option value="Dinheiro">Dinheiro</option>
+            <option value="Boleto">Boleto</option>
+          `;
+        }
+        document.getElementById('tx-dest-wrapper').classList.add('hidden');
+        document.getElementById('tx-category-wrapper').classList.remove('hidden');
+        document.getElementById('tx-split-section').classList.remove('hidden');
+        document.getElementById('tx-recurring-label').classList.remove('hidden');
+        document.getElementById('tx-installment-toggle-label').classList.remove('hidden');
+        if (methodWrap) methodWrap.classList.remove('hidden');
+        document.getElementById('tx-category').innerHTML = getCategories('expense').map(c => `<option value="${c}">${c}</option>`).join('');
       }
       safeCreateIcons();
     }
@@ -1720,6 +1756,8 @@
       const methodEl = document.getElementById('tx-payment-method');
       if (methodEl && val.startsWith('card:')) {
         methodEl.value = 'Cartão';
+      } else if (methodEl && val.startsWith('cash:')) {
+        methodEl.value = 'Dinheiro';
       }
     }
     function onTxRecurringToggle() {
@@ -1785,9 +1823,11 @@
       const accountId = sourceRaw.startsWith('acc:') ? sourceRaw.slice(4) : null;
       const cardId = sourceRaw.startsWith('card:') ? sourceRaw.slice(5) : null;
       const destAccountId = destRaw.startsWith('acc:') ? destRaw.slice(4) : null;
-      const paidBankLabel = cardId
-        ? formatCardLabel(state.cards.find(c => c.id === cardId))
-        : formatAccountLabel(state.accounts.find(a => a.id === accountId));
+      const paidBankLabel = sourceRaw.startsWith('cash:')
+        ? 'Dinheiro (Em mãos)'
+        : cardId
+          ? formatCardLabel(state.cards.find(c => c.id === cardId))
+          : formatAccountLabel(state.accounts.find(a => a.id === accountId));
       let count = 1, perAmount = baseAmount;
       if (isInstallment) {
         count = Math.max(2, Math.min(48, Number(document.getElementById('tx-installments').value || 2)));
@@ -2624,7 +2664,7 @@
       el.innerHTML = `
         <div class="space-y-6">
           <div>
-            <h3 class="text-lg font-bold">Backup & Portabilidade (v3.11)</h3>
+            <h3 class="text-lg font-bold">Backup & Portabilidade (v3.13)</h3>
             <p class="text-xs text-slate-500">Seus dados já são sincronizados automaticamente entre dispositivos. Cada opção abaixo possui uma explicação rápida do que faz antes de você clicar.</p>
           </div>
 
@@ -2768,7 +2808,7 @@
       ws['!autofilter'] = { ref: ws['!ref'] || 'A1:H1' };
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Lançamentos');
-      XLSX.writeFile(wb, `financaspro_v3_11_${formatISODate(new Date())}.xlsx`);
+      XLSX.writeFile(wb, `financaspro_v3_13_${formatISODate(new Date())}.xlsx`);
       showToast('Planilha Excel formatada baixada!');
     }
 
@@ -2784,7 +2824,7 @@
         </tr>`;
       }).join('');
       const html = `<html><head><meta charset="utf-8"></head><body>
-        <h2>Relatório FinançasPro v3.11</h2>
+        <h2>Relatório FinançasPro v3.13</h2>
         <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;font-size:12px;">
           <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th>Status</th></tr></thead>
           <tbody>${rows}</tbody>
@@ -2827,7 +2867,7 @@
           what: 'É a tela inicial do FinançasPro. Logo no topo, ela exibe quatro listas lado a lado no computador (e empilhadas no celular): Recebimentos (azul), Despesas (vermelho), A Receber (azul) e A Pagar (vermelho). Abaixo das listas ficam os 3 cards de resumo: Receitas, Despesas e Saldo do Período.',
           steps: [
             'Use a barra global de período (Mês / Semana / Dia / Ano / Hoje) ou as setas < e > no topo para escolher qual período deseja analisar.',
-            'Na coluna Recebimentos (azul), acompanhe tudo que entra no período (salário, freelance, bônus). Clique no botão Receber / Recebido para abrir as opções de confirmação ou na lixeira para excluir.',
+            'Na coluna Recebimentos (azul), acompanhe tudo que entra no período (salário, freelance, bônus). Clique no título ou no botão Receber / Recebido para abrir as opções de edição/confirmação ou na lixeira para excluir.',
             'Na coluna Despesas (vermelho), acompanhe seus gastos do período. Clique em Pagar / Pago para informar valor real, data, hora e banco utilizado, ou edite/exclua o lançamento.',
             'Na coluna A Receber (azul), veja rapidamente o dinheiro que outras pessoas te devem (empréstimos ou rateios) no período. Clique em Receber / Recebido para alternar o status diretamente.',
             'Na coluna A Pagar (vermelho), acompanhe rapidamente as contas e dívidas que você precisa pagar para outras pessoas no período. Clique em Pagar / Pago para alternar o status diretamente.',
@@ -2840,7 +2880,7 @@
           steps: [
             'Escolha o tipo no topo do formulário: Despesa (vermelho — dinheiro que sai), Receita (azul — dinheiro que entra para você) ou Transferência (verde — movimentar dinheiro entre suas próprias contas sem afetar seus ganhos ou gastos reais).',
             'Informe o Valor Total (R$), a Data / Vencimento e uma Descrição clara (ex.: Aluguel, Salário, Mercado).',
-            'Escolha a Conta ou Cartão de origem. Se for Transferência, escolha também a Conta de Destino.',
+            'Em Despesa, escolha a Conta ou Cartão e a Forma de Pagamento. Em Receita, escolha "Receber onde? (Banco / Conta)" (incluindo Dinheiro em mãos) e a Forma de Recebimento (Depósito/Transferência, Pix ou Dinheiro).',
             'Selecione a Categoria (ou clique em "Gerenciar" ao lado para criar/remover categorias na hora) e, se quiser, preencha uma Subcategoria opcional.',
             'Marque "Pago / Recebido" se a movimentação já aconteceu. Deixe desmarcado se ainda vai vencer.'
           ]
@@ -2865,23 +2905,22 @@
         },
         {
           title: '5. Ações Rápidas: Pagar, Pago, Receber, Recebido, Editar e Excluir',
-          what: 'Em qualquer lançamento (na Visão Geral, em Lançamentos ou no Calendário), você pode atualizar o status, corrigir valores e datas ou excluir o registro.',
+          what: 'Em qualquer lançamento (na Visão Geral, em Lançamentos, em Buscar ou no Calendário), você pode clicar no título ou no botão de status para editar, voltar para pendente ou excluir.',
           steps: [
-            'Clique no botão Pagar / Pago (ou Receber / Recebido) do lançamento para abrir o menu de ações.',
+            'Clique no título do lançamento (ex.: Salário) ou no botão Pagar / Pago / Receber / Recebido para abrir o menu de ações.',
             'Em "Confirmar Pagamento / Recebimento", informe o Valor Real pago, a Data, a Hora e o Banco / Conta utilizado e clique em Salvar.',
-            'Se marcou como pago por engano, abra o mesmo botão e clique em "Voltar para Pendente".',
-            'Para corrigir um valor estimado (ex.: conta de luz que chegou), clique em "Definir / Editar Valor e Data", digite o valor exato e salve.',
+            'Se marcou como pago por engano, abra o mesmo menu e clique em "Voltar para Pendente".',
+            'Para corrigir um valor ou data (ex.: conta de luz ou salário), clique em "Definir / Editar Valor e Data", digite o valor exato e salve.',
             'Para apagar definitivamente, clique no ícone de lixeira (ou em "Excluir Lançamento") e confirme.'
           ]
         },
         {
-          title: '6. Lançamentos (Extrato Completo e Filtros)',
-          what: 'Exibe todos os lançamentos do período selecionado em forma de lista detalhada, com ferramentas de busca e filtros rápidos.',
+          title: '6. Lançamentos e Lupa de Busca Avançada',
+          what: 'Use a aba Lançamentos para ver o extrato do período ou clique no ícone de lupa (🔍) no topo do aplicativo para pesquisar em todos os meses.',
           steps: [
-            'Use a barra global (Mês / Semana / Dia / Ano / Hoje) e as setas < e > para mudar o período.',
-            'Digite na caixa "Buscar por descrição ou categoria..." para encontrar qualquer conta rapidamente.',
-            'Filtre por Tipo (Todos, Receitas, Despesas, Transferências) e por Status (Todos, Pagos/Recebidos, Pendentes).',
-            'Os cards de resumo logo abaixo dos filtros atualizam automaticamente a quantidade de registros e os totais de Receitas e Despesas filtrados.'
+            'Clique na lupa (🔍) no canto superior direito para abrir a Busca Avançada.',
+            'Filtre por palavra-chave, banco/conta/cartão, forma de pagamento (Pix, Cartão, Conta, Dinheiro, Boleto), tipo (Receita/Despesa/Transferência) e faixa de valor (mín/máx).',
+            'Clique no título de qualquer resultado para editar ou excluir imediatamente.'
           ]
         },
         {
@@ -2897,93 +2936,29 @@
         },
         {
           title: '8. A Receber (Diferença entre Receita e A Receber)',
-          what: 'Receita (azul) é o seu ganho real (salário, freelance, rendimentos). Já "A Receber" (também em azul para seguir o padrão de recebíveis) é o dinheiro que outras pessoas te devem (empréstimos ou rateios). Ele fica separado para não inflar seu salário/ganhos do mês, mas aparece tanto na Visão Geral quanto no Calendário.',
+          what: 'Receita (azul) é o seu ganho real (salário, freelance, rendimentos). Já "A Receber" (também em azul para seguir o padrão de recebíveis) é o dinheiro que outras pessoas te devem (empréstimos ou rateios).',
           steps: [
             'Clique em "+ Novo A Receber" para registrar manualmente um valor que alguém te deve.',
-            'Preencha a Pessoa, Descrição, Categoria (ex.: Empréstimo, Rateio, Reembolso, Venda), Valor (R$) e Data.',
-            'Para adicionar ou remover categorias de A Receber, clique em "Gerenciar" ou acesse Backup & Config → Gerenciar Categorias.',
-            'O registro aparece automaticamente no Calendário (em azul) na data escolhida.',
-            'Quando a pessoa te pagar, clique em "Receber" para marcar como "Recebido" (ou clique novamente para voltar para Pendente).'
+            'Preencha a Pessoa, Descrição, Categoria, Valor (R$) e Data.',
+            'Quando a pessoa te pagar, clique em "Receber" para marcar como "Recebido".'
           ]
         },
         {
-          title: '9. A Pagar (Contas e Dívidas com Terceiros — Novo na v2.5 / v3.0)',
-          what: 'Funciona como o espelho do "A Receber", mas em vermelho/rose: serve para registrar valores que você deve para outras pessoas ou serviços específicos (ex.: empréstimos, rateios que você deve, serviços), mantendo esses compromissos organizados separadamente das suas despesas recorrentes, mas exibidos também na Visão Geral e no Calendário.',
+          title: '9. A Pagar (Contas e Dívidas com Terceiros)',
+          what: 'Serve para registrar valores que você deve para outras pessoas ou serviços específicos.',
           steps: [
             'No menu lateral (ou menu "Mais" no celular), clique em "A Pagar".',
-            'Clique em "+ Novo A Pagar" e preencha Pessoa / Credor, Descrição, Categoria (ex.: Empréstimo, Rateio, Serviço, Compra, Outros), Valor (R$) e Data.',
-            'O compromisso é exibido automaticamente na coluna "A Pagar" da Visão Geral e no Calendário (em vermelho) na data de vencimento.',
-            'Quando você quitar o valor, clique em "Pagar" para confirmar o pagamento (muda para "Pago"). Se precisar desfazer, clique novamente em "Pago" → "Voltar para Pendente".',
-            'Para excluir definitivamente, clique no ícone de lixeira ou abra o menu de ações e clique em "Excluir Registro".'
+            'Clique em "+ Novo A Pagar" e preencha Pessoa / Credor, Descrição, Categoria, Valor (R$) e Data.'
           ]
         },
         {
-          title: '10. Contas Bancárias',
-          what: 'Gerencia suas contas (Conta Corrente, Poupança, Dinheiro, Investimento) e calcula o saldo atual automaticamente com base no saldo inicial + receitas pagas - despesas pagas e transferências.',
+          title: '10. Contas Bancárias, Cartões, Metas e Investimentos',
+          what: 'Módulos completos para acompanhar saldos, limites, depósitos em metas e rentabilidade.',
           steps: [
-            'Clique em "+ Nova Conta" para cadastrar um banco ou carteira, escolhendo nome, tipo, cor e saldo inicial.',
-            'Clique no ícone de lápis para editar qualquer conta ou na lixeira para excluir (é necessário manter pelo menos 1 conta cadastrada).'
-          ]
-        },
-        {
-          title: '11. Cartões de Crédito',
-          what: 'Controla seus cartões de crédito, exibindo a fatura do período, o limite total, a barra percentual de uso do limite e os dias de fechamento e vencimento.',
-          steps: [
-            'Clique em "+ Novo Cartão" e informe nome, limite (R$), cor, dia de fechamento e dia de vencimento.',
-            'Ao criar uma Despesa em "+ Novo Lançamento", selecione o cartão no campo "Conta ou Cartão" para que ela seja somada automaticamente à fatura daquele cartão.',
-            'Use o lápis para editar limites/datas ou a lixeira para excluir o cartão.'
-          ]
-        },
-        {
-          title: '12. Metas Financeiras (Acrescentar Valor e Relatório por Conta — Novo na v3.0)',
-          what: 'Ajuda a acompanhar objetivos como Reserva de Emergência, viagens ou compras grandes. Além de mostrar o valor atual, o objetivo e a barra de progresso (%), agora permite somar novos depósitos diretamente na meta e ver um relatório completo dizendo em qual conta ou banco o dinheiro está guardado.',
-          steps: [
-            'Clique em "+ Nova Meta" para definir o nome, valor atual (R$), objetivo (R$) e cor.',
-            'Para somar mais dinheiro a uma meta sem precisar fazer contas de cabeça, clique no botão verde "Acrescentar valor" dentro do card da meta.',
-            'Informe o Valor a acrescentar (R$), a Data do depósito, em qual Conta / Banco o dinheiro está guardado (ex.: Nubank Caixinha, Itaú, Tesouro) e uma Observação opcional (ex.: sobra do salário, 13º).',
-            'Ao clicar em "Somar na Meta", o valor é somado automaticamente ao saldo atual da meta e fica registrado no histórico.',
-            'Para consultar todos os detalhes, clique no botão "Relatório" (ou clique sobre o título/barra da meta): o relatório mostra o resumo de quanto está guardado em cada conta/banco e a lista completa de depósitos por data.',
-            'Se precisar remover algum depósito lançado por engano, clique no ícone de lixeira ao lado dele dentro do relatório: o valor será automaticamente subtraído do saldo atual da meta.'
-          ]
-        },
-        {
-          title: '13. Investimentos',
-          what: 'Acompanha seu patrimônio aplicado (Renda Fixa, Ações, FIIs, Cripto, Fundos), comparando o Total Aplicado com o Valor Atual e calculando automaticamente o lucro/prejuízo e a rentabilidade (%).',
-          steps: [
-            'Clique em "+ Novo Ativo" para cadastrar o nome, tipo, valor aplicado e valor atual.',
-            'Atualize o "Valor Atual" clicando no ícone de lápis sempre que quiser acompanhar a evolução da sua carteira.'
-          ]
-        },
-        {
-          title: '14. Sincronização Automática em Tempo Real (Notebook, Celular e Outros Computadores)',
-          what: 'Todos os seus dados (Lançamentos, Recebimentos, Despesas, A Receber, A Pagar, Contas, Cartões, Metas e depósitos, Investimentos e Categorias) ficam salvos na nuvem em tempo real. Tudo o que você fizer em um aparelho aparece automaticamente em qualquer outro computador ou celular que abrir o mesmo link.',
-          steps: [
-            'Confira o indicador de status ao lado da versão "v3.11" (no menu lateral no computador ou no topo no celular).',
-            'Quando estiver escrito "Sincronizado" (em verde), o app está conectado e espelhando seus dados em tempo real.',
-            'Quando você adiciona, edita ou exclui algo, o status muda rapidamente para "Salvando..." (em âmbar) e volta para "Sincronizado" (em verde).',
-            'Você não precisa mais exportar e importar backup manualmente para usar no celular ou em outro notebook — basta abrir o mesmo link.'
-          ]
-        },
-        {
-          title: '15. Backup & Configurações (Exportar, Importar e Categorias)',
-          what: 'Reúne as ferramentas para manter cópias de segurança extras no seu aparelho, gerar planilhas/relatórios e gerenciar categorias.',
-          steps: [
-            'Exportar Backup (JSON): baixa uma cópia completa de TUDO (contas, cartões, lançamentos, categorias, metas, depósitos e investimentos). Guarde esse arquivo em segurança.',
-            'Importar Backup (JSON): restaura um arquivo .json exportado anteriormente.',
-            'Exportar CSV: gera uma tabela simples separada por ponto e vírgula (;) para abrir em qualquer editor de planilhas.',
-            'Planilha Excel (.xlsx): gera um arquivo nativo do Microsoft Excel pronto para filtros e somas.',
-            'Relatório Word (.doc): gera um documento formatado para imprimir ou enviar.',
-            'Gerenciar Categorias: permite adicionar ou remover categorias de Despesas, Receitas, A Receber e A Pagar.',
-            'Zona de Manutenção: "Carregar Exemplos" restaura dados demonstrativos e "Zerar Dados" apaga lançamentos, metas e investimentos.'
-          ]
-        },
-        {
-          title: '16. Tema Claro/Escuro, Modo Privacidade e Código de Cores',
-          what: 'Atalhos no canto superior direito para personalizar a visualização e proteger suas informações em locais públicos.',
-          steps: [
-            'Ícone de olho (Modo Privacidade): oculta todos os valores em R$ (exibe R$ •••••). Clique novamente para mostrar.',
-            'Ícone de lua/sol (Tema): alterna entre o Modo Claro (bege elegante) e o Modo Escuro.',
-            'Padrão de cores em todo o programa: Azul = Receitas / Recebimentos / A Receber | Vermelho = Despesas / A Pagar | Verde = Transferências e Metas concluídas/depósitos.'
+            'Em Contas, cadastre cada banco com seu tipo (Conta Corrente, Poupança, Dinheiro, Investimento).',
+            'Em Cartões, defina se é Crédito ou Débito, limite, fechamento e vencimento.',
+            'Em Metas, use "Acrescentar valor" para somar depósitos e já debitar automaticamente da conta/cartão.',
+            'Em Investimentos, acompanhe o total aplicado versus o valor atual.'
           ]
         }
       ];
@@ -2999,7 +2974,7 @@
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="text-lg font-bold">Manual Completo do FinançasPro v3.11</h3>
+              <h3 class="text-lg font-bold">Manual Completo do FinançasPro v3.13</h3>
               <p class="text-xs text-slate-500">Pesquise abaixo para tirar dúvidas passo a passo sobre qualquer recurso.</p>
             </div>
             <input
