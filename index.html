@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v3.28</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v3.29</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -78,7 +78,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.28</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.29</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
         </div>
       </div>
       <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1" id="desktop-nav"></nav>
@@ -103,7 +103,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.28 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.29 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
           </div>
         </div>
 
@@ -121,7 +121,7 @@
           <button onclick="switchTab('search')" title="Buscar despesas e receitas" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="search" class="w-5 h-5"></i>
           </button>
-          <button id="update-app-btn" onclick="applyAppUpdate()" title="Atualizar App (v3.28)" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+          <button id="update-app-btn" onclick="applyAppUpdate()" title="Atualizar App (v3.29)" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="refresh-cw" class="w-5 h-5"></i>
             <span id="update-dot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
           </button>
@@ -349,7 +349,7 @@
         <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md">
           <i data-lucide="wallet" class="w-6 h-6"></i>
         </div>
-        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.28</span></h1>
+        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.29</span></h1>
         <p class="text-xs text-slate-500 dark:text-slate-400">Digite seu código de acesso e senha para entrar na sua conta.</p>
       </div>
       <form id="auth-login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
@@ -470,7 +470,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '3.28';
+    const APP_VERSION = '3.29';
     const SESSION_STORAGE_KEY = 'financaspro_session_v31';
     let currentSessionUser = null;
     let genericModalReturnFn = null;
@@ -679,15 +679,24 @@
       if (tab === 'admin' && (!currentSessionUser || currentSessionUser.role !== 'admin')) tab = 'dashboard';
       currentTab = tab;
       const item = getVisibleNavItems().find(i => i.id === tab);
-      document.getElementById('page-title').textContent = item ? item.label : 'FinançasPro';
-      renderNavigation(); renderCurrentView();
+      const titleEl = document.getElementById('page-title');
+      if (titleEl) titleEl.textContent = item ? item.label : 'FinançasPro';
+      renderNavigation();
+      renderCurrentView();
     }
+
     function renderCurrentView() {
-      const el = document.getElementById('main-content'); if (!el) return;
+      const el = document.getElementById('main-content');
+      if (!el) return;
       const showPeriod = ['dashboard', 'transactions', 'calendar', 'receivables', 'payables', 'budget'].includes(currentTab);
-      document.getElementById('global-period-bar')?.classList.toggle('hidden', !showPeriod);
-      document.getElementById('header-period-selector')?.classList.toggle('hidden', !showPeriod);
-      el.classList.remove('animate-view'); void el.offsetWidth; el.classList.add('animate-view');
+      const periodBar = document.getElementById('global-period-bar');
+      if (periodBar) periodBar.classList.toggle('hidden', !showPeriod);
+      const headerPeriod = document.getElementById('header-period-selector');
+      if (headerPeriod) headerPeriod.classList.toggle('hidden', !showPeriod);
+      el.classList.remove('animate-view');
+      void el.offsetWidth;
+      el.classList.add('animate-view');
+
       if (currentTab === 'dashboard') renderDashboard(el);
       else if (currentTab === 'transactions') renderTransactions(el);
       else if (currentTab === 'search') renderSearch(el);
@@ -706,19 +715,47 @@
     }
 
     function txRowHTML(tx) {
-      const isIncome = tx.type === 'income', isTransfer = tx.type === 'transfer', val = Number(tx.userAmount ?? tx.amount);
+      const isIncome = tx.type === 'income';
+      const isTransfer = tx.type === 'transfer';
+      const val = Number(tx.userAmount ?? tx.amount);
       const sourceName = getTxSourceLabel(tx);
-      const methodBadge = tx.paymentMethod ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 shrink-0">${tx.paymentMethod}</span>` : '';
+      const methodBadge = tx.paymentMethod
+        ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 shrink-0">${tx.paymentMethod}</span>`
+        : '';
       const colorClass = isIncome ? 'text-blue-600' : isTransfer ? 'text-emerald-600' : 'text-rose-600';
       const sign = isIncome ? '+' : isTransfer ? '⇄' : '-';
       const statusLabel = tx.paid ? (isIncome ? 'Recebido' : 'Pago') : (isIncome ? 'Receber' : 'Pagar');
-      const statusBtnClass = tx.paid ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : 'bg-emerald-600 hover:bg-emerald-700 text-white';
-      return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 px-3.5 sm:px-4 py-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition"><div onclick="openTxActionsModal('${tx.id}')" class="min-w-0 flex-1 cursor-pointer group"><div class="flex items-center gap-2 flex-wrap"><p class="text-sm font-semibold truncate group-hover:text-indigo-600 transition">${tx.description}</p>${methodBadge}${tx.isEstimated ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 shrink-0">Estimado</span>` : ''}</div><p class="text-[11px] text-slate-500 truncate">${formatDateBR(tx.date)} • ${tx.category || (isTransfer ? 'Transferência' : 'Outros')} • ${sourceName}</p></div><div class="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800/60"><span class="text-sm font-bold ${colorClass} whitespace-nowrap">${sign} ${formatBRL(val)}</span><div class="flex items-center gap-1.5">${!isTransfer ? `<button onclick="openTxActionsModal('${tx.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${statusBtnClass}">${statusLabel}</button>` : ''}<button onclick="deleteTransaction('${tx.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div></div>`;
+      const statusBtnClass = tx.paid
+        ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+        : 'bg-emerald-600 hover:bg-emerald-700 text-white';
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 px-3.5 sm:px-4 py-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+          <div onclick="openTxActionsModal('${tx.id}')" title="Clique para editar ou excluir" class="min-w-0 flex-1 cursor-pointer group">
+            <div class="flex items-center gap-2 flex-wrap">
+              <p class="text-sm font-semibold truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">${tx.description}</p>
+              ${methodBadge}
+              ${tx.isEstimated ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 shrink-0">Estimado</span>` : ''}
+            </div>
+            <p class="text-[11px] text-slate-500 truncate">${formatDateBR(tx.date)} • ${tx.category || (isTransfer ? 'Transferência' : 'Outros')} • ${sourceName}</p>
+          </div>
+          <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800/60">
+            <span class="text-sm font-bold ${colorClass} whitespace-nowrap">${sign} ${formatBRL(val)}</span>
+            <div class="flex items-center gap-1.5">
+              ${!isTransfer ? `<button onclick="openTxActionsModal('${tx.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${statusBtnClass}">${statusLabel}</button>` : ''}
+              <button onclick="deleteTransaction('${tx.id}')" title="Excluir" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     function renderDashboard(el) {
       const list = filterByGlobalPeriod(state.transactions).sort((a, b) => a.date.localeCompare(b.date));
-      const incomeList = list.filter(t => t.type === 'income'), expenseList = list.filter(t => t.type === 'expense');
+      const incomeList = list.filter(t => t.type === 'income');
+      const expenseList = list.filter(t => t.type === 'expense');
       const receivableList = filterByGlobalPeriod(state.receivables).sort((a, b) => a.date.localeCompare(b.date));
       const payableList = filterByGlobalPeriod(state.payables).sort((a, b) => a.date.localeCompare(b.date));
       const inc = incomeList.reduce((s, t) => s + Number(t.userAmount ?? t.amount), 0);
@@ -726,50 +763,148 @@
       const recTotal = receivableList.reduce((s, r) => s + Number(r.amount || 0), 0);
       const payTotal = payableList.reduce((s, p) => s + Number(p.amount || 0), 0);
       const bal = inc - exp;
-      el.innerHTML = `<div class="space-y-6"><div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden"><div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between"><h3 class="text-sm font-bold text-blue-600">Recebimentos (${incomeList.length})</h3><span class="text-xs font-bold text-blue-600">${formatBRL(inc)}</span></div><div class="divide-y divide-slate-100 dark:divide-slate-800">${incomeList.length ? incomeList.map(txRowHTML).join('') : `<p class="p-6 text-center text-sm text-slate-500">Nenhum recebimento neste período.</p>`}</div></div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden"><div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between"><h3 class="text-sm font-bold text-rose-600">Despesas (${expenseList.length})</h3><span class="text-xs font-bold text-rose-600">${formatBRL(exp)}</span></div><div class="divide-y divide-slate-100 dark:divide-slate-800">${expenseList.length ? expenseList.map(txRowHTML).join('') : `<p class="p-6 text-center text-sm text-slate-500">Nenhuma despesa neste período.</p>`}</div></div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden"><div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between"><h3 class="text-sm font-bold text-blue-600">A Receber (${receivableList.length})</h3><span class="text-xs font-bold text-blue-600">${formatBRL(recTotal)}</span></div><div class="divide-y divide-slate-100 dark:divide-slate-800">${receivableList.length ? receivableList.map(r => `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-3"><div class="min-w-0 flex-1"><p class="text-sm font-semibold truncate">${r.person} — <span class="font-medium text-slate-600 dark:text-slate-300">${r.description}</span> ${r.isEstimated ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Estimado</span>` : ''}</p><p class="text-[11px] text-slate-500 truncate">${formatDateBR(r.date)}${r.category ? ` • ${r.category}` : ''}</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-sm font-bold text-blue-600 whitespace-nowrap">${r.isEstimated ? 'A definir' : '+ ' + formatBRL(r.amount)}</span><button onclick="openReceivableActionsModal('${r.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${r.received ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : 'bg-emerald-600 text-white'}">${r.received ? 'Recebido' : 'Receber'}</button><button onclick="deleteReceivable('${r.id}')" class="p-1.5 rounded-lg text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`).join('') : `<p class="p-6 text-center text-sm text-slate-500">Nenhum valor a receber neste período.</p>`}</div></div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden"><div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between"><h3 class="text-sm font-bold text-rose-600">A Pagar (${payableList.length})</h3><span class="text-xs font-bold text-rose-600">${formatBRL(payTotal)}</span></div><div class="divide-y divide-slate-100 dark:divide-slate-800">${payableList.length ? payableList.map(p => `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-3"><div class="min-w-0 flex-1"><p class="text-sm font-semibold truncate">${p.person} — <span class="font-medium text-slate-600 dark:text-slate-300">${p.description}</span> ${p.isEstimated ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Estimado</span>` : ''}</p><p class="text-[11px] text-slate-500 truncate">${formatDateBR(p.date)}${p.category ? ` • ${p.category}` : ''}</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-sm font-bold text-rose-600 whitespace-nowrap">${p.isEstimated ? 'A definir' : '- ' + formatBRL(p.amount)}</span><button onclick="openPayableActionsModal('${p.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${p.paid ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : 'bg-rose-600 text-white'}">${p.paid ? 'Pago' : 'Pagar'}</button><button onclick="deletePayable('${p.id}')" class="p-1.5 rounded-lg text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`).join('') : `<p class="p-6 text-center text-sm text-slate-500">Nenhum valor a pagar neste período.</p>`}</div></div>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800"><p class="text-xs font-semibold text-slate-500">Receitas</p><p class="text-2xl font-bold text-blue-600 mt-1">${formatBRL(inc)}</p></div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800"><p class="text-xs font-semibold text-slate-500">Despesas</p><p class="text-2xl font-bold text-rose-600 mt-1">${formatBRL(exp)}</p></div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800"><p class="text-xs font-semibold text-slate-500">Saldo do Período</p><p class="text-2xl font-bold ${bal >= 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-rose-600'} mt-1">${formatBRL(bal)}</p></div>
-      </div></div>`;
+
+      el.innerHTML = `
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden min-w-0">
+              <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="text-sm font-bold text-blue-600">Recebimentos (${incomeList.length})</h3>
+                <span class="text-xs font-bold text-blue-600">${formatBRL(inc)}</span>
+              </div>
+              <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${incomeList.length ? incomeList.map(txRowHTML).join('') : `<p class="p-6 text-center text-sm text-slate-500">Nenhum recebimento neste período.</p>`}
+              </div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden min-w-0">
+              <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="text-sm font-bold text-rose-600">Despesas (${expenseList.length})</h3>
+                <span class="text-xs font-bold text-rose-600">${formatBRL(exp)}</span>
+              </div>
+              <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${expenseList.length ? expenseList.map(txRowHTML).join('') : `<p class="p-6 text-center text-sm text-slate-500">Nenhuma despesa neste período.</p>`}
+              </div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden min-w-0">
+              <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="text-sm font-bold text-blue-600">A Receber (${receivableList.length})</h3>
+                <span class="text-xs font-bold text-blue-600">${formatBRL(recTotal)}</span>
+              </div>
+              <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${receivableList.length ? receivableList.map(r => `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-3"><div class="min-w-0 flex-1"><p class="text-sm font-semibold truncate">${r.person} — ${r.description}</p><p class="text-[11px] text-slate-500 truncate">${formatDateBR(r.date)}</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-sm font-bold text-blue-600">${r.isEstimated ? 'A definir' : '+ ' + formatBRL(r.amount)}</span><button onclick="openReceivableActionsModal('${r.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${r.received ? 'bg-slate-200' : 'bg-emerald-600 text-white'}">${r.received ? 'Recebido' : 'Receber'}</button></div></div>`).join('') : `<p class="p-6 text-center text-sm text-slate-500">Nenhum valor a receber neste período.</p>`}
+              </div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden min-w-0">
+              <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="text-sm font-bold text-rose-600">A Pagar (${payableList.length})</h3>
+                <span class="text-xs font-bold text-rose-600">${formatBRL(payTotal)}</span>
+              </div>
+              <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${payableList.length ? payableList.map(p => `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-3"><div class="min-w-0 flex-1"><p class="text-sm font-semibold truncate">${p.person} — ${p.description}</p><p class="text-[11px] text-slate-500 truncate">${formatDateBR(p.date)}</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-sm font-bold text-rose-600">${p.isEstimated ? 'A definir' : '- ' + formatBRL(p.amount)}</span><button onclick="openPayableActionsModal('${p.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${p.paid ? 'bg-slate-200' : 'bg-rose-600 text-white'}">${p.paid ? 'Pago' : 'Pagar'}</button></div></div>`).join('') : `<p class="p-6 text-center text-sm text-slate-500">Nenhum valor a pagar neste período.</p>`}
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800"><p class="text-xs font-semibold text-slate-500">Receitas</p><p class="text-2xl font-bold text-blue-600 mt-1">${formatBRL(inc)}</p></div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800"><p class="text-xs font-semibold text-slate-500">Despesas</p><p class="text-2xl font-bold text-rose-600 mt-1">${formatBRL(exp)}</p></div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800"><p class="text-xs font-semibold text-slate-500">Saldo do Período</p><p class="text-2xl font-bold ${bal >= 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-rose-600'} mt-1">${formatBRL(bal)}</p></div>
+          </div>
+        </div>
+      `;
     }
 
-    // Planejamento de Gastos (com "Ativas" em vez de "No limite")
+    // Planejamento de Gastos (caixas separadas por categoria, sem "Disponível para gastar" geral no topo)
+    let showAllBudgetCategories = false;
+    function toggleShowAllBudgetCategories() { showAllBudgetCategories = !showAllBudgetCategories; renderCurrentView(); }
     function renderBudgetPlanning(el) {
       const cats = getCategories('expense');
       const selected = (state.budgetPlan && state.budgetPlan.selectedCategories) || {};
       const periodTxs = filterByGlobalPeriod(state.transactions || []).filter(t => t.type === 'expense');
       const periodPays = filterByGlobalPeriod(state.payables || []).filter(p => !p.paid);
-      let totalBudget = 0, totalUsed = 0, countOk = 0, countNear = 0, countOver = 0;
+      let countActive = 0, countNear = 0, countOver = 0;
       const alerts = [];
-      const rows = cats.map(cat => {
+      const cards = [];
+
+      cats.forEach(cat => {
         const isActive = !!selected[cat];
         const limit = Number((state.budgets || {})[cat] || 0);
         const realized = periodTxs.filter(t => (t.category || 'Outros') === cat && t.paid).reduce((s, t) => s + Number(t.userAmount ?? t.amount ?? 0), 0);
         const committed = periodTxs.filter(t => (t.category || 'Outros') === cat && !t.paid).reduce((s, t) => s + Number(t.userAmount ?? t.amount ?? 0), 0)
           + periodPays.filter(p => (p.category || 'Outros') === cat).reduce((s, p) => s + Number(p.amount || 0), 0);
-        const used = realized + committed;
-        const pct = limit > 0 ? Math.round((used / limit) * 100) : 0;
+        const spent = realized + committed;
+        const remaining = limit - spent;
+        const pct = limit > 0 ? Math.round((spent / limit) * 100) : 0;
+        const safeCat = cat.replace(/'/g, "\\'");
+
         if (isActive) {
-          totalBudget += limit; totalUsed += used;
+          countActive++;
           if (limit > 0 && pct >= 100) { countOver++; alerts.push(`<div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-300 text-xs font-medium"><strong>${cat}:</strong> orçamento ${pct > 100 ? 'ultrapassado' : 'totalmente utilizado'} (${pct}%).</div>`); }
           else if (limit > 0 && pct >= 70) { countNear++; alerts.push(`<div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 text-xs font-medium"><strong>${cat}:</strong> atenção, você já utilizou ${pct}% do limite.</div>`); }
-          else countOk++;
         }
-        return `<div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><label class="flex items-center gap-3 min-w-0 cursor-pointer"><input type="checkbox" ${isActive ? 'checked' : ''} onchange="toggleBudgetCategory('${cat.replace(/'/g, "\\'")}', this.checked)" class="w-4 h-4 rounded accent-indigo-600" /><div class="min-w-0"><p class="text-sm font-semibold truncate">${cat}</p><p class="text-[11px] text-slate-500">Gasto/Comprometido: ${formatBRL(used)} (${pct}%)</p></div></label><div class="flex items-center gap-2 shrink-0"><span class="text-xs text-slate-500">Limite:</span><input type="number" step="0.01" min="0" value="${limit || ''}" placeholder="0,00" onchange="setBudgetLimit('${cat.replace(/'/g, "\\'")}', this.value)" class="w-28 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-right" /></div></div>`;
-      }).join('');
-      const totalAvailable = Math.max(0, totalBudget - totalUsed);
-      el.innerHTML = `<div class="space-y-6"><div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800"><p class="text-[11px] font-semibold text-slate-500">Disponível para gastar</p><p class="text-xl font-extrabold text-emerald-600 mt-1">${formatBRL(totalAvailable)}</p></div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800"><p class="text-[11px] font-semibold text-slate-500">Ativas</p><p class="text-xl font-extrabold text-indigo-600 mt-1">${countOk}</p></div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800"><p class="text-[11px] font-semibold text-slate-500">Próximas</p><p class="text-xl font-extrabold text-amber-500 mt-1">${countNear}</p></div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800"><p class="text-[11px] font-semibold text-slate-500">Ultrapassadas</p><p class="text-xl font-extrabold text-rose-600 mt-1">${countOver}</p></div>
-      </div><div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-2"><h3 class="text-sm font-bold">Alertas e Dicas Automáticas</h3>${alerts.length ? alerts.join('') : `<p class="text-xs text-emerald-600 font-medium">Tudo tranquilo! Todas as categorias ativas estão dentro do limite confortável.</p>`}</div><div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">${rows}</div></div>`;
+
+        if (!showAllBudgetCategories && !isActive) return;
+
+        const barColor = limit <= 0 ? 'bg-slate-300 dark:bg-slate-700' : pct >= 100 ? 'bg-rose-500' : pct >= 70 ? 'bg-amber-500' : 'bg-emerald-500';
+        const remColor = remaining < 0 ? 'text-rose-600' : 'text-emerald-600';
+
+        cards.push(`
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border ${isActive ? 'border-slate-200/80 dark:border-slate-800' : 'border-dashed border-slate-300 dark:border-slate-700 opacity-75'} space-y-4 shadow-xs">
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2.5 min-w-0 cursor-pointer">
+                <input type="checkbox" ${isActive ? 'checked' : ''} onchange="toggleBudgetCategory('${safeCat}', this.checked)" class="w-4 h-4 rounded accent-indigo-600 shrink-0" />
+                <span class="text-sm font-bold truncate">${cat}</span>
+              </label>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isActive ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800'}">${isActive ? (limit > 0 ? pct + '%' : 'Ativa') : 'Oculta'}</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 dark:bg-slate-800/60 rounded-xl p-2.5">
+              <div>
+                <p class="text-[10px] font-semibold text-slate-500 uppercase">Limite</p>
+                <p class="text-xs font-bold mt-0.5 truncate">${formatBRL(limit)}</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-semibold text-slate-500 uppercase">Já gastou</p>
+                <p class="text-xs font-bold text-rose-600 mt-0.5 truncate">${formatBRL(spent)}</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-semibold text-slate-500 uppercase">Posso gastar</p>
+                <p class="text-xs font-bold ${remColor} mt-0.5 truncate">${limit > 0 ? formatBRL(remaining) : 'R$ 0,00'}</p>
+              </div>
+            </div>
+
+            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full rounded-full transition-all ${barColor}" style="width:${limit > 0 ? Math.min(100, pct) : 0}%"></div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span class="text-xs font-semibold text-slate-500">Definir limite (R$):</span>
+              <input type="number" step="0.01" min="0" value="${limit || ''}" placeholder="0,00" onchange="setBudgetLimit('${safeCat}', this.value)" class="w-32 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-right" />
+            </div>
+          </div>
+        `);
+      });
+
+      el.innerHTML = `<div class="space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="grid grid-cols-3 gap-3 flex-1 min-w-[260px]">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800"><p class="text-[11px] font-semibold text-slate-500">Ativas</p><p class="text-xl font-extrabold text-indigo-600 mt-1">${countActive}</p></div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800"><p class="text-[11px] font-semibold text-slate-500">Próximas</p><p class="text-xl font-extrabold text-amber-500 mt-1">${countNear}</p></div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800"><p class="text-[11px] font-semibold text-slate-500">Ultrapassadas</p><p class="text-xl font-extrabold text-rose-600 mt-1">${countOver}</p></div>
+          </div>
+          <button onclick="toggleShowAllBudgetCategories()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition shrink-0">
+            ${showAllBudgetCategories ? 'Mostrar só escolhidas' : 'Escolher quais aparecem (' + cats.length + ')'}
+          </button>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-2">
+          <h3 class="text-sm font-bold">Alertas e Dicas Automáticas</h3>
+          ${alerts.length ? alerts.join('') : `<p class="text-xs text-emerald-600 font-medium">Tudo tranquilo! Todas as categorias ativas estão dentro do limite confortável.</p>`}
+        </div>
+
+        ${cards.length
+          ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${cards.join('')}</div>`
+          : `<div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-slate-200/80 dark:border-slate-800 space-y-3"><p class="text-sm text-slate-500">Nenhuma categoria selecionada para aparecer no planejamento.</p><button onclick="toggleShowAllBudgetCategories()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Escolher categorias</button></div>`}
+      </div>`;
     }
     function toggleBudgetCategory(cat, checked) { if (!state.budgetPlan) state.budgetPlan = { selectedCategories: {} }; state.budgetPlan.selectedCategories[cat] = checked; saveState(); renderCurrentView(); }
     function setBudgetLimit(cat, val) { if (!state.budgets) state.budgets = {}; state.budgets[cat] = Number(val || 0); saveState(); renderCurrentView(); }
