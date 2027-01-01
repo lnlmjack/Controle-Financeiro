@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v3.25</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v3.26</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -123,7 +123,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.25</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.26</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
         </div>
       </div>
 
@@ -152,7 +152,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.25 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.26 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
           </div>
         </div>
 
@@ -446,7 +446,7 @@
         <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md">
           <i data-lucide="wallet" class="w-6 h-6"></i>
         </div>
-        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.25</span></h1>
+        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.26</span></h1>
         <p class="text-xs text-slate-500 dark:text-slate-400">Digite seu código de acesso e senha para entrar na sua conta.</p>
       </div>
       <form id="auth-login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
@@ -608,9 +608,9 @@
 
   <script>
     // =========================================================================
-    // FINANÇAS PRO v3.25 — ESTADO, LOGIN, PAINEL ADMIN E SINCRONIZAÇÃO
+    // FINANÇAS PRO v3.26 — ESTADO, LOGIN, PAINEL ADMIN E SINCRONIZAÇÃO
     // =========================================================================
-    const APP_VERSION = '3.25';
+    const APP_VERSION = '3.26';
     const SESSION_STORAGE_KEY = 'financaspro_session_v31';
     let currentSessionUser = null; // { code, name, role, docKey }
     const DEFAULT_CATEGORIES = {
@@ -1853,179 +1853,115 @@
             <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 flex justify-between"><span class="text-slate-500 font-medium">Despesas</span><span class="font-bold text-rose-600">${formatBRL(totalExp)}</span></div>
           </div>
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
-            ${list.length ? list.map(r => `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3.5"><div class="min-w-0 flex-1"><p class="text-sm font-bold truncate">${r.person} — <span class="font-medium text-slate-600 dark:text-slate-300">${r.description}</span> ${r.isEstimated ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">Estimado</span>` : ''}</p><p class="text-[11px] text-slate-500">${formatDateBR(r.date)}${r.category ? ` • <span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 font-semibold">${r.category}</span>` : ''}</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-sm font-bold text-blue-600 whitespace-nowrap">+ ${formatBRL(r.amount)}</span><button onclick="openReceivableActionsModal('${r.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${r.received ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">${r.received ? 'Recebido' : 'Receber'}</button><button onclick="deleteReceivable('${r.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`).join('') : `<p class="p-8 text-center text-sm text-slate-500">Nenhum valor a receber neste período.</p>`}
+            ${filtered.length ? filtered.map(txRowHTML).join('') : `<p class="p-8 text-center text-sm text-slate-500">Nenhum lançamento encontrado neste período.</p>`}
           </div>
         </div>
       `;
     }
 
     function renderSearch(el) {
-      const word = (searchFilters.word || '').trim().toLowerCase();
-      const minVal = searchFilters.minVal !== '' ? Number(searchFilters.minVal) : null;
-      const maxVal = searchFilters.maxVal !== '' ? Number(searchFilters.maxVal) : null;
-
-      const bankOptions = [
-        ...(state.accounts || []).map(a => `<option value="acc:${a.id}" ${searchFilters.bank === `acc:${a.id}` ? 'selected' : ''}>🏦 ${formatAccountLabel(a)}</option>`),
-        ...(state.cards || []).map(c => `<option value="card:${c.id}" ${searchFilters.bank === `card:${c.id}` ? 'selected' : ''}>💳 ${formatCardLabel(c)}</option>`)
-      ].join('');
-
-      const results = (state.transactions || []).filter(tx => {
-        if (searchFilters.type !== 'all' && tx.type !== searchFilters.type) return false;
-        if (searchFilters.method !== 'all' && (tx.paymentMethod || '') !== searchFilters.method) return false;
-        if (searchFilters.bank !== 'all') {
-          if (searchFilters.bank.startsWith('acc:') && tx.accountId !== searchFilters.bank.slice(4)) return false;
-          if (searchFilters.bank.startsWith('card:') && tx.cardId !== searchFilters.bank.slice(5)) return false;
+      const f = searchFilters || { word: '', bank: 'all', method: 'all', type: 'all', minVal: '', maxVal: '' };
+      const allTxs = (state.transactions || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const filtered = allTxs.filter(tx => {
+        if (f.type !== 'all' && tx.type !== f.type) return false;
+        if (f.method !== 'all' && (tx.paymentMethod || '') !== f.method) return false;
+        if (f.bank !== 'all') {
+          const src = tx.cardId ? `card:${tx.cardId}` : tx.accountId ? `acc:${tx.accountId}` : '';
+          if (src !== f.bank) return false;
         }
         const val = Number(tx.userAmount ?? tx.amount ?? 0);
-        if (minVal !== null && !Number.isNaN(minVal) && val < minVal) return false;
-        if (maxVal !== null && !Number.isNaN(maxVal) && val > maxVal) return false;
-        if (word) {
+        if (f.minVal !== '' && !isNaN(Number(f.minVal)) && val < Number(f.minVal)) return false;
+        if (f.maxVal !== '' && !isNaN(Number(f.maxVal)) && val > Number(f.maxVal)) return false;
+        if (f.word) {
+          const q = f.word.toLowerCase();
           const hay = `${tx.description || ''} ${tx.category || ''} ${tx.subcategory || ''} ${getTxSourceLabel(tx)}`.toLowerCase();
-          if (!hay.includes(word)) return false;
+          if (!hay.includes(q)) return false;
         }
         return true;
-      }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-
-      const totalInc = results.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.userAmount ?? t.amount ?? 0), 0);
-      const totalExp = results.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.userAmount ?? t.amount ?? 0), 0);
+      });
+      const totalInc = filtered.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.userAmount ?? t.amount ?? 0), 0);
+      const totalExp = filtered.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.userAmount ?? t.amount ?? 0), 0);
+      const sourceOptions = [
+        ...(state.accounts || []).map(a => `<option value="acc:${a.id}" ${f.bank === `acc:${a.id}` ? 'selected' : ''}>🏦 ${formatAccountLabel(a)}</option>`),
+        ...(state.cards || []).map(c => `<option value="card:${c.id}" ${f.bank === `card:${c.id}` ? 'selected' : ''}>💳 ${formatCardLabel(c)}</option>`)
+      ].join('');
 
       el.innerHTML = `
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-lg font-bold">Busca Avançada</h3>
-              <p class="text-xs text-slate-500">Pesquise em todos os meses por descrição, categoria, banco/cartão, forma de pagamento ou faixa de valor.</p>
+              <p class="text-xs text-slate-500">Pesquise em todos os meses por palavra-chave, conta/cartão, forma de pagamento, tipo e valor.</p>
             </div>
-            <button onclick="searchFilters = { word: '', bank: 'all', method: 'all', type: 'all', minVal: '', maxVal: '' }; renderSearch(document.getElementById('main-content'));" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">Limpar filtros</button>
+            <button onclick="searchFilters = { word: '', bank: 'all', method: 'all', type: 'all', minVal: '', maxVal: '' }; renderSearch(document.getElementById('main-content'));" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-950/60">Limpar Filtros</button>
           </div>
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            <input type="text" placeholder="Palavra-chave (descrição, categoria...)" value="${searchFilters.word || ''}" oninput="searchFilters.word = this.value; renderSearch(document.getElementById('main-content'));" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            <input type="text" placeholder="Palavra-chave (descrição, categoria...)" value="${f.word || ''}" oninput="searchFilters.word = this.value; renderSearch(document.getElementById('main-content'));" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
             <select onchange="searchFilters.type = this.value; renderSearch(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-              <option value="all" ${searchFilters.type === 'all' ? 'selected' : ''}>Todos os tipos</option>
-              <option value="expense" ${searchFilters.type === 'expense' ? 'selected' : ''}>Despesas</option>
-              <option value="income" ${searchFilters.type === 'income' ? 'selected' : ''}>Receitas</option>
-              <option value="transfer" ${searchFilters.type === 'transfer' ? 'selected' : ''}>Transferências</option>
+              <option value="all" ${f.type === 'all' ? 'selected' : ''}>Todos os tipos</option>
+              <option value="income" ${f.type === 'income' ? 'selected' : ''}>Receitas</option>
+              <option value="expense" ${f.type === 'expense' ? 'selected' : ''}>Despesas</option>
+              <option value="transfer" ${f.type === 'transfer' ? 'selected' : ''}>Transferências</option>
             </select>
             <select onchange="searchFilters.bank = this.value; renderSearch(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-              <option value="all" ${searchFilters.bank === 'all' ? 'selected' : ''}>Todas as contas / cartões</option>
-              ${bankOptions}
+              <option value="all" ${f.bank === 'all' ? 'selected' : ''}>Todas as contas / cartões</option>
+              ${sourceOptions}
             </select>
             <select onchange="searchFilters.method = this.value; renderSearch(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-              <option value="all" ${searchFilters.method === 'all' ? 'selected' : ''}>Todas as formas</option>
-              <option value="Pix" ${searchFilters.method === 'Pix' ? 'selected' : ''}>Pix</option>
-              <option value="Conta" ${searchFilters.method === 'Conta' ? 'selected' : ''}>Conta / Débito</option>
-              <option value="Cartão" ${searchFilters.method === 'Cartão' ? 'selected' : ''}>Cartão</option>
-              <option value="Dinheiro" ${searchFilters.method === 'Dinheiro' ? 'selected' : ''}>Dinheiro</option>
-              <option value="Boleto" ${searchFilters.method === 'Boleto' ? 'selected' : ''}>Boleto</option>
+              <option value="all" ${f.method === 'all' ? 'selected' : ''}>Todas as formas</option>
+              <option value="Pix" ${f.method === 'Pix' ? 'selected' : ''}>Pix</option>
+              <option value="Conta" ${f.method === 'Conta' ? 'selected' : ''}>Conta</option>
+              <option value="Cartão" ${f.method === 'Cartão' ? 'selected' : ''}>Cartão</option>
+              <option value="Dinheiro" ${f.method === 'Dinheiro' ? 'selected' : ''}>Dinheiro</option>
+              <option value="Boleto" ${f.method === 'Boleto' ? 'selected' : ''}>Boleto</option>
             </select>
-            <input type="number" step="0.01" min="0" placeholder="Valor mínimo (R$)" value="${searchFilters.minVal || ''}" oninput="searchFilters.minVal = this.value; renderSearch(document.getElementById('main-content'));" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-            <input type="number" step="0.01" min="0" placeholder="Valor máximo (R$)" value="${searchFilters.maxVal || ''}" oninput="searchFilters.maxVal = this.value; renderSearch(document.getElementById('main-content'));" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            <input type="number" step="0.01" min="0" placeholder="Valor mínimo (R$)" value="${f.minVal || ''}" oninput="searchFilters.minVal = this.value; renderSearch(document.getElementById('main-content'));" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            <input type="number" step="0.01" min="0" placeholder="Valor máximo (R$)" value="${f.maxVal || ''}" oninput="searchFilters.maxVal = this.value; renderSearch(document.getElementById('main-content'));" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-            <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 flex justify-between"><span class="text-slate-500 font-medium">Resultados</span><span class="font-bold">${results.length}</span></div>
+            <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 flex justify-between"><span class="text-slate-500 font-medium">Resultados</span><span class="font-bold">${filtered.length}</span></div>
             <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 flex justify-between"><span class="text-slate-500 font-medium">Receitas</span><span class="font-bold text-blue-600">${formatBRL(totalInc)}</span></div>
             <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 flex justify-between"><span class="text-slate-500 font-medium">Despesas</span><span class="font-bold text-rose-600">${formatBRL(totalExp)}</span></div>
           </div>
 
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
-            ${results.length ? results.map(txRowHTML).join('') : `<p class="p-8 text-center text-sm text-slate-500">Nenhum lançamento encontrado com esses filtros.</p>`}
+            ${filtered.length ? filtered.map(txRowHTML).join('') : `<p class="p-8 text-center text-sm text-slate-500">Nenhum resultado encontrado para os filtros aplicados.</p>`}
           </div>
         </div>
       `;
     }
 
-    function openReceivableModal() {
-      const recCats = getCategories('receivable');
-      document.getElementById('generic-modal-title').textContent = 'Novo Valor a Receber';
-      document.getElementById('generic-modal-body').innerHTML = `
-        <form onsubmit="handleSaveReceivable(event)" class="space-y-4">
-          <div><label class="block text-xs font-semibold text-slate-500 mb-1">Pessoa</label><input type="text" id="rec-person" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
-          <div><label class="block text-xs font-semibold text-slate-500 mb-1">Descrição</label><input type="text" id="rec-desc" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
-          <div><label class="block text-xs font-semibold text-slate-500 mb-1">Categoria</label><select id="rec-category" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">${recCats.map(c => `<option value="${c}">${c}</option>`).join('')}</select></div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Valor (R$)</label>
-              <input type="number" step="0.01" min="0.01" id="rec-amount" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
-              <label class="flex items-center gap-2 mt-2 text-xs text-amber-700 dark:text-amber-300 cursor-pointer">
-                <input type="checkbox" id="rec-unknown-amount" onchange="toggleUnknownAmountField('rec-unknown-amount', 'rec-amount')" class="w-3.5 h-3.5 accent-amber-600 rounded" />
-                <span class="font-semibold">Ainda não sei o valor</span>
-              </label>
-            </div>
-            <div><label class="block text-xs font-semibold text-slate-500 mb-1">Data</label><input type="date" id="rec-date" value="${formatISODate(globalFocusDate)}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
-          </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm">Salvar</button>
-        </form>
-      `;
-      document.getElementById('generic-modal').classList.remove('hidden');
-    }
-
-    function toggleUnknownAmountField(chkId, inputId) {
-      const unknown = document.getElementById(chkId)?.checked;
-      const amtInput = document.getElementById(inputId);
-      if (!amtInput) return;
-      if (unknown) {
-        amtInput.removeAttribute('required');
-        amtInput.setAttribute('min', '0');
-        if (!amtInput.value) amtInput.value = '0.00';
-        amtInput.placeholder = 'A definir depois';
-      } else {
-        amtInput.setAttribute('required', 'required');
-        amtInput.setAttribute('min', '0.01');
-        amtInput.placeholder = '0,00';
-      }
-    }
-
-    function handleSaveReceivable(e) {
-      e.preventDefault();
-      const isUnknown = document.getElementById('rec-unknown-amount')?.checked;
-      state.receivables.push({
-        id: `rec-${Date.now()}`,
-        person: document.getElementById('rec-person').value.trim(),
-        description: document.getElementById('rec-desc').value.trim(),
-        category: document.getElementById('rec-category').value || 'Outros',
-        amount: Number(document.getElementById('rec-amount').value || 0),
-        date: document.getElementById('rec-date').value,
-        received: false,
-        isEstimated: !!isUnknown
-      });
-      saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Valor a receber adicionado!');
-    }
-
-    function openReceivableActionsModal(id) {
-      const r = state.receivables.find(x => x.id === id);
-      if (!r) return;
-      document.getElementById('generic-modal-title').textContent = `${r.person} — ${r.description}`;
-      document.getElementById('generic-modal-body').innerHTML = `
-        <div class="space-y-3">
-          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm space-y-1.5">
-            <p><span class="text-slate-500">Valor:</span> <strong class="float-right text-blue-600">${formatBRLAlways(r.amount)}</strong></p>
-            <p><span class="text-slate-500">Data:</span> <strong class="float-right">${formatDateBR(r.date)}</strong></p>
-            <p><span class="text-slate-500">Status:</span> <strong class="float-right">${r.received ? 'Recebido' : 'Pendente'}</strong></p>
-          </div>
-          <button onclick="const x=state.receivables.find(i=>i.id==='${r.id}'); if(x){x.received=!x.received; saveState(); closeModal('generic-modal'); renderCurrentView(); showToast(x.received?'Marcado como recebido!':'Voltou para pendente.');}" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm">${r.received ? 'Voltar para Pendente' : 'Confirmar Recebimento'}</button>
-          <button onclick="closeModal('generic-modal'); deleteReceivable('${r.id}')" class="w-full py-2.5 rounded-xl border border-rose-300 text-rose-600 font-semibold text-sm">Excluir Registro</button>
-        </div>
-      `;
-      document.getElementById('generic-modal').classList.remove('hidden');
-    }
-
-    function deleteReceivable(id) {
-      showConfirm('Excluir A Receber', 'Deseja remover este registro?', () => {
-        state.receivables = state.receivables.filter(x => x.id !== id);
-        saveState(); renderCurrentView(); showToast('Registro removido.', 'info');
-      });
-    }
-
-    function renderPayables(el) {
-      const list = filterByGlobalPeriod(state.payables).sort((a, b) => a.date.localeCompare(b.date));
-      const totalPending = list.filter(p => !p.paid).reduce((s, p) => s + Number(p.amount), 0);
-      const totalPaid = list.filter(p => p.paid).reduce((s, p) => s + Number(p.amount), 0);
+    function renderReceivables(el) {
+      const list = filterByGlobalPeriod(state.receivables || []).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const totalPending = list.filter(r => !r.received).reduce((s, r) => s + Number(r.amount || 0), 0);
+      const totalReceived = list.filter(r => r.received).reduce((s, r) => s + Number(r.amount || 0), 0);
       el.innerHTML = `
         <div class="space-y-5">
           <div class="flex items-center justify-between flex-wrap gap-3">
-            <div><h3 class="text-lg font-bold">Valores a Pagar</h3><p class="text-xs text-slate-500">Contas e dívidas que você precisa pagar para outras pessoas</p></div>
+            <div><h3 class="text-lg font-bold">Valores a Receber</h3><p class="text-xs text-slate-500">Dinheiro que outras pessoas te devem (empréstimos, rateios, reembolsos)</p></div>
+            <button onclick="openReceivableModal()" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition"><i data-lucide="plus" class="w-4 h-4"></i><span>Novo A Receber</span></button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800"><p class="text-xs font-semibold text-slate-500">Pendente no período</p><p class="text-2xl font-bold text-blue-600 mt-1">${formatBRL(totalPending)}</p></div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800"><p class="text-xs font-semibold text-slate-500">Já recebido no período</p><p class="text-2xl font-bold text-emerald-600 mt-1">${formatBRL(totalReceived)}</p></div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
+            ${list.length ? list.map(r => `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3.5"><div class="min-w-0 flex-1"><p class="text-sm font-bold truncate">${r.person} — <span class="font-medium text-slate-600 dark:text-slate-300">${r.description}</span> ${r.isEstimated ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">Estimado</span>` : ''}</p><p class="text-[11px] text-slate-500">${formatDateBR(r.date)}${r.category ? ` • <span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 font-semibold">${r.category}</span>` : ''}</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-sm font-bold text-blue-600 whitespace-nowrap">+ ${formatBRL(r.amount)}</span><button onclick="openReceivableActionsModal('${r.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${r.received ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">${r.received ? 'Recebido' : 'Receber'}</button><button onclick="deleteReceivable('${r.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`).join('') : `<p class="p-8 text-center text-sm text-slate-500">Nenhum valor a receber neste período.</p>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPayables(el) {
+      const list = filterByGlobalPeriod(state.payables || []).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const totalPending = list.filter(p => !p.paid).reduce((s, p) => s + Number(p.amount || 0), 0);
+      const totalPaid = list.filter(p => p.paid).reduce((s, p) => s + Number(p.amount || 0), 0);
+      el.innerHTML = `
+        <div class="space-y-5">
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <div><h3 class="text-lg font-bold">Valores a Pagar</h3><p class="text-xs text-slate-500">Contas e dívidas que você precisa pagar para outras pessoas ou serviços</p></div>
             <button onclick="openPayableModal()" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition"><i data-lucide="plus" class="w-4 h-4"></i><span>Novo A Pagar</span></button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -2039,872 +1975,178 @@
       `;
     }
 
-    function openPayableModal() {
-      const payCats = getCategories('payable');
-      document.getElementById('generic-modal-title').textContent = 'Novo Valor a Pagar';
-      document.getElementById('generic-modal-body').innerHTML = `
-        <form onsubmit="handleSavePayable(event)" class="space-y-4">
-          <div><label class="block text-xs font-semibold text-slate-500 mb-1">Pessoa / Credor</label><input type="text" id="payb-person" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
-          <div><label class="block text-xs font-semibold text-slate-500 mb-1">Descrição</label><input type="text" id="payb-desc" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
-          <div><label class="block text-xs font-semibold text-slate-500 mb-1">Categoria</label><select id="payb-category" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">${payCats.map(c => `<option value="${c}">${c}</option>`).join('')}</select></div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Valor (R$)</label>
-              <input type="number" step="0.01" min="0.01" id="payb-amount" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
-              <label class="flex items-center gap-2 mt-2 text-xs text-amber-700 dark:text-amber-300 cursor-pointer">
-                <input type="checkbox" id="payb-unknown-amount" onchange="toggleUnknownAmountField('payb-unknown-amount', 'payb-amount')" class="w-3.5 h-3.5 accent-amber-600 rounded" />
-                <span class="font-semibold">Ainda não sei o valor</span>
-              </label>
-            </div>
-            <div><label class="block text-xs font-semibold text-slate-500 mb-1">Data</label><input type="date" id="payb-date" value="${formatISODate(globalFocusDate)}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
-          </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm">Salvar</button>
-        </form>
-      `;
-      document.getElementById('generic-modal').classList.remove('hidden');
+    function getCalendarEventsForDate(iso) {
+      const txs = (state.transactions || []).filter(t => t.date === iso).map(t => ({
+        kind: 'tx',
+        id: t.id,
+        type: t.type,
+        title: t.description,
+        amount: Number(t.userAmount ?? t.amount ?? 0),
+        paid: !!t.paid,
+        badge: t.type === 'income' ? 'Receita' : t.type === 'transfer' ? 'Transf.' : 'Despesa'
+      }));
+      const recs = (state.receivables || []).filter(r => r.date === iso).map(r => ({
+        kind: 'rec',
+        id: r.id,
+        type: 'income',
+        title: `${r.person} — ${r.description}`,
+        amount: Number(r.amount || 0),
+        paid: !!r.received,
+        badge: 'A Receber'
+      }));
+      const pays = (state.payables || []).filter(p => p.date === iso).map(p => ({
+        kind: 'pay',
+        id: p.id,
+        type: 'expense',
+        title: `${p.person} — ${p.description}`,
+        amount: Number(p.amount || 0),
+        paid: !!p.paid,
+        badge: 'A Pagar'
+      }));
+      return [...txs, ...recs, ...pays];
     }
 
-    function handleSavePayable(e) {
-      e.preventDefault();
-      const isUnknown = document.getElementById('payb-unknown-amount')?.checked;
-      state.payables.push({
-        id: `pay-${Date.now()}`,
-        person: document.getElementById('payb-person').value.trim(),
-        description: document.getElementById('payb-desc').value.trim(),
-        category: document.getElementById('payb-category').value || 'Outros',
-        amount: Number(document.getElementById('payb-amount').value || 0),
-        date: document.getElementById('payb-date').value,
-        paid: false,
-        isEstimated: !!isUnknown
-      });
-      saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Valor a pagar adicionado!');
+    function openCalendarDay(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      globalFocusDate = new Date(y, m - 1, d);
+      currentMonth = globalFocusDate.getMonth();
+      currentYear = globalFocusDate.getFullYear();
+      globalPeriodView = 'day';
+      updateHeaderMonth();
+      renderCurrentView();
     }
 
-    function openPayableActionsModal(id) {
-      const p = state.payables.find(x => x.id === id);
-      if (!p) return;
-      document.getElementById('generic-modal-title').textContent = `${p.person} — ${p.description}`;
-      document.getElementById('generic-modal-body').innerHTML = `
-        <div class="space-y-3">
-          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm space-y-1.5">
-            <p><span class="text-slate-500">Valor:</span> <strong class="float-right text-rose-600">${formatBRLAlways(p.amount)}</strong></p>
-            <p><span class="text-slate-500">Data:</span> <strong class="float-right">${formatDateBR(p.date)}</strong></p>
-            <p><span class="text-slate-500">Status:</span> <strong class="float-right">${p.paid ? 'Pago' : 'Pendente'}</strong></p>
-          </div>
-          <button onclick="const x=state.payables.find(i=>i.id==='${p.id}'); if(x){x.paid=!x.paid; saveState(); closeModal('generic-modal'); renderCurrentView(); showToast(x.paid?'Marcado como pago!':'Voltou para pendente.');}" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm">${p.paid ? 'Voltar para Pendente' : 'Confirmar Pagamento'}</button>
-          <button onclick="closeModal('generic-modal'); deletePayable('${p.id}')" class="w-full py-2.5 rounded-xl border border-rose-300 text-rose-600 font-semibold text-sm">Excluir Registro</button>
-        </div>
-      `;
-      document.getElementById('generic-modal').classList.remove('hidden');
+    function openCalendarMonth(y, m) {
+      globalFocusDate = new Date(y, m, 1);
+      currentMonth = m;
+      currentYear = y;
+      globalPeriodView = 'month';
+      updateHeaderMonth();
+      renderCurrentView();
     }
 
-    function deletePayable(id) {
-      showConfirm('Excluir A Pagar', 'Deseja remover este registro?', () => {
-        state.payables = state.payables.filter(x => x.id !== id);
-        saveState(); renderCurrentView(); showToast('Registro removido.', 'info');
-      });
-    }
-
-    // =========================================================================
-    // CONTAS BANCÁRIAS & CARTÕES
-    // =========================================================================
-    function getAccountBalance(accId) {
-      const acc = state.accounts.find(a => a.id === accId);
-      let bal = Number(acc?.initialBalance || 0);
-      state.transactions.forEach(tx => {
-        if (!tx.paid) return;
-        const val = Number(tx.amount);
-        if (tx.type === 'income' && tx.accountId === accId) bal += val;
-        if (tx.type === 'expense' && tx.accountId === accId && !tx.cardId) bal -= val;
-        if (tx.type === 'transfer') { if (tx.accountId === accId) bal -= val; if (tx.destAccountId === accId) bal += val; }
-      });
-      return bal;
-    }
-
-    function renderAccounts(el) {
-      const totalBal = state.accounts.reduce((s, a) => s + getAccountBalance(a.id), 0);
-      el.innerHTML = `<div class="space-y-5"><div class="flex items-center justify-between flex-wrap gap-3"><div><h3 class="text-lg font-bold">Contas Bancárias</h3><p class="text-xs text-slate-500">Saldo consolidado: <strong class="text-indigo-600">${formatBRL(totalBal)}</strong></p></div><button onclick="openAccountModal()" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold"><i data-lucide="plus" class="w-4 h-4"></i><span>Nova Conta</span></button></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${state.accounts.map(a => { const bal = getAccountBalance(a.id); return `<div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-3"><div class="flex items-start justify-between gap-2"><div class="flex items-center gap-3 min-w-0"><div class="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0" style="background:${a.color || '#6366f1'}"><i data-lucide="landmark" class="w-5 h-5"></i></div><div class="min-w-0"><h4 class="text-sm font-bold truncate">${a.name}</h4><p class="text-[11px] text-slate-500">${a.type || 'Conta Corrente'}</p></div></div><div class="flex gap-1"><button onclick="openAccountModal('${a.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteAccount('${a.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div><div class="pt-2 border-t border-slate-100 dark:border-slate-800"><p class="text-[11px] text-slate-500">Saldo atual</p><p class="text-xl font-bold ${bal >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatBRL(bal)}</p></div></div>`; }).join('')}</div></div>`;
-    }
-
-    function openAccountModal(id = null) {
-      const acc = id ? state.accounts.find(a => a.id === id) : null;
-      document.getElementById('generic-modal-title').textContent = acc ? 'Editar Conta' : 'Nova Conta';
-      document.getElementById('generic-modal-body').innerHTML = `<form onsubmit="handleSaveAccount(event, '${id || ''}')" class="space-y-4"><div><label class="block text-xs font-semibold text-slate-500 mb-1">Nome da Conta</label><input type="text" id="acc-name" value="${acc ? acc.name : ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div><div class="grid grid-cols-2 gap-3"><div><label class="block text-xs font-semibold text-slate-500 mb-1">Tipo</label><select id="acc-type" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"><option value="Conta Corrente" ${acc?.type === 'Conta Corrente' ? 'selected' : ''}>Conta Corrente</option><option value="Poupança" ${acc?.type === 'Poupança' ? 'selected' : ''}>Poupança</option><option value="Dinheiro" ${acc?.type === 'Dinheiro' ? 'selected' : ''}>Dinheiro</option><option value="Investimento" ${acc?.type === 'Investimento' ? 'selected' : ''}>Investimento</option></select></div><div><label class="block text-xs font-semibold text-slate-500 mb-1">Cor</label><input type="color" id="acc-color" value="${acc?.color || '#6366f1'}" class="w-full h-[42px] rounded-xl cursor-pointer" /></div></div><div><label class="block text-xs font-semibold text-slate-500 mb-1">Saldo Inicial (R$)</label><input type="number" step="0.01" id="acc-balance" value="${acc ? Number(acc.initialBalance || 0).toFixed(2) : '0.00'}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" /></div><button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Salvar Conta</button></form>`;
-      document.getElementById('generic-modal').classList.remove('hidden');
-    }
-
-    function handleSaveAccount(e, id) {
-      e.preventDefault();
-      const rawBal = String(document.getElementById('acc-balance').value || '0').replace(',', '.');
-      const data = {
-        name: document.getElementById('acc-name').value.trim(),
-        type: document.getElementById('acc-type').value,
-        color: document.getElementById('acc-color').value,
-        initialBalance: Number(parseFloat(rawBal).toFixed(2)) || 0
-      };
-      if (id) {
-        const idx = state.accounts.findIndex(a => a.id === id);
-        if (idx >= 0) {
-          state.accounts[idx] = { ...state.accounts[idx], ...data };
-        }
-      } else {
-        state.accounts.push({ id: `acc-${Date.now()}`, ...data });
-      }
-      saveState(); closeModal('generic-modal'); renderCurrentView();
-      showToast(id ? 'Conta atualizada!' : 'Conta adicionada!');
-    }
-
-    function deleteAccount(id) {
-      if (state.accounts.length <= 1) { showToast('Mantenha pelo menos uma conta cadastrada.', 'warning'); return; }
-      const acc = state.accounts.find(a => a.id === id);
-      showConfirm('Excluir Conta', `Deseja realmente excluir "${acc?.name}"?`, () => { state.accounts = state.accounts.filter(a => a.id !== id); saveState(); renderCurrentView(); showToast('Conta excluída.', 'info'); });
-    }
-
-    function renderCards(el) {
-      const periodTxs = filterByGlobalPeriod(state.transactions).filter(t => t.type === 'expense' && t.cardId);
-      el.innerHTML = `<div class="space-y-5"><div class="flex items-center justify-between flex-wrap gap-3"><div><h3 class="text-lg font-bold">Cartões (Crédito e Débito)</h3><p class="text-xs text-slate-500">Controle de limite, tipo do cartão, fatura do período e vencimentos</p></div><button onclick="openCardModal()" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold"><i data-lucide="plus" class="w-4 h-4"></i><span>Novo Cartão</span></button></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${state.cards.length ? state.cards.map(c => { const bill = periodTxs.filter(t => t.cardId === c.id).reduce((s, t) => s + Number(t.amount), 0); const limit = Number(c.limit || 0); const pct = limit > 0 ? Math.min(100, Math.round((bill / limit) * 100)) : 0; const cType = c.cardType || 'Crédito'; const linkedAcc = cType === 'Débito' && c.accountId ? state.accounts.find(a => a.id === c.accountId) : null; const accBal = linkedAcc ? getAccountBalance(linkedAcc.id) : null; return `<div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-4"><div class="flex items-start justify-between gap-2"><div class="flex items-center gap-3 min-w-0"><div class="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0" style="background:${c.color || '#6366f1'}"><i data-lucide="credit-card" class="w-5 h-5"></i></div><div class="min-w-0"><div class="flex items-center gap-1.5"><h4 class="text-sm font-bold truncate">${c.name}</h4><span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${cType === 'Débito' ? 'bg-blue-100 text-blue-700' : 'bg-indigo-100 text-indigo-700'}">${cType}</span></div><p class="text-[11px] text-slate-500">${cType === 'Débito' ? (linkedAcc ? `Conta: ${linkedAcc.name}` : 'Débito em conta') : `Fecha dia ${c.closingDay || 1} • Vence dia ${c.dueDay || 10}`}</p></div></div><div class="flex gap-1"><button onclick="openCardModal('${c.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteCard('${c.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div><div class="space-y-1.5"><div class="flex justify-between text-xs font-semibold"><span class="text-slate-500">${cType === 'Débito' ? 'Gasto no período' : 'Fatura do período'}</span><span class="text-rose-600">${formatBRL(bill)}</span></div>${cType === 'Crédito' ? `<div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full ${pct > 80 ? 'bg-rose-500' : 'bg-indigo-600'}" style="width:${pct}%"></div></div><div class="flex justify-between text-[11px] text-slate-500"><span>${pct}% usado</span><span>Limite: ${formatBRL(limit)}</span></div>` : (linkedAcc ? `<div class="flex justify-between text-[11px] font-semibold pt-1 border-t border-slate-100 dark:border-slate-800"><span class="text-slate-500">Saldo disponível (${linkedAcc.name}):</span><span class="${accBal >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatBRL(accBal)}</span></div>` : '')}</div></div>`; }).join('') : `<p class="col-span-full p-8 text-center text-sm text-slate-500 bg-white dark:bg-slate-900 rounded-2xl border">Nenhum cartão cadastrado.</p>`}</div></div>`;
-    }
-
-    function openCardModal(id = null) {
-      const c = id ? state.cards.find(x => x.id === id) : null;
-      const cType = c?.cardType || 'Crédito';
-      const accOptions = (state.accounts || []).map(a => `<option value="${a.id}" ${c?.accountId === a.id ? 'selected' : ''}>🏦 ${formatAccountLabel(a)}</option>`).join('');
-      document.getElementById('generic-modal-title').textContent = c ? 'Editar Cartão' : 'Novo Cartão';
-      document.getElementById('generic-modal-body').innerHTML = `<form onsubmit="handleSaveCard(event, '${id || ''}')" class="space-y-4"><div><label class="block text-xs font-semibold text-slate-500 mb-1">Nome do Cartão</label><input type="text" id="card-name" value="${c ? c.name : ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div><div><label class="block text-xs font-semibold text-slate-500 mb-1">Tipo do Cartão</label><select id="card-type" onchange="onCardTypeChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"><option value="Crédito" ${cType === 'Crédito' ? 'selected' : ''}>Crédito</option><option value="Débito" ${cType === 'Débito' ? 'selected' : ''}>Débito</option></select></div><div id="card-debit-account-wrapper" class="${cType === 'Débito' ? '' : 'hidden'}"><label class="block text-xs font-semibold text-slate-500 mb-1">Conta Vinculada (o limite será o saldo dela)</label><select id="card-account-id" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">${accOptions}</select></div><div class="grid grid-cols-2 gap-3"><div id="card-limit-wrapper" class="${cType === 'Débito' ? 'hidden' : ''}"><label class="block text-xs font-semibold text-slate-500 mb-1">Limite (R$)</label><input type="number" step="0.01" min="0" id="card-limit" value="${c ? c.limit : 0}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" /></div><div class="${cType === 'Débito' ? 'col-span-2' : ''}" id="card-color-wrapper"><label class="block text-xs font-semibold text-slate-500 mb-1">Cor</label><input type="color" id="card-color" value="${c?.color || '#6366f1'}" class="w-full h-[42px] rounded-xl cursor-pointer" /></div></div><div id="card-dates-wrapper" class="grid grid-cols-2 gap-3 ${cType === 'Débito' ? 'hidden' : ''}"><div><label class="block text-xs font-semibold text-slate-500 mb-1">Dia Fechamento</label><input type="number" min="1" max="31" id="card-closing" value="${c?.closingDay || 3}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div><div><label class="block text-xs font-semibold text-slate-500 mb-1">Dia Vencimento</label><input type="number" min="1" max="31" id="card-due" value="${c?.dueDay || 10}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div></div><button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Salvar Cartão</button></form>`;
-      document.getElementById('generic-modal').classList.remove('hidden');
-    }
-
-    function onCardTypeChange() {
-      const isDebit = document.getElementById('card-type')?.value === 'Débito';
-      document.getElementById('card-debit-account-wrapper')?.classList.toggle('hidden', !isDebit);
-      document.getElementById('card-limit-wrapper')?.classList.toggle('hidden', isDebit);
-      document.getElementById('card-dates-wrapper')?.classList.toggle('hidden', isDebit);
-      document.getElementById('card-color-wrapper')?.classList.toggle('col-span-2', isDebit);
-    }
-
-    function handleSaveCard(e, id) {
-      e.preventDefault();
-      const cardType = document.getElementById('card-type').value;
-      const isDebit = cardType === 'Débito';
-      const data = {
-        name: document.getElementById('card-name').value.trim(),
-        cardType,
-        accountId: isDebit ? (document.getElementById('card-account-id')?.value || null) : null,
-        limit: isDebit ? 0 : Number(document.getElementById('card-limit').value || 0),
-        color: document.getElementById('card-color').value,
-        closingDay: isDebit ? null : Number(document.getElementById('card-closing').value || 3),
-        dueDay: isDebit ? null : Number(document.getElementById('card-due').value || 10)
-      };
-      if (id) { const idx = state.cards.findIndex(x => x.id === id); if (idx >= 0) state.cards[idx] = { ...state.cards[idx], ...data }; }
-      else state.cards.push({ id: `card-${Date.now()}`, ...data });
-      saveState(); closeModal('generic-modal'); renderCurrentView(); showToast(id ? 'Cartão atualizado!' : 'Cartão adicionado!');
-    }
-
-    function deleteCard(id) {
-      const c = state.cards.find(x => x.id === id);
-      showConfirm('Excluir Cartão', `Deseja realmente excluir "${c?.name}"?`, () => { state.cards = state.cards.filter(x => x.id !== id); saveState(); renderCurrentView(); showToast('Cartão excluído.', 'info'); });
-    }
-
-    // =========================================================================
-    // METAS FINANCEIRAS (CRUD COMPLETO + DEPÓSITOS E RELATÓRIO)
-    // =========================================================================
-    function renderGoals(el) {
-      el.innerHTML = `
-        <div class="space-y-5">
-          <div class="flex items-center justify-between flex-wrap gap-3">
-            <div>
-              <h3 class="text-lg font-bold">Metas Financeiras</h3>
-              <p class="text-xs text-slate-500">Acompanhe sua evolução, acrescente depósitos e veja em qual conta o dinheiro está guardado</p>
-            </div>
-            <button onclick="openGoalModal()" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
-              <i data-lucide="plus" class="w-4 h-4"></i><span>Nova Meta</span>
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            ${state.goals.length ? state.goals.map(g => {
-              const target = Number(g.target || 0);
-              const cur = Number(g.current || 0);
-              const pct = target > 0 ? Math.min(100, Math.round((cur / target) * 100)) : 0;
-              const rem = Math.max(0, target - cur);
-              const depCount = Array.isArray(g.deposits) ? g.deposits.length : 0;
-              return `
-                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-3 hover:border-indigo-300 dark:hover:border-indigo-700 transition">
-                  <div class="flex items-start justify-between gap-2">
-                    <button onclick="openGoalReportModal('${g.id}')" class="text-left min-w-0 flex-1 group">
-                      <h4 class="text-sm font-bold group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition truncate">${g.name}</h4>
-                      <p class="text-[11px] text-slate-500 mt-0.5">${depCount} depósito(s) registrado(s) • Ver relatório</p>
-                    </button>
-                    <div class="flex items-center gap-1 shrink-0">
-                      <button onclick="openGoalModal('${g.id}')" title="Editar meta" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-                      <button onclick="deleteGoal('${g.id}')" title="Excluir meta" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                    </div>
-                  </div>
-                  <div onclick="openGoalReportModal('${g.id}')" class="cursor-pointer space-y-2.5">
-                    <div class="flex justify-between items-baseline">
-                      <span class="text-xl font-bold text-emerald-600">${formatBRL(cur)}</span>
-                      <span class="text-xs font-semibold text-slate-500">de ${formatBRL(target)}</span>
-                    </div>
-                    <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                      <div class="h-full rounded-full" style="width:${pct}%; background:${g.color || '#10b981'}"></div>
-                    </div>
-                    <p class="text-[11px] text-slate-500">${pct}% concluído • Faltam <strong>${formatBRL(rem)}</strong></p>
-                  </div>
-                  <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                    <button onclick="openGoalDepositModal('${g.id}')" class="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
-                      <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i><span>Acrescentar valor</span>
-                    </button>
-                    <button onclick="openGoalReportModal('${g.id}')" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-200 text-xs font-semibold transition">
-                      <i data-lucide="file-text" class="w-3.5 h-3.5"></i><span>Relatório</span>
-                    </button>
-                  </div>
-                </div>
-              `;
-            }).join('') : `<p class="col-span-full p-8 text-center text-sm text-slate-500 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800">Nenhuma meta cadastrada.</p>`}
-          </div>
-        </div>
-      `;
-    }
-
-    function openGoalDepositModal(id) {
-      const g = state.goals.find(x => x.id === id);
-      if (!g) return;
+    function renderCalendar(el) {
+      const y = globalFocusDate.getFullYear();
+      const m = globalFocusDate.getMonth();
       const todayISO = formatISODate(new Date());
-      const sourceOpts = [
-        ...(state.accounts || []).map(a => `<option value="acc:${a.id}">🏦 ${formatAccountLabel(a)}</option>`),
-        ...(state.cards || []).map(c => `<option value="card:${c.id}">💳 ${formatCardLabel(c)}</option>`)
-      ].join('');
 
-      document.getElementById('generic-modal-title').textContent = `Acrescentar Valor — ${g.name}`;
-      document.getElementById('generic-modal-body').innerHTML = `
-        <form onsubmit="handleAddGoalDeposit(event, '${g.id}')" class="space-y-4">
-          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
-            <span class="text-slate-500 font-medium">Valor atual na meta</span>
-            <strong class="text-sm text-emerald-600">${formatBRLAlways(g.current || 0)}</strong>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Valor a acrescentar (R$)</label>
-              <input type="number" step="0.01" min="0.01" id="gdep-amount" required placeholder="0,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold" />
+      if (globalPeriodView === 'day') {
+        const iso = formatISODate(globalFocusDate);
+        const events = getCalendarEventsForDate(iso);
+        const inc = events.filter(e => e.type === 'income').reduce((s, e) => s + e.amount, 0);
+        const exp = events.filter(e => e.type === 'expense').reduce((s, e) => s + e.amount, 0);
+        el.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-lg font-bold">Calendário — ${formatDateBR(iso)}</h3>
+                <p class="text-xs text-slate-500">Todos os lançamentos, A Receber e A Pagar deste dia.</p>
+              </div>
+              <button onclick="setGlobalPeriodView('month')" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-950/60">Voltar para Mês</button>
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Data do depósito</label>
-              <input type="date" id="gdep-date" value="${todayISO}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200/80 dark:border-slate-800 flex justify-between"><span class="text-xs font-semibold text-slate-500">Entradas / A Receber</span><strong class="text-blue-600">+ ${formatBRL(inc)}</strong></div>
+              <div class="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200/80 dark:border-slate-800 flex justify-between"><span class="text-xs font-semibold text-slate-500">Despesas / A Pagar</span><strong class="text-rose-600">- ${formatBRL(exp)}</strong></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
+              ${events.length ? events.map(ev => {
+                const action = ev.kind === 'tx' ? `openTxActionsModal('${ev.id}')` : ev.kind === 'rec' ? `openReceivableActionsModal('${ev.id}')` : `openPayableActionsModal('${ev.id}')`;
+                const color = ev.type === 'income' ? 'text-blue-600' : ev.type === 'transfer' ? 'text-emerald-600' : 'text-rose-600';
+                const sign = ev.type === 'income' ? '+' : ev.type === 'transfer' ? '⇄' : '-';
+                return `<div onclick="${action}" class="flex items-center justify-between gap-3 px-4 py-3 cursor-pointer hover:bg-slate-50/70 dark:hover:bg-slate-800/40"><div class="min-w-0 flex-1"><p class="text-sm font-semibold truncate">${ev.title}</p><p class="text-[11px] text-slate-500">${ev.badge} • ${ev.paid ? 'Efetivado' : 'Pendente'}</p></div><span class="text-sm font-bold ${color} whitespace-nowrap">${sign} ${formatBRL(ev.amount)}</span></div>`;
+              }).join('') : `<p class="p-8 text-center text-sm text-slate-500">Nenhum evento neste dia.</p>`}
             </div>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">De onde está saindo o dinheiro? (Conta ou Cartão)</label>
-            <select id="gdep-source" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-              <option value="">Não debitar de nenhuma conta</option>
-              ${sourceOpts}
-            </select>
-          </div>
-          <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
-            <input type="checkbox" id="gdep-debit" checked class="w-4 h-4 accent-emerald-600 rounded" />
-            <span>Debitar automaticamente do saldo da conta/cartão selecionado</span>
-          </label>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">Observação (opcional)</label>
-            <input type="text" id="gdep-note" placeholder="Ex.: Sobra do salário, rendimento, 13º..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-          </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm">
-            Somar na Meta
-          </button>
-        </form>
-      `;
-      document.getElementById('generic-modal').classList.remove('hidden');
-      safeCreateIcons();
-    }
-
-    function handleAddGoalDeposit(e, id) {
-      e.preventDefault();
-      const g = state.goals.find(x => x.id === id);
-      if (!g) return;
-      const amount = Number(document.getElementById('gdep-amount').value);
-      const date = document.getElementById('gdep-date').value;
-      const sourceRaw = document.getElementById('gdep-source')?.value || '';
-      const shouldDebit = document.getElementById('gdep-debit')?.checked && sourceRaw;
-      const note = document.getElementById('gdep-note').value.trim();
-      let accountLabel = 'Não informado';
-      if (sourceRaw.startsWith('acc:')) {
-        const a = state.accounts.find(x => x.id === sourceRaw.slice(4));
-        if (a) accountLabel = formatAccountLabel(a);
-      } else if (sourceRaw.startsWith('card:')) {
-        const c = state.cards.find(x => x.id === sourceRaw.slice(5));
-        if (c) accountLabel = formatCardLabel(c);
+        `;
+        return;
       }
 
-      if (!Array.isArray(g.deposits)) g.deposits = [];
-      g.deposits.push({ id: `gdep-${Date.now()}`, amount, date, account: accountLabel, note });
-      g.current = Number((Number(g.current || 0) + amount).toFixed(2));
-      if (shouldDebit) {
-        state.transactions.push({
-          id: `tx-goal-${Date.now()}`,
-          type: 'expense',
-          description: `Depósito Meta: ${g.name}`,
-          amount,
-          userAmount: amount,
-          date,
-          category: 'Metas',
-          paymentMethod: sourceRaw.startsWith('card:') ? 'Cartão' : 'Conta',
-          accountId: sourceRaw.startsWith('acc:') ? sourceRaw.slice(4) : null,
-          cardId: sourceRaw.startsWith('card:') ? sourceRaw.slice(5) : null,
-          paid: true,
-          paidBank: accountLabel
+      if (globalPeriodView === 'year') {
+        const months = Array.from({ length: 12 }, (_, idx) => {
+          const prefix = `${y}-${String(idx + 1).padStart(2, '0')}`;
+          const txs = (state.transactions || []).filter(t => (t.date || '').startsWith(prefix));
+          const recs = (state.receivables || []).filter(r => (r.date || '').startsWith(prefix));
+          const pays = (state.payables || []).filter(p => (p.date || '').startsWith(prefix));
+          const inc = txs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.userAmount ?? t.amount ?? 0), 0)
+            + recs.reduce((s, r) => s + Number(r.amount || 0), 0);
+          const exp = txs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.userAmount ?? t.amount ?? 0), 0)
+            + pays.reduce((s, p) => s + Number(p.amount || 0), 0);
+          const label = new Date(y, idx, 1).toLocaleDateString('pt-BR', { month: 'long' });
+          return { idx, label, inc, exp, bal: inc - exp };
         });
-      }
-      saveState();
-      closeModal('generic-modal');
-      renderCurrentView();
-      showToast(`${formatBRLAlways(amount)} acrescentado à meta!`);
-    }
-
-    function openGoalReportModal(id) {
-      const g = state.goals.find(x => x.id === id);
-      if (!g) return;
-      const deposits = Array.isArray(g.deposits) ? [...g.deposits].sort((a, b) => (b.date || '').localeCompare(a.date || '')) : [];
-      const target = Number(g.target || 0);
-      const cur = Number(g.current || 0);
-      const pct = target > 0 ? Math.min(100, Math.round((cur / target) * 100)) : 0;
-
-      // Agrupa os depósitos por conta/banco
-      const byAccount = {};
-      deposits.forEach(d => {
-        const key = d.account || 'Não informado';
-        byAccount[key] = (byAccount[key] || 0) + Number(d.amount || 0);
-      });
-      const accountEntries = Object.entries(byAccount).sort((a, b) => b[1] - a[1]);
-
-      document.getElementById('generic-modal-title').textContent = `Relatório da Meta — ${g.name}`;
-      document.getElementById('generic-modal-body').innerHTML = `
-        <div class="space-y-4">
-          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2 text-sm">
-            <div class="flex justify-between"><span class="text-slate-500">Valor Atual:</span><strong class="text-emerald-600">${formatBRLAlways(cur)}</strong></div>
-            <div class="flex justify-between"><span class="text-slate-500">Objetivo:</span><strong>${formatBRLAlways(target)}</strong></div>
-            <div class="flex justify-between"><span class="text-slate-500">Progresso:</span><strong>${pct}%</strong></div>
-            <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-              <div class="h-full rounded-full" style="width:${pct}%; background:${g.color || '#10b981'}"></div>
-            </div>
-          </div>
-
-          <div>
-            <h4 class="text-xs font-bold uppercase tracking-wide text-slate-400 mb-2">Onde o dinheiro está guardado</h4>
-            ${accountEntries.length ? `
-              <div class="space-y-1.5">
-                ${accountEntries.map(([acc, sum]) => `
-                  <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 text-xs">
-                    <span class="font-semibold text-indigo-800 dark:text-indigo-300 truncate">${acc}</span>
-                    <strong class="text-indigo-700 dark:text-indigo-300 whitespace-nowrap">${formatBRLAlways(sum)}</strong>
+        el.innerHTML = `
+          <div class="space-y-4">
+            <h3 class="text-lg font-bold">Calendário Anual — ${y}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+              ${months.map(mo => `
+                <button onclick="openCalendarMonth(${y}, ${mo.idx})" class="text-left bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-400 transition space-y-2">
+                  <h4 class="text-sm font-bold capitalize">${mo.label}</h4>
+                  <div class="text-xs space-y-1">
+                    <div class="flex justify-between"><span class="text-slate-500">Entradas:</span><strong class="text-blue-600">+ ${formatBRL(mo.inc)}</strong></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Saídas:</span><strong class="text-rose-600">- ${formatBRL(mo.exp)}</strong></div>
+                    <div class="flex justify-between pt-1 border-t border-slate-100 dark:border-slate-800"><span class="text-slate-500">Saldo:</span><strong class="${mo.bal >= 0 ? 'text-indigo-600' : 'text-rose-600'}">${formatBRL(mo.bal)}</strong></div>
                   </div>
-                `).join('')}
-              </div>
-            ` : `<p class="text-xs text-slate-500 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl">Nenhum depósito registrado ainda. Clique em <strong>Acrescentar valor</strong> para informar em qual conta o dinheiro está.</p>`}
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="text-xs font-bold uppercase tracking-wide text-slate-400">Histórico de Depósitos (${deposits.length})</h4>
-              <button onclick="openGoalDepositModal('${g.id}')" class="text-[11px] font-bold text-emerald-600 hover:underline">+ Acrescentar</button>
-            </div>
-            ${deposits.length ? `
-              <div class="divide-y divide-slate-100 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden max-h-[240px] overflow-y-auto">
-                ${deposits.map(d => `
-                  <div class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs">
-                    <div class="min-w-0 flex-1">
-                      <p class="font-semibold truncate">${d.account || 'Não informado'}</p>
-                      <p class="text-[11px] text-slate-500 truncate">${formatDateBR(d.date)}${d.note ? ' • ' + d.note : ''}</p>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      <strong class="text-emerald-600 whitespace-nowrap">+ ${formatBRLAlways(d.amount)}</strong>
-                      <button onclick="deleteGoalDeposit('${g.id}', '${d.id}')" title="Remover depósito" class="p-1 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                      </button>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            ` : `<p class="text-xs text-slate-500 text-center py-3">Sem depósitos registrados.</p>`}
-          </div>
-        </div>
-      `;
-      document.getElementById('generic-modal').classList.remove('hidden');
-      safeCreateIcons();
-    }
-
-    function deleteGoalDeposit(goalId, depId) {
-      const g = state.goals.find(x => x.id === goalId);
-      if (!g || !Array.isArray(g.deposits)) return;
-      const dep = g.deposits.find(d => d.id === depId);
-      if (!dep) return;
-      showConfirm('Remover Depósito', `Deseja remover o depósito de ${formatBRLAlways(dep.amount)}? Ele será subtraído do valor atual da meta.`, () => {
-        g.deposits = g.deposits.filter(d => d.id !== depId);
-        g.current = Math.max(0, Number((Number(g.current || 0) - Number(dep.amount || 0)).toFixed(2)));
-        saveState();
-        openGoalReportModal(goalId);
-        renderCurrentView();
-        showToast('Depósito removido.', 'info');
-      });
-    }
-
-    function openGoalModal(id = null) {
-      const g = id ? state.goals.find(x => x.id === id) : null;
-      document.getElementById('generic-modal-title').textContent = g ? 'Editar Meta' : 'Nova Meta';
-      document.getElementById('generic-modal-body').innerHTML = `
-        <form onsubmit="handleSaveGoal(event, '${id || ''}')" class="space-y-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">Nome da Meta</label>
-            <input type="text" id="goal-name" value="${g ? g.name : ''}" required placeholder="Ex.: Reserva de Emergência, Viagem..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Valor Atual (R$)</label>
-              <input type="number" step="0.01" min="0" id="goal-current" value="${g ? g.current : 0}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Objetivo (R$)</label>
-              <input type="number" step="0.01" min="0.01" id="goal-target" value="${g ? g.target : 1000}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">Cor</label>
-            <input type="color" id="goal-color" value="${g?.color || '#10b981'}" class="w-full h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer" />
-          </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">Salvar Meta</button>
-        </form>
-      `;
-      document.getElementById('generic-modal').classList.remove('hidden');
-    }
-
-    function handleSaveGoal(e, id) {
-      e.preventDefault();
-      const data = {
-        name: document.getElementById('goal-name').value.trim(),
-        current: Number(document.getElementById('goal-current').value),
-        target: Number(document.getElementById('goal-target').value),
-        color: document.getElementById('goal-color').value
-      };
-      if (id) {
-        const idx = state.goals.findIndex(x => x.id === id);
-        if (idx >= 0) state.goals[idx] = { ...state.goals[idx], ...data };
-      } else {
-        state.goals.push({ id: `g-${Date.now()}`, ...data });
-      }
-      saveState();
-      closeModal('generic-modal');
-      renderCurrentView();
-      showToast(id ? 'Meta atualizada!' : 'Meta adicionada!');
-    }
-
-    function deleteGoal(id) {
-      const g = state.goals.find(x => x.id === id);
-      showConfirm('Excluir Meta', `Deseja realmente excluir "${g?.name}"?`, () => {
-        state.goals = state.goals.filter(x => x.id !== id);
-        saveState();
-        renderCurrentView();
-        showToast('Meta excluída.', 'info');
-      });
-    }
-
-    // =========================================================================
-    // INVESTIMENTOS (CRUD COMPLETO)
-    // =========================================================================
-    function renderInvestments(el) {
-      const totalInv = state.investments.reduce((s, i) => s + Number(i.invested || 0), 0);
-      const totalCur = state.investments.reduce((s, i) => s + Number(i.current || 0), 0);
-      const diff = totalCur - totalInv;
-      const pctTotal = totalInv > 0 ? ((diff / totalInv) * 100).toFixed(2) : '0.00';
-
-      el.innerHTML = `
-        <div class="space-y-5">
-          <div class="flex items-center justify-between flex-wrap gap-3">
-            <div>
-              <h3 class="text-lg font-bold">Investimentos</h3>
-              <p class="text-xs text-slate-500">Patrimônio investido e acompanhamento de rentabilidade</p>
-            </div>
-            <button onclick="openInvestmentModal()" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
-              <i data-lucide="plus" class="w-4 h-4"></i><span>Novo Ativo</span>
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
-              <p class="text-xs font-semibold text-slate-500">Total Aplicado</p>
-              <p class="text-2xl font-bold mt-1">${formatBRL(totalInv)}</p>
-            </div>
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
-              <p class="text-xs font-semibold text-slate-500">Valor Atual</p>
-              <p class="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mt-1">${formatBRL(totalCur)}</p>
-            </div>
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
-              <p class="text-xs font-semibold text-slate-500">Resultado</p>
-              <p class="text-2xl font-bold ${diff >= 0 ? 'text-emerald-600' : 'text-rose-600'} mt-1">${diff >= 0 ? '+' : ''}${formatBRL(diff)} (${pctTotal}%)</p>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            ${state.investments.length ? state.investments.map(inv => {
-              const gain = Number(inv.current) - Number(inv.invested);
-              const pct = inv.invested > 0 ? ((gain / inv.invested) * 100).toFixed(2) : '0.00';
-              return `
-                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-3">
-                  <div class="flex items-start justify-between gap-2">
-                    <div>
-                      <h4 class="text-sm font-bold">${inv.name}</h4>
-                      <span class="inline-block mt-0.5 text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">${inv.type}</span>
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                      <button onclick="openInvestmentModal('${inv.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-                      <button onclick="deleteInvestment('${inv.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                    </div>
-                  </div>
-                  <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1 text-sm">
-                    <div class="flex justify-between"><span class="text-slate-500">Aplicado:</span><strong>${formatBRL(inv.invested)}</strong></div>
-                    <div class="flex justify-between"><span class="text-slate-500">Atual:</span><strong>${formatBRL(inv.current)}</strong></div>
-                    <div class="flex justify-between"><span class="text-slate-500">Rentabilidade:</span><strong class="${gain >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${gain >= 0 ? '+' : ''}${pct}%</strong></div>
-                  </div>
-                </div>
-              `;
-            }).join('') : `<p class="col-span-full p-8 text-center text-sm text-slate-500 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800">Nenhum investimento cadastrado.</p>`}
-          </div>
-        </div>
-      `;
-    }
-
-    function openInvestmentModal(id = null) {
-      const inv = id ? state.investments.find(x => x.id === id) : null;
-      document.getElementById('generic-modal-title').textContent = inv ? 'Editar Investimento' : 'Novo Investimento';
-      document.getElementById('generic-modal-body').innerHTML = `
-        <form onsubmit="handleSaveInvestment(event, '${id || ''}')" class="space-y-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">Nome do Ativo</label>
-            <input type="text" id="inv-name" value="${inv ? inv.name : ''}" required placeholder="Ex.: Tesouro Selic, CDB, PETR4..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">Tipo</label>
-            <select id="inv-type" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-              <option value="Renda Fixa" ${inv?.type === 'Renda Fixa' ? 'selected' : ''}>Renda Fixa</option>
-              <option value="Ações" ${inv?.type === 'Ações' ? 'selected' : ''}>Ações</option>
-              <option value="FIIs" ${inv?.type === 'FIIs' ? 'selected' : ''}>FIIs</option>
-              <option value="Cripto" ${inv?.type === 'Cripto' ? 'selected' : ''}>Cripto</option>
-              <option value="Fundos" ${inv?.type === 'Fundos' ? 'selected' : ''}>Fundos</option>
-            </select>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Valor Aplicado (R$)</label>
-              <input type="number" step="0.01" min="0" id="inv-invested" value="${inv ? inv.invested : 0}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Valor Atual (R$)</label>
-              <input type="number" step="0.01" min="0" id="inv-current" value="${inv ? inv.current : 0}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
-            </div>
-          </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">Salvar Ativo</button>
-        </form>
-      `;
-      document.getElementById('generic-modal').classList.remove('hidden');
-    }
-
-    function handleSaveInvestment(e, id) {
-      e.preventDefault();
-      const data = {
-        name: document.getElementById('inv-name').value.trim(),
-        type: document.getElementById('inv-type').value,
-        invested: Number(document.getElementById('inv-invested').value),
-        current: Number(document.getElementById('inv-current').value)
-      };
-      if (id) {
-        const idx = state.investments.findIndex(x => x.id === id);
-        if (idx >= 0) state.investments[idx] = { ...state.investments[idx], ...data };
-      } else {
-        state.investments.push({ id: `inv-${Date.now()}`, ...data });
-      }
-      saveState();
-      closeModal('generic-modal');
-      renderCurrentView();
-      showToast(id ? 'Investimento atualizado!' : 'Investimento adicionado!');
-    }
-
-    function deleteInvestment(id) {
-      const inv = state.investments.find(x => x.id === id);
-      showConfirm('Excluir Investimento', `Deseja realmente excluir "${inv?.name}"?`, () => {
-        state.investments = state.investments.filter(x => x.id !== id);
-        saveState();
-        renderCurrentView();
-        showToast('Investimento excluído.', 'info');
-      });
-    }
-
-    // =========================================================================
-    // CATEGORIAS (ARRASTAR, POSIÇÃO NUMÉRICA, ↑↓, EDITAR E REMOVER)
-    // =========================================================================
-    let __catDragType = null;
-    let __catDragIndex = null;
-
-    function openCategoriesModal() {
-      genericModalReturnFn = null;
-      const renderCatList = (type, colorClass) => {
-        const list = getCategories(type);
-        return list.map((c, idx) => {
-          const safeName = c.replace(/'/g, "\\'");
-          return `
-            <div draggable="true" ondragstart="__catDragStart(event, '${type}', ${idx})" ondragover="event.preventDefault()" ondrop="__catDrop(event, '${type}', ${idx})" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-move">
-              <div class="flex items-center gap-2 min-w-0 flex-1">
-                <span class="text-slate-400 text-xs select-none" title="Arraste para reordenar">⋮⋮</span>
-                <input type="number" min="1" max="${list.length}" value="${idx + 1}" onchange="moveCategoryToPosition('${type}', ${idx}, this.value)" title="Digite a posição desejada" class="w-11 px-1.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-center shrink-0" />
-                <span class="text-xs font-semibold truncate flex-1">${c}</span>
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="moveCategory('${type}', ${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Subir" class="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30 text-xs font-bold leading-none">↑</button>
-                <button type="button" onclick="moveCategory('${type}', ${idx}, 1)" ${idx === list.length - 1 ? 'disabled' : ''} title="Descer" class="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30 text-xs font-bold leading-none">↓</button>
-                <button type="button" onclick="openEditCategoryModal('${type}', ${idx}, '${safeName}')" title="Editar nome" class="p-1 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-950/50">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 </button>
-                <button type="button" onclick="removeCategory('${type}', '${safeName}')" title="Remover" class="p-1 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-bold text-xs leading-none">×</button>
-              </div>
+              `).join('')}
             </div>
-          `;
-        }).join('');
-      };
-
-      document.getElementById('generic-modal-title').textContent = 'Gerenciar Categorias';
-      document.getElementById('generic-modal-body').innerHTML = `
-        <div class="space-y-4">
-          <form onsubmit="addCategory(event)" class="flex gap-2">
-            <select id="new-cat-type" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
-              <option value="expense">Despesa</option>
-              <option value="income">Receita</option>
-              <option value="receivable">A Receber</option>
-              <option value="payable">A Pagar</option>
-            </select>
-            <input type="text" id="new-cat-name" required placeholder="Nova categoria..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-            <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Add</button>
-          </form>
-          <p class="text-[11px] text-slate-500"><strong>Arraste (⋮⋮)</strong>, digite o <strong>número da posição</strong> ou use <strong>↑ ↓</strong> para reordenar. Clique no <strong>lápis</strong> para renomear.</p>
-          <div class="space-y-1.5">
-            <p class="text-xs font-bold text-rose-600">Despesas</p>
-            <div class="space-y-1.5">${renderCatList('expense')}</div>
           </div>
-          <div class="space-y-1.5">
-            <p class="text-xs font-bold text-blue-600">Receitas</p>
-            <div class="space-y-1.5">${renderCatList('income')}</div>
-          </div>
-          <div class="space-y-1.5">
-            <p class="text-xs font-bold text-blue-600">A Receber</p>
-            <div class="space-y-1.5">${renderCatList('receivable')}</div>
-          </div>
-          <div class="space-y-1.5">
-            <p class="text-xs font-bold text-rose-600">A Pagar</p>
-            <div class="space-y-1.5">${renderCatList('payable')}</div>
-          </div>
-        </div>
-      `;
-      document.getElementById('generic-modal').classList.remove('hidden');
-      safeCreateIcons();
-    }
-
-    function __catDragStart(e, type, idx) {
-      __catDragType = type;
-      __catDragIndex = idx;
-      if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
-    }
-
-    function __catDrop(e, type, targetIdx) {
-      e.preventDefault();
-      if (__catDragType !== type || __catDragIndex === null || __catDragIndex === targetIdx) return;
-      const list = getCategories(type);
-      const [item] = list.splice(__catDragIndex, 1);
-      list.splice(targetIdx, 0, item);
-      __catDragType = null;
-      __catDragIndex = null;
-      saveState();
-      openCategoriesModal();
-    }
-
-    function moveCategoryToPosition(type, fromIdx, rawPos) {
-      const list = getCategories(type);
-      const toIdx = Math.max(0, Math.min(list.length - 1, Number(rawPos) - 1));
-      if (Number.isNaN(toIdx) || toIdx === fromIdx) {
-        openCategoriesModal();
+        `;
         return;
       }
-      const [item] = list.splice(fromIdx, 1);
-      list.splice(toIdx, 0, item);
-      saveState();
-      openCategoriesModal();
-    }
 
-    function moveCategory(type, idx, delta) {
-      const list = getCategories(type);
-      const target = idx + delta;
-      if (target < 0 || target >= list.length) return;
-      const tmp = list[idx];
-      list[idx] = list[target];
-      list[target] = tmp;
-      saveState();
-      openCategoriesModal();
-    }
-
-    function openEditCategoryModal(type, idx, oldName) {
-      genericModalReturnFn = openCategoriesModal;
-      const typeLabel = { expense: 'Despesa', income: 'Receita', receivable: 'A Receber', payable: 'A Pagar' }[type] || '';
-      document.getElementById('generic-modal-title').textContent = `Editar Categoria (${typeLabel})`;
-      document.getElementById('generic-modal-body').innerHTML = `
-        <form onsubmit="handleRenameCategory(event, '${type}', ${idx})" class="space-y-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">Novo nome da categoria</label>
-            <input type="text" id="edit-cat-name" value="${oldName.replace(/"/g, '&quot;')}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
-          </div>
-          <p class="text-[11px] text-slate-500">Todos os lançamentos, registros e limites do Planejamento de Gastos que usam "${oldName}" serão atualizados automaticamente.</p>
-          <div class="flex gap-2">
-            <button type="button" onclick="openCategoriesModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Voltar</button>
-            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Salvar Nome</button>
-          </div>
-        </form>
-      `;
-      document.getElementById('generic-modal').classList.remove('hidden');
-    }
-
-    function handleRenameCategory(e, type, idx) {
-      e.preventDefault();
-      const list = getCategories(type);
-      const oldName = list[idx];
-      const newName = (document.getElementById('edit-cat-name')?.value || '').trim();
-      if (!oldName || !newName) return;
-      if (newName !== oldName && list.includes(newName)) {
-        showToast('Já existe uma categoria com esse nome.', 'error');
-        return;
-      }
-      list[idx] = newName;
-
-      // Atualiza automaticamente lançamentos e registros existentes
-      if (type === 'expense' || type === 'income') {
-        (state.transactions || []).forEach(t => {
-          if (t.type === type && t.category === oldName) t.category = newName;
-        });
-      }
-      if (type === 'receivable') {
-        (state.receivables || []).forEach(r => {
-          if (r.category === oldName) r.category = newName;
-        });
-      }
-      if (type === 'payable') {
-        (state.payables || []).forEach(p => {
-          if (p.category === oldName) p.category = newName;
-        });
-      }
-      // Atualiza chaves do Planejamento de Gastos se for categoria de despesa
-      if (type === 'expense' && state.budgetPlan) {
-        if (state.budgetPlan.enabledCategories && oldName in state.budgetPlan.enabledCategories) {
-          state.budgetPlan.enabledCategories[newName] = state.budgetPlan.enabledCategories[oldName];
-          delete state.budgetPlan.enabledCategories[oldName];
+      // Visão Mês ou Semana
+      const weekDays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      let cells = [];
+      if (globalPeriodView === 'week') {
+        const start = new Date(globalFocusDate);
+        start.setDate(start.getDate() - start.getDay());
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(start);
+          d.setDate(start.getDate() + i);
+          cells.push(formatISODate(d));
         }
-        if (state.budgetPlan.limits) {
-          Object.keys(state.budgetPlan.limits).forEach(k => {
-            if (k === oldName) {
-              state.budgetPlan.limits[newName] = state.budgetPlan.limits[k];
-              delete state.budgetPlan.limits[k];
-            } else if (k.endsWith(`::${oldName}`)) {
-              const prefix = k.slice(0, -oldName.length);
-              state.budgetPlan.limits[`${prefix}${newName}`] = state.budgetPlan.limits[k];
-              delete state.budgetPlan.limits[k];
-            }
-          });
+      } else {
+        const firstDay = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        for (let i = 0; i < firstDay; i++) cells.push(null);
+        for (let d = 1; d <= daysInMonth; d++) {
+          cells.push(`${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
         }
       }
 
-      saveState();
-      openCategoriesModal();
-      renderCurrentView();
-      showToast(`Categoria atualizada para "${newName}"!`);
-    }
-
-    function addCategory(e) {
-      e.preventDefault();
-      const type = document.getElementById('new-cat-type').value;
-      const name = document.getElementById('new-cat-name').value.trim();
-      if (!name) return;
-      const list = getCategories(type);
-      if (!list.includes(name)) { list.push(name); saveState(); }
-      openCategoriesModal();
-      showToast('Categoria adicionada!');
-    }
-
-    function removeCategory(type, name) {
-      state.categories[type] = getCategories(type).filter(c => c !== name);
-      saveState();
-      openCategoriesModal();
-    }
-
-    function renderSettings(el) {
       el.innerHTML = `
-        <div class="space-y-6">
-          <div>
-            <h3 class="text-lg font-bold">Backup & Portabilidade (v3.24)</h3>
-            <p class="text-xs text-slate-500">Seus dados já são sincronizados automaticamente entre dispositivos. Cada opção abaixo possui uma explicação rápida do que faz antes de você clicar.</p>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
-              <div>
-                <h4 class="text-sm font-bold">Exportar Backup (JSON)</h4>
-                <p class="text-xs text-slate-500 mt-1">Salva uma cópia completa de <strong>tudo</strong> (contas, cartões, lançamentos, categorias, metas e investimentos) no seu computador ou celular.</p>
-              </div>
-              <button onclick="exportBackupJSON()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">Baixar Backup JSON</button>
-            </div>
-
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
-              <div>
-                <h4 class="text-sm font-bold">Importar Backup (JSON)</h4>
-                <p class="text-xs text-slate-500 mt-1">Carrega um arquivo <code>.json</code> exportado anteriormente para restaurar todos os seus dados neste aparelho.</p>
-              </div>
-              <label class="w-full py-2.5 rounded-xl border border-indigo-600 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 text-sm font-semibold text-center cursor-pointer transition">
-                Selecionar Arquivo
-                <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
-              </label>
-            </div>
-
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
-              <div>
-                <h4 class="text-sm font-bold">Exportar CSV</h4>
-                <p class="text-xs text-slate-500 mt-1">Gera uma tabela de texto simples com todos os lançamentos, separada por ponto e vírgula, ideal para abrir em qualquer planilha.</p>
-              </div>
-              <button onclick="exportCSV()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 text-white text-sm font-semibold transition">Baixar CSV</button>
-            </div>
-
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
-              <div>
-                <h4 class="text-sm font-bold">Planilha Excel (.xlsx)</h4>
-                <p class="text-xs text-slate-500 mt-1">Exporta seus lançamentos em formato nativo do Microsoft Excel, pronto para filtros e somas.</p>
-              </div>
-              <button onclick="exportExcel()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">Baixar Excel (.xlsx)</button>
-            </div>
-
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
-              <div>
-                <h4 class="text-sm font-bold">Relatório Word (.doc)</h4>
-                <p class="text-xs text-slate-500 mt-1">Gera um documento formatado com o resumo dos seus lançamentos para imprimir ou enviar.</p>
-              </div>
-              <button onclick="exportWord()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">Baixar Word (.doc)</button>
-            </div>
-
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
-              <div>
-                <h4 class="text-sm font-bold">Gerenciar Categorias</h4>
-                <p class="text-xs text-slate-500 mt-1">Adicione, renomeie, reordene ou remova categorias de <strong>Despesas</strong>, <strong>Receitas</strong>, <strong>A Receber</strong> e <strong>A Pagar</strong>.</p>
-              </div>
-              <button onclick="openCategoriesModal()" class="w-full py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold transition">Abrir Categorias</button>
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-lg font-bold capitalize">${globalPeriodView === 'week' ? 'Calendário Semanal' : monthLabel(y, m)}</h3>
+            <div class="flex items-center gap-3 text-[11px] font-semibold">
+              <span class="text-blue-600">● Receitas / A Receber</span>
+              <span class="text-rose-600">● Despesas / A Pagar</span>
+              <span class="text-emerald-600">● Transferências</span>
             </div>
           </div>
-
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h4 class="text-sm font-bold text-rose-600">Zona de Manutenção</h4>
-              <p class="text-xs text-slate-500">Use com cuidado: recarregue dados de exemplo ou apague tudo.</p>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+            <div class="grid grid-cols-7 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60">
+              ${weekDays.map(w => `<div class="py-2 text-center text-[11px] font-bold text-slate-500">${w}</div>`).join('')}
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="resetSeedData()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition">Carregar Exemplos</button>
-              <button onclick="clearAllData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">Zerar Dados</button>
+            <div class="grid grid-cols-7 divide-x divide-y divide-slate-100 dark:divide-slate-800">
+              ${cells.map(iso => {
+                if (!iso) return `<div class="min-h-[84px] sm:min-h-[100px] bg-slate-50/40 dark:bg-slate-950/30"></div>`;
+                const dayNum = Number(iso.split('-')[2]);
+                const events = getCalendarEventsForDate(iso);
+                const inc = events.filter(e => e.type === 'income').reduce((s, e) => s + e.amount, 0);
+                const exp = events.filter(e => e.type === 'expense').reduce((s, e) => s + e.amount, 0);
+                const isToday = iso === todayISO;
+                return `
+                  <button onclick="openCalendarDay('${iso}')" class="min-h-[84px] sm:min-h-[104px] p-1.5 sm:p-2 text-left align-top hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 transition flex flex-col justify-between ${isToday ? 'ring-2 ring-inset ring-indigo-500/70' : ''}">
+                    <span class="text-xs font-bold ${isToday ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-600 dark:text-slate-300'}">${dayNum}</span>
+                    <div class="space-y-0.5 w-full mt-1">
+                      ${inc > 0 ? `<div class="text-[10px] font-bold text-blue-600 truncate">+${formatBRL(inc)}</div>` : ''}
+                      ${exp > 0 ? `<div class="text-[10px] font-bold text-rose-600 truncate">-${formatBRL(exp)}</div>` : ''}
+                      ${events.length > 0 ? `<div class="text-[9px] text-slate-400">${events.length} item(ns)</div>` : ''}
+                    </div>
+                  </button>
+                `;
+              }).join('')}
             </div>
           </div>
         </div>
@@ -2984,7 +2226,7 @@
       ws['!autofilter'] = { ref: ws['!ref'] || 'A1:H1' };
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Lançamentos');
-      XLSX.writeFile(wb, `financaspro_v3_24_${formatISODate(new Date())}.xlsx`);
+      XLSX.writeFile(wb, `financaspro_v3_26_${formatISODate(new Date())}.xlsx`);
       showToast('Planilha Excel formatada baixada!');
     }
 
@@ -3000,7 +2242,7 @@
         </tr>`;
       }).join('');
       const html = `<html><head><meta charset="utf-8"></head><body>
-        <h2>Relatório FinançasPro v3.24</h2>
+        <h2>Relatório FinançasPro v3.26</h2>
         <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;font-size:12px;">
           <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th>Status</th></tr></thead>
           <tbody>${rows}</tbody>
@@ -3156,7 +2398,7 @@
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="text-lg font-bold">Manual Completo do FinançasPro v3.24</h3>
+              <h3 class="text-lg font-bold">Manual Completo do FinançasPro v3.26</h3>
               <p class="text-xs text-slate-500">Pesquise abaixo para tirar dúvidas passo a passo sobre qualquer recurso.</p>
             </div>
             <input
