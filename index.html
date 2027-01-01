@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v3.30</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v3.31</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -78,7 +78,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.30</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.31</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
         </div>
       </div>
       <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1" id="desktop-nav"></nav>
@@ -103,7 +103,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.30 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.31 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
           </div>
         </div>
 
@@ -121,7 +121,7 @@
           <button onclick="switchTab('search')" title="Buscar despesas e receitas" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="search" class="w-5 h-5"></i>
           </button>
-          <button id="update-app-btn" onclick="applyAppUpdate()" title="Atualizar App (v3.30)" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+          <button id="update-app-btn" onclick="applyAppUpdate()" title="Atualizar App (v3.31)" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="refresh-cw" class="w-5 h-5"></i>
             <span id="update-dot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
           </button>
@@ -349,7 +349,7 @@
         <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md">
           <i data-lucide="wallet" class="w-6 h-6"></i>
         </div>
-        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.30</span></h1>
+        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.31</span></h1>
         <p class="text-xs text-slate-500 dark:text-slate-400">Digite seu código de acesso e senha para entrar na sua conta.</p>
       </div>
       <form id="auth-login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
@@ -470,7 +470,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '3.30';
+    const APP_VERSION = '3.31';
     const SESSION_STORAGE_KEY = 'financaspro_session_v31';
     let currentSessionUser = null;
     let genericModalReturnFn = null;
@@ -1190,10 +1190,72 @@
       const totalBal = state.accounts.reduce((s, a) => s + getAccountBalance(a.id), 0);
       el.innerHTML = `<div class="space-y-5"><div class="flex items-center justify-between flex-wrap gap-3"><div><h3 class="text-lg font-bold">Contas Bancárias</h3><p class="text-xs text-slate-500">Saldo consolidado: <strong class="text-indigo-600">${formatBRL(totalBal)}</strong></p></div><button onclick="openAccountModal()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">+ Nova Conta</button></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${state.accounts.map(a => `<div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border space-y-3"><div class="flex justify-between"><div><h4 class="text-sm font-bold">${a.name}</h4><p class="text-[11px] text-slate-500">${a.type || 'Conta Corrente'}</p></div><div class="flex gap-1"><button onclick="openAccountModal('${a.id}')" class="p-1.5 text-slate-500"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteAccount('${a.id}')" class="p-1.5 text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div><p class="text-xl font-bold ${getAccountBalance(a.id) >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatBRL(getAccountBalance(a.id))}</p></div>`).join('')}</div></div>`;
     }
+
+    const PRESET_COLORS = [
+      { hex: '#ef4444', name: 'Vermelho' },
+      { hex: '#3b82f6', name: 'Azul' },
+      { hex: '#eab308', name: 'Amarelo' },
+      { hex: '#22c55e', name: 'Verde' },
+      { hex: '#f97316', name: 'Laranja' },
+      { hex: '#8b5cf6', name: 'Roxo' },
+      { hex: '#ec4899', name: 'Rosa' },
+      { hex: '#06b6d4', name: 'Ciano' },
+      { hex: '#6366f1', name: 'Índigo' },
+      { hex: '#14b8a6', name: 'Turquesa' },
+      { hex: '#64748b', name: 'Cinza' },
+      { hex: '#0f172a', name: 'Preto' }
+    ];
+
+    function buildColorPickerHTML(inputId, currentHex) {
+      const val = (currentHex || '#6366f1').toLowerCase();
+      const currentObj = PRESET_COLORS.find(c => c.hex.toLowerCase() === val);
+      const labelId = `${inputId}-label`;
+      const swatches = PRESET_COLORS.map(c => {
+        const isSelected = c.hex.toLowerCase() === val;
+        return `<button type="button" data-color="${c.hex}" data-name="${c.name}" title="${c.name}"
+          onmouseenter="document.getElementById('${labelId}').textContent='${c.name}'"
+          onmouseleave="const cur=document.getElementById('${inputId}').dataset.name||'Personalizada';document.getElementById('${labelId}').textContent=cur;"
+          onclick="selectPresetColor('${inputId}','${c.hex}','${c.name}',this)"
+          class="w-7 h-7 rounded-lg border-2 transition transform hover:scale-110 ${isSelected ? 'border-slate-900 dark:border-white ring-2 ring-indigo-500/40' : 'border-transparent'}"
+          style="background:${c.hex}"></button>`;
+      }).join('');
+      return `
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">Cor</span>
+            <span id="${labelId}" class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${currentObj ? currentObj.name : 'Personalizada'}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5" id="${inputId}-swatches">
+            ${swatches}
+            <input type="color" id="${inputId}" value="${val}" data-name="${currentObj ? currentObj.name : 'Personalizada'}" title="Escolher outra cor"
+              onchange="this.dataset.name='Personalizada';document.getElementById('${labelId}').textContent='Personalizada';"
+              class="w-7 h-7 p-0 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer" />
+          </div>
+        </div>`;
+    }
+
+    function selectPresetColor(inputId, hex, name, btnEl) {
+      const input = document.getElementById(inputId);
+      if (input) { input.value = hex; input.dataset.name = name; }
+      const label = document.getElementById(`${inputId}-label`);
+      if (label) label.textContent = name;
+      const container = document.getElementById(`${inputId}-swatches`);
+      if (container) {
+        container.querySelectorAll('button[data-color]').forEach(b => {
+          b.classList.remove('border-slate-900', 'dark:border-white', 'ring-2', 'ring-indigo-500/40');
+          b.classList.add('border-transparent');
+        });
+      }
+      if (btnEl) {
+        btnEl.classList.remove('border-transparent');
+        btnEl.classList.add('border-slate-900', 'dark:border-white', 'ring-2', 'ring-indigo-500/40');
+      }
+    }
+
     function openAccountModal(id = null) {
       genericModalReturnFn = null; const acc = id ? state.accounts.find(a => a.id === id) : null;
       document.getElementById('generic-modal-title').textContent = acc ? 'Editar Conta' : 'Nova Conta';
-      document.getElementById('generic-modal-body').innerHTML = `<form onsubmit="handleSaveAccount(event, '${id || ''}')" class="space-y-4"><input type="text" id="acc-name" value="${acc ? acc.name : ''}" required placeholder="Nome da conta" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border text-sm" /><div class="grid grid-cols-2 gap-3"><select id="acc-type" class="px-3 py-2.5 rounded-xl bg-slate-50 border text-sm"><option value="Conta Corrente" ${acc?.type === 'Conta Corrente' ? 'selected' : ''}>Conta Corrente</option><option value="Poupança" ${acc?.type === 'Poupança' ? 'selected' : ''}>Poupança</option><option value="Dinheiro" ${acc?.type === 'Dinheiro' ? 'selected' : ''}>Dinheiro</option><option value="Investimento" ${acc?.type === 'Investimento' ? 'selected' : ''}>Investimento</option></select><input type="color" id="acc-color" value="${acc?.color || '#6366f1'}" class="w-full h-[42px] rounded-xl" /></div><input type="number" step="0.01" id="acc-balance" value="${acc ? Number(acc.initialBalance || 0).toFixed(2) : '0.00'}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border text-sm font-bold" /><button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Salvar Conta</button></form>`;
+      document.getElementById('generic-modal-body').innerHTML = `<form onsubmit="handleSaveAccount(event, '${id || ''}')" class="space-y-4"><input type="text" id="acc-name" value="${acc ? acc.name : ''}" required placeholder="Nome da conta" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border text-sm" /><select id="acc-type" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border text-sm"><option value="Conta Corrente" ${acc?.type === 'Conta Corrente' ? 'selected' : ''}>Conta Corrente</option><option value="Poupança" ${acc?.type === 'Poupança' ? 'selected' : ''}>Poupança</option><option value="Dinheiro" ${acc?.type === 'Dinheiro' ? 'selected' : ''}>Dinheiro</option><option value="Investimento" ${acc?.type === 'Investimento' ? 'selected' : ''}>Investimento</option></select>${buildColorPickerHTML('acc-color', acc?.color || '#6366f1')}<input type="number" step="0.01" id="acc-balance" value="${acc ? Number(acc.initialBalance || 0).toFixed(2) : '0.00'}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border text-sm font-bold" /><button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Salvar Conta</button></form>`;
       document.getElementById('generic-modal').classList.remove('hidden');
     }
     function handleSaveAccount(e, id) {
@@ -1206,14 +1268,14 @@
 
     function renderCards(el) {
       const periodTxs = filterByGlobalPeriod(state.transactions).filter(t => t.type === 'expense' && t.cardId);
-      el.innerHTML = `<div class="space-y-5"><div class="flex items-center justify-between flex-wrap gap-3"><div><h3 class="text-lg font-bold">Cartões (Crédito e Débito)</h3></div><button onclick="openCardModal()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">+ Novo Cartão</button></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${state.cards.length ? state.cards.map(c => { const cType = c.cardType || 'Crédito', isDebit = cType === 'Débito'; const bill = periodTxs.filter(t => t.cardId === c.id).reduce((s, t) => s + Number(t.amount), 0); const limit = isDebit ? getAccountBalance(c.linkedAccountId) : Number(c.limit || 0); const pct = !isDebit && limit > 0 ? Math.min(100, Math.round((bill / limit) * 100)) : 0; const acc = state.accounts.find(a => a.id === c.linkedAccountId); return `<div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border space-y-3"><div class="flex justify-between"><div><h4 class="text-sm font-bold">${c.name} <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${isDebit ? 'bg-blue-100 text-blue-700' : 'bg-indigo-100 text-indigo-700'}">${cType}</span></h4><p class="text-[11px] text-slate-500">${acc ? 'Banco: ' + acc.name : 'Sem banco vinculado'}${!isDebit ? ` • Fecha dia ${c.closingDay || 1} • Vence dia ${c.dueDay || 10}` : ''}</p></div><div class="flex gap-1"><button onclick="openCardModal('${c.id}')" class="p-1.5 text-slate-500"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteCard('${c.id}')" class="p-1.5 text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div><div class="space-y-1"><div class="flex justify-between text-xs font-semibold"><span class="text-slate-500">${isDebit ? 'Limite (saldo da conta)' : 'Fatura do período'}</span><span class="${isDebit ? 'text-emerald-600' : 'text-rose-600'}">${formatBRL(isDebit ? limit : bill)}</span></div>${!isDebit ? `<div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full ${pct > 80 ? 'bg-rose-500' : 'bg-indigo-600'}" style="width:${pct}%"></div></div><p class="text-[11px] text-slate-500">${pct}% usado • Limite: ${formatBRL(limit)}</p>` : ''}</div></div>`; }).join('') : `<p class="col-span-full p-8 text-center text-sm text-slate-500 bg-white rounded-2xl border">Nenhum cartão cadastrado.</p>`}</div></div>`;
+      el.innerHTML = `<div class="space-y-5"><div class="flex items-center justify-between flex-wrap gap-3"><div><h3 class="text-lg font-bold">Cartões (Crédito e Débito)</h3></div><button onclick="openCardModal()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">+ Novo Cartão</button></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${state.cards.length ? state.cards.map(c => { const cType = c.cardType || 'Crédito', isDebit = cType === 'Débito'; const bill = periodTxs.filter(t => t.cardId === c.id).reduce((s, t) => s + Number(t.amount), 0); const limit = isDebit ? getAccountBalance(c.linkedAccountId) : Number(c.limit || 0); const pct = !isDebit && limit > 0 ? Math.min(100, Math.round((bill / limit) * 100)) : 0; const acc = state.accounts.find(a => a.id === c.linkedAccountId); return `<div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border space-y-3"><div class="flex justify-between"><div><h4 class="text-sm font-bold">${c.name} <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${isDebit ? 'bg-blue-100 text-blue-700' : 'bg-indigo-100 text-indigo-700'}">${cType}</span></h4><p class="text-[11px] text-slate-500">${acc ? 'Banco: ' + formatAccountLabel(acc) : 'Sem banco vinculado'}${!isDebit ? ` • Fecha dia ${c.closingDay || 1} • Vence dia ${c.dueDay || 10}` : ''}</p></div><div class="flex gap-1"><button onclick="openCardModal('${c.id}')" class="p-1.5 text-slate-500"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteCard('${c.id}')" class="p-1.5 text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div><div class="space-y-1"><div class="flex justify-between text-xs font-semibold"><span class="text-slate-500">${isDebit ? 'Limite (saldo da conta)' : 'Fatura do período'}</span><span class="${isDebit ? 'text-emerald-600' : 'text-rose-600'}">${formatBRL(isDebit ? limit : bill)}</span></div>${!isDebit ? `<div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full ${pct > 80 ? 'bg-rose-500' : 'bg-indigo-600'}" style="width:${pct}%"></div></div><p class="text-[11px] text-slate-500">${pct}% usado • Limite: ${formatBRL(limit)}</p>` : ''}</div></div>`; }).join('') : `<p class="col-span-full p-8 text-center text-sm text-slate-500 bg-white rounded-2xl border">Nenhum cartão cadastrado.</p>`}</div></div>`;
     }
     function toggleCardTypeFields() { const isDebit = document.getElementById('card-type')?.value === 'Débito'; document.getElementById('card-credit-fields')?.classList.toggle('hidden', isDebit); }
     function openCardModal(id = null) {
       genericModalReturnFn = null; const c = id ? state.cards.find(x => x.id === id) : null, cType = c?.cardType || 'Crédito', isDebit = cType === 'Débito';
       const accOpts = (state.accounts || []).map(a => `<option value="${a.id}" ${c?.linkedAccountId === a.id ? 'selected' : ''}>${formatAccountLabel(a)}</option>`).join('');
       document.getElementById('generic-modal-title').textContent = c ? 'Editar Cartão' : 'Novo Cartão';
-      document.getElementById('generic-modal-body').innerHTML = `<form onsubmit="handleSaveCard(event, '${id || ''}')" class="space-y-4"><input type="text" id="card-name" value="${c ? c.name : ''}" required placeholder="Nome do cartão" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border text-sm" /><div><label class="block text-xs font-semibold text-slate-500 mb-1">De qual banco/conta é este cartão?</label><select id="card-acc" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border text-sm"><option value="">Selecione o banco...</option>${accOpts}</select></div><select id="card-type" onchange="toggleCardTypeFields()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border text-sm"><option value="Crédito" ${!isDebit ? 'selected' : ''}>Crédito</option><option value="Débito" ${isDebit ? 'selected' : ''}>Débito</option></select><div id="card-credit-fields" class="${isDebit ? 'hidden' : ''} space-y-3"><input type="number" step="0.01" min="0" id="card-limit" value="${c ? c.limit : 0}" placeholder="Limite (R$)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border text-sm font-bold" /><div class="grid grid-cols-2 gap-3"><input type="number" min="1" max="31" id="card-closing" value="${c?.closingDay || 3}" placeholder="Fechamento" class="px-3.5 py-2.5 rounded-xl bg-slate-50 border text-sm" /><input type="number" min="1" max="31" id="card-due" value="${c?.dueDay || 10}" placeholder="Vencimento" class="px-3.5 py-2.5 rounded-xl bg-slate-50 border text-sm" /></div></div><input type="color" id="card-color" value="${c?.color || '#6366f1'}" class="w-full h-[40px] rounded-xl" /><button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Salvar Cartão</button></form>`;
+      document.getElementById('generic-modal-body').innerHTML = `<form onsubmit="handleSaveCard(event, '${id || ''}')" class="space-y-4"><div><label class="block text-xs font-semibold text-slate-500 mb-1">Nome do cartão</label><input type="text" id="card-name" value="${c ? c.name : ''}" required placeholder="Ex.: Nubank, Caixa..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border text-sm" /></div><div><label class="block text-xs font-semibold text-slate-500 mb-1">De qual banco/conta é este cartão?</label><select id="card-acc" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border text-sm"><option value="">Selecione o banco...</option>${accOpts}</select></div><div><label class="block text-xs font-semibold text-slate-500 mb-1">Tipo do cartão</label><select id="card-type" onchange="toggleCardTypeFields()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border text-sm"><option value="Crédito" ${!isDebit ? 'selected' : ''}>Crédito</option><option value="Débito" ${isDebit ? 'selected' : ''}>Débito</option></select></div><div id="card-credit-fields" class="${isDebit ? 'hidden' : ''} space-y-3"><div><label class="block text-xs font-semibold text-slate-500 mb-1">Limite (R$)</label><input type="number" step="0.01" min="0" id="card-limit" value="${c ? c.limit : 0}" placeholder="0,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border text-sm font-bold" /></div><div class="grid grid-cols-2 gap-3"><div><label class="block text-xs font-semibold text-slate-500 mb-1">Dia de fechamento</label><input type="number" min="1" max="31" id="card-closing" value="${c?.closingDay || 3}" placeholder="Ex.: 3" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border text-sm" /></div><div><label class="block text-xs font-semibold text-slate-500 mb-1">Dia de vencimento</label><input type="number" min="1" max="31" id="card-due" value="${c?.dueDay || 10}" placeholder="Ex.: 10" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border text-sm" /></div></div></div><div><label class="block text-xs font-semibold text-slate-500 mb-1">Cor</label><input type="color" id="card-color" value="${c?.color || '#6366f1'}" class="w-full h-[40px] rounded-xl" /></div><button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Salvar Cartão</button></form>`;
       document.getElementById('generic-modal').classList.remove('hidden');
     }
     function handleSaveCard(e, id) {
