@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v3.18</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v3.20</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -123,7 +123,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.18</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.20</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
         </div>
       </div>
 
@@ -152,7 +152,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.18 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.20 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
           </div>
         </div>
 
@@ -457,7 +457,7 @@
         <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md">
           <i data-lucide="wallet" class="w-6 h-6"></i>
         </div>
-        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.18</span></h1>
+        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.20</span></h1>
         <p class="text-xs text-slate-500 dark:text-slate-400">Digite seu código de acesso e senha para entrar na sua conta.</p>
       </div>
       <form id="auth-login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
@@ -619,9 +619,9 @@
 
   <script>
     // =========================================================================
-    // FINANÇAS PRO v3.18 — ESTADO, LOGIN, PAINEL ADMIN E SINCRONIZAÇÃO
+    // FINANÇAS PRO v3.20 — ESTADO, LOGIN, PAINEL ADMIN E SINCRONIZAÇÃO
     // =========================================================================
-    const APP_VERSION = '3.18';
+    const APP_VERSION = '3.20';
     const SESSION_STORAGE_KEY = 'financaspro_session_v31';
     let currentSessionUser = null; // { code, name, role, docKey }
     const DEFAULT_CATEGORIES = {
@@ -1308,7 +1308,7 @@
               <div class="grid grid-cols-3 gap-3 text-center">
                 <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30">
                   <p class="text-lg font-bold text-emerald-600">${countOk}</p>
-                  <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">No limite</p>
+                  <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Ativas</p>
                 </div>
                 <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30">
                   <p class="text-lg font-bold text-amber-600">${countNear}</p>
@@ -2969,10 +2969,26 @@
     // CATEGORIAS, BACKUP & CONFIGURAÇÕES (COM EXPLICAÇÕES CLARAS)
     // =========================================================================
     function openCategoriesModal() {
-      const expCats = getCategories('expense');
-      const incCats = getCategories('income');
-      const recCats = getCategories('receivable');
-      const payCats = getCategories('payable');
+      const renderCatList = (type, colorClass) => {
+        const list = getCategories(type);
+        return list.map((c, idx) => {
+          const safeName = c.replace(/'/g, "\\'");
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-semibold truncate flex-1">${c}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="moveCategory('${type}', ${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Subir" class="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30 text-xs font-bold leading-none">↑</button>
+                <button type="button" onclick="moveCategory('${type}', ${idx}, 1)" ${idx === list.length - 1 ? 'disabled' : ''} title="Descer" class="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30 text-xs font-bold leading-none">↓</button>
+                <button type="button" onclick="openEditCategoryModal('${type}', ${idx}, '${safeName}')" title="Editar nome" class="p-1 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-950/50">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" onclick="removeCategory('${type}', '${safeName}')" title="Remover" class="p-1 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-bold text-xs leading-none">×</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      };
+
       document.getElementById('generic-modal-title').textContent = 'Gerenciar Categorias';
       document.getElementById('generic-modal-body').innerHTML = `
         <div class="space-y-4">
@@ -2986,33 +3002,111 @@
             <input type="text" id="new-cat-name" required placeholder="Nova categoria..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
             <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Add</button>
           </form>
-          <div>
-            <p class="text-xs font-bold text-rose-600 mb-2">Despesas</p>
-            <div class="flex flex-wrap gap-1.5">
-              ${expCats.map(c => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-medium">${c} <button onclick="removeCategory('expense', '${c}')" class="text-rose-500 font-bold">×</button></span>`).join('')}
-            </div>
+          <p class="text-[11px] text-slate-500">Use <strong>↑ ↓</strong> para reordenar e o <strong>lápis</strong> para renomear (os lançamentos e o planejamento acompanham automaticamente).</p>
+          <div class="space-y-1.5">
+            <p class="text-xs font-bold text-rose-600">Despesas</p>
+            <div class="space-y-1.5">${renderCatList('expense', 'rose')}</div>
           </div>
-          <div>
-            <p class="text-xs font-bold text-blue-600 mb-2">Receitas</p>
-            <div class="flex flex-wrap gap-1.5">
-              ${incCats.map(c => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-medium">${c} <button onclick="removeCategory('income', '${c}')" class="text-rose-500 font-bold">×</button></span>`).join('')}
-            </div>
+          <div class="space-y-1.5">
+            <p class="text-xs font-bold text-blue-600">Receitas</p>
+            <div class="space-y-1.5">${renderCatList('income', 'blue')}</div>
           </div>
-          <div>
-            <p class="text-xs font-bold text-blue-600 mb-2">A Receber</p>
-            <div class="flex flex-wrap gap-1.5">
-              ${recCats.map(c => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-medium">${c} <button onclick="removeCategory('receivable', '${c}')" class="text-rose-500 font-bold">×</button></span>`).join('')}
-            </div>
+          <div class="space-y-1.5">
+            <p class="text-xs font-bold text-blue-600">A Receber</p>
+            <div class="space-y-1.5">${renderCatList('receivable', 'blue')}</div>
           </div>
-          <div>
-            <p class="text-xs font-bold text-rose-600 mb-2">A Pagar</p>
-            <div class="flex flex-wrap gap-1.5">
-              ${payCats.map(c => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-medium">${c} <button onclick="removeCategory('payable', '${c}')" class="text-rose-500 font-bold">×</button></span>`).join('')}
-            </div>
+          <div class="space-y-1.5">
+            <p class="text-xs font-bold text-rose-600">A Pagar</p>
+            <div class="space-y-1.5">${renderCatList('payable', 'rose')}</div>
           </div>
         </div>
       `;
       document.getElementById('generic-modal').classList.remove('hidden');
+      safeCreateIcons();
+    }
+
+    function moveCategory(type, idx, delta) {
+      const list = getCategories(type);
+      const target = idx + delta;
+      if (target < 0 || target >= list.length) return;
+      const tmp = list[idx];
+      list[idx] = list[target];
+      list[target] = tmp;
+      saveState();
+      openCategoriesModal();
+    }
+
+    function openEditCategoryModal(type, idx, oldName) {
+      const typeLabel = { expense: 'Despesa', income: 'Receita', receivable: 'A Receber', payable: 'A Pagar' }[type] || '';
+      document.getElementById('generic-modal-title').textContent = `Editar Categoria (${typeLabel})`;
+      document.getElementById('generic-modal-body').innerHTML = `
+        <form onsubmit="handleRenameCategory(event, '${type}', ${idx})" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Novo nome da categoria</label>
+            <input type="text" id="edit-cat-name" value="${oldName.replace(/"/g, '&quot;')}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
+          </div>
+          <p class="text-[11px] text-slate-500">Todos os lançamentos, registros e limites do Planejamento de Gastos que usam "${oldName}" serão atualizados automaticamente.</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="openCategoriesModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Voltar</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Salvar Nome</button>
+          </div>
+        </form>
+      `;
+      document.getElementById('generic-modal').classList.remove('hidden');
+    }
+
+    function handleRenameCategory(e, type, idx) {
+      e.preventDefault();
+      const list = getCategories(type);
+      const oldName = list[idx];
+      const newName = (document.getElementById('edit-cat-name')?.value || '').trim();
+      if (!oldName || !newName) return;
+      if (newName !== oldName && list.includes(newName)) {
+        showToast('Já existe uma categoria com esse nome.', 'error');
+        return;
+      }
+      list[idx] = newName;
+
+      // Atualiza automaticamente lançamentos e registros existentes
+      if (type === 'expense' || type === 'income') {
+        (state.transactions || []).forEach(t => {
+          if (t.type === type && t.category === oldName) t.category = newName;
+        });
+      }
+      if (type === 'receivable') {
+        (state.receivables || []).forEach(r => {
+          if (r.category === oldName) r.category = newName;
+        });
+      }
+      if (type === 'payable') {
+        (state.payables || []).forEach(p => {
+          if (p.category === oldName) p.category = newName;
+        });
+      }
+      // Atualiza chaves do Planejamento de Gastos se for categoria de despesa
+      if (type === 'expense' && state.budgetPlan) {
+        if (state.budgetPlan.enabledCategories && oldName in state.budgetPlan.enabledCategories) {
+          state.budgetPlan.enabledCategories[newName] = state.budgetPlan.enabledCategories[oldName];
+          delete state.budgetPlan.enabledCategories[oldName];
+        }
+        if (state.budgetPlan.limits) {
+          Object.keys(state.budgetPlan.limits).forEach(k => {
+            if (k === oldName) {
+              state.budgetPlan.limits[newName] = state.budgetPlan.limits[k];
+              delete state.budgetPlan.limits[k];
+            } else if (k.endsWith(`::${oldName}`)) {
+              const prefix = k.slice(0, -oldName.length);
+              state.budgetPlan.limits[`${prefix}${newName}`] = state.budgetPlan.limits[k];
+              delete state.budgetPlan.limits[k];
+            }
+          });
+        }
+      }
+
+      saveState();
+      openCategoriesModal();
+      renderCurrentView();
+      showToast(`Categoria atualizada para "${newName}"!`);
     }
 
     function addCategory(e) {
