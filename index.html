@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v3.51</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v3.52</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -78,7 +78,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.51</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.52</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
         </div>
       </div>
       <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1" id="desktop-nav"></nav>
@@ -103,7 +103,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.51 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.52 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
           </div>
         </div>
 
@@ -121,7 +121,7 @@
           <button onclick="switchTab('search')" title="Buscar despesas e receitas" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="search" class="w-5 h-5"></i>
           </button>
-          <button id="update-app-btn" onclick="applyAppUpdate()" title="Atualizar App (v3.51)" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+          <button id="update-app-btn" onclick="applyAppUpdate()" title="Atualizar App (v3.52)" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="refresh-cw" class="w-5 h-5"></i>
             <span id="update-dot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
           </button>
@@ -384,7 +384,7 @@
         <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md">
           <i data-lucide="wallet" class="w-6 h-6"></i>
         </div>
-        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.51</span></h1>
+        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.52</span></h1>
         <p class="text-xs text-slate-500 dark:text-slate-400">Digite seu código de acesso e senha para entrar na sua conta.</p>
       </div>
       <form id="auth-login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
@@ -505,7 +505,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '3.51';
+    const APP_VERSION = '3.52';
     const SESSION_STORAGE_KEY = 'financaspro_session_v31';
     let currentSessionUser = null;
     let genericModalReturnFn = null;
@@ -553,15 +553,22 @@
       if (!info || info.total <= 1) return [tx];
       const baseNorm = normalizeText(info.base);
       const txAmount = Number(tx.amount ?? tx.userAmount ?? 0);
-      const candidates = txs.filter(t => {
+      // Primeiro tenta no mesmo cartão/conta; se não achar as irmãs (ex.: parcela antiga), busca pelo mesmo nome e total
+      const sameSource = txs.filter(t => {
         if (t.type !== tx.type) return false;
         const ti = parseInstallmentInfo(t.description);
         if (!ti || ti.total !== info.total) return false;
         return normalizeText(ti.base) === baseNorm && (t.cardId || '') === (tx.cardId || '') && (t.accountId || '') === (tx.accountId || '');
       });
+      const anySource = sameSource.length > 1 ? sameSource : txs.filter(t => {
+        if (t.type !== tx.type) return false;
+        const ti = parseInstallmentInfo(t.description);
+        if (!ti || ti.total !== info.total) return false;
+        return normalizeText(ti.base) === baseNorm;
+      });
       // Se houver mais de uma compra com o mesmo nome e total (ex.: 2x de 10 parcelas), separa pelo valor
-      const sameAmount = candidates.filter(t => Math.abs(Number(t.amount ?? t.userAmount ?? 0) - txAmount) < 0.02);
-      const pool = sameAmount.length > 1 ? sameAmount : candidates;
+      const sameAmount = anySource.filter(t => Math.abs(Number(t.amount ?? t.userAmount ?? 0) - txAmount) < 0.02);
+      const pool = sameAmount.length > 1 ? sameAmount : anySource;
       // Garante no máximo 1 parcela por número (1/10..10/10)
       const byNum = new Map();
       pool.forEach(t => {
@@ -1880,6 +1887,21 @@
       const m = document.getElementById('tx-payment-method');
       if (m && val.startsWith('card:')) m.value = 'Cartão';
       else if (m && val.startsWith('cash:')) m.value = 'Dinheiro';
+      // Atualiza automaticamente a Data / Vencimento para o dia de vencimento do cartão selecionado
+      if (val.startsWith('card:')) {
+        const cardId = val.slice(5);
+        const card = (state.cards || []).find(c => c.id === cardId);
+        const dateEl = document.getElementById('tx-date');
+        if (card && card.dueDay && card.cardType !== 'Débito' && dateEl) {
+          const cur = dateEl.value || formatISODate(globalFocusDate);
+          const [y, mo] = cur.split('-').map(Number);
+          if (y && mo) {
+            const maxDay = new Date(y, mo, 0).getDate();
+            const dueDay = Math.max(1, Math.min(maxDay, Number(card.dueDay)));
+            dateEl.value = `${y}-${String(mo).padStart(2, '0')}-${String(dueDay).padStart(2, '0')}`;
+          }
+        }
+      }
     }
     function onTxRecurringNotifyToggle() {
       const checked = document.getElementById('tx-recurring-notify')?.checked;
@@ -1951,10 +1973,15 @@
 
           if (editScope === 'all' && siblings.length > 1) {
             const groupId = originalTx.installmentGroupId || `grp-${Date.now()}`;
+            const selectedCard = cardId ? (state.cards || []).find(c => c.id === cardId) : null;
+            const targetDueDay = selectedCard && selectedCard.dueDay && selectedCard.cardType !== 'Débito'
+              ? Number(selectedCard.dueDay)
+              : null;
             siblings.forEach(sib => {
               const sibInfo = parseInstallmentInfo(sib.description);
               const sibLabel = sibInfo ? `${baseCleanDesc} (${sibInfo.current}/${sibInfo.total})` : baseCleanDesc;
               const sibOldBase = normalizeText(stripInstallmentSuffix(sib.description));
+              const oldSibDate = sib.date;
               sib.type = txModalType;
               sib.description = sibLabel;
               sib.amount = baseAmount;
@@ -1969,10 +1996,17 @@
               sib.splitPerson = splitEnabled ? splitPerson : '';
               sib.installmentGroupId = groupId;
               if (sib.id === originalTx.id) { sib.date = baseDate; sib.paid = paid; }
+              else if (targetDueDay && sib.date) {
+                const [sy, sm] = sib.date.split('-').map(Number);
+                if (sy && sm) {
+                  const maxD = new Date(sy, sm, 0).getDate();
+                  sib.date = `${sy}-${String(sm).padStart(2, '0')}-${String(Math.max(1, Math.min(maxD, targetDueDay))).padStart(2, '0')}`;
+                }
+              }
               // Sincroniza rateio em A Receber da parcela, se existir
               if (splitEnabled && otherShare > 0) {
-                const rec = (state.receivables || []).find(r => (r.category === 'Rateio' || normalizeText(r.category).includes('rateio')) && r.date === sib.date && normalizeText(stripInstallmentSuffix(r.description)) === sibOldBase);
-                if (rec) { rec.person = splitPerson; rec.description = sibLabel; rec.amount = Number(otherShare.toFixed(2)); }
+                const rec = (state.receivables || []).find(r => (r.category === 'Rateio' || normalizeText(r.category).includes('rateio')) && (r.date === oldSibDate || r.date === sib.date) && normalizeText(stripInstallmentSuffix(r.description)) === sibOldBase);
+                if (rec) { rec.person = splitPerson; rec.description = sibLabel; rec.amount = Number(otherShare.toFixed(2)); rec.date = sib.date; }
               }
             });
             saveState(); closeModal('transaction-modal'); renderCurrentView(); showToast(`${siblings.length} parcelas atualizadas!`);
