@@ -1424,6 +1424,437 @@
       safeCreateIcons();
     }
 
+    function renderHistory(el) {
+      const bankOptions = [
+        ...(state.accounts || []).map(a => `<option value="acc:${a.id}" ${historyFilters.bank === `acc:${a.id}` ? 'selected' : ''}>🏦 ${formatAccountLabel(a)}</option>`),
+        ...(state.cards || []).map(c => `<option value="card:${c.id}" ${historyFilters.bank === `card:${c.id}` ? 'selected' : ''}>💳 ${formatCardLabel(c)}</option>`)
+      ].join('');
+      const q = normalizeText(historyFilters.word || '');
+      const results = (state.transactions || []).filter(tx => {
+        if (historyFilters.status === 'active' && tx.paid) return false;
+        if (historyFilters.status === 'paid' && !tx.paid) return false;
+        if (historyFilters.type !== 'all' && tx.type !== historyFilters.type) return false;
+        if (historyFilters.method !== 'all' && (tx.paymentMethod || '') !== historyFilters.method) return false;
+        if (historyFilters.bank !== 'all') {
+          if (historyFilters.bank.startsWith('acc:') && tx.accountId !== historyFilters.bank.slice(4)) return false;
+          if (historyFilters.bank.startsWith('card:') && tx.cardId !== historyFilters.bank.slice(5)) return false;
+        }
+        const refDate = tx.paid && tx.paidDate ? tx.paidDate : (tx.date || '');
+        if (historyFilters.dateFrom && refDate < historyFilters.dateFrom && (tx.date || '') < historyFilters.dateFrom) return false;
+        if (historyFilters.dateTo && refDate > historyFilters.dateTo && (tx.date || '') > historyFilters.dateTo) return false;
+        if (q) {
+          const hay = normalizeText(`${tx.description || ''} ${tx.category || ''} ${tx.paymentMethod || ''} ${getTxSourceLabel(tx)} ${tx.paidBank || ''} ${tx.splitPerson || ''}`);
+          if (!hay.includes(q) && !matchesRateioPerson(tx, q)) return false;
+        }
+        return true;
+      }).sort((a, b) => (b.paidDate || b.date || '').localeCompare(a.paidDate || a.date || ''));
+
+      const totalPaid = results.filter(t => t.paid).reduce((s, t) => s + Number(t.userAmount ?? t.amount ?? 0), 0);
+      const totalActive = results.filter(t => !t.paid).reduce((s, t) => s + Number(t.userAmount ?? t.amount ?? 0), 0);
+
+      el.innerHTML = `<div class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-bold">Histórico Completo de Compras e Pagamentos</h3>
+            <p class="text-xs text-slate-500">Consulte tudo o que está ativo (em aberto) e tudo o que já foi pago, com detalhes individuais.</p>
+          </div>
+          <button onclick="historyFilters={word:'',status:'all',type:'all',bank:'all',method:'all',dateFrom:'',dateTo:''};renderHistory(document.getElementById('main-content'));" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">Limpar filtros</button>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input type="text" placeholder="Buscar compra, categoria, banco ou pessoa..." value="${historyFilters.word}" oninput="historyFilters.word=this.value;renderHistory(document.getElementById('main-content'));" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm sm:col-span-2" />
+          <select onchange="historyFilters.status=this.value;renderHistory(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium">
+            <option value="all" ${historyFilters.status === 'all' ? 'selected' : ''}>Todas (Ativas + Pagas)</option>
+            <option value="active" ${historyFilters.status === 'active' ? 'selected' : ''}>Apenas Ativas (Pendentes)</option>
+            <option value="paid" ${historyFilters.status === 'paid' ? 'selected' : ''}>Apenas Pagas / Recebidas</option>
+          </select>
+          <select onchange="historyFilters.type=this.value;renderHistory(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium">
+            <option value="all" ${historyFilters.type === 'all' ? 'selected' : ''}>Todos os tipos</option>
+            <option value="expense" ${historyFilters.type === 'expense' ? 'selected' : ''}>Compras / Despesas</option>
+            <option value="income" ${historyFilters.type === 'income' ? 'selected' : ''}>Receitas</option>
+            <option value="transfer" ${historyFilters.type === 'transfer' ? 'selected' : ''}>Transferências</option>
+          </select>
+          <select onchange="historyFilters.bank=this.value;renderHistory(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+            <option value="all">Todos os bancos / cartões</option>${bankOptions}
+          </select>
+          <select onchange="historyFilters.method=this.value;renderHistory(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+            <option value="all">Todas as formas</option>
+            <option value="Pix" ${historyFilters.method === 'Pix' ? 'selected' : ''}>Pix</option>
+            <option value="Cartão" ${historyFilters.method === 'Cartão' ? 'selected' : ''}>Cartão</option>
+            <option value="Conta" ${historyFilters.method === 'Conta' ? 'selected' : ''}>Conta</option>
+            <option value="Dinheiro" ${historyFilters.method === 'Dinheiro' ? 'selected' : ''}>Dinheiro</option>
+            <option value="Boleto" ${historyFilters.method === 'Boleto' ? 'selected' : ''}>Boleto</option>
+          </select>
+          <div class="flex flex-col gap-1">
+            <span class="text-[10px] font-semibold text-slate-500">De (Data inicial)</span>
+            <input type="date" value="${historyFilters.dateFrom}" onchange="historyFilters.dateFrom=this.value;renderHistory(document.getElementById('main-content'));" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-[10px] font-semibold text-slate-500">Até (Data final)</span>
+            <input type="date" value="${historyFilters.dateTo}" onchange="historyFilters.dateTo=this.value;renderHistory(document.getElementById('main-content'));" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+          <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 flex justify-between"><span class="text-slate-500">Registros</span><span class="font-bold">${results.length}</span></div>
+          <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 flex justify-between"><span class="text-slate-500">Ativos (Pendentes)</span><span class="font-bold text-amber-600">${formatBRL(totalActive)}</span></div>
+          <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 flex justify-between"><span class="text-slate-500">Pagos / Recebidos</span><span class="font-bold text-emerald-600">${formatBRL(totalPaid)}</span></div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
+          ${results.length ? results.map(tx => {
+            const isIncome = tx.type === 'income', isTransfer = tx.type === 'transfer';
+            const val = Number(tx.userAmount ?? tx.amount ?? 0);
+            const paidInfo = tx.paid
+              ? `Pago em ${formatDateBR(tx.paidDate || tx.date)}${tx.paidTime ? ' às ' + tx.paidTime : ''}`
+              : `Vence em ${formatDateBR(tx.date)}`;
+            return `<div onclick="openHistoryDetailModal('${tx.id}')" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition">
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <p class="text-sm font-bold truncate">${tx.description}</p>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${tx.paid ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'}">${tx.paid ? (isIncome ? 'Recebido' : 'Pago') : 'Ativo / Pendente'}</span>
+                  ${tx.paymentMethod ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">${tx.paymentMethod}</span>` : ''}
+                  ${tx.splitPerson ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">Rateio: ${tx.splitPerson}</span>` : ''}
+                </div>
+                <p class="text-[11px] text-slate-500 truncate">${paidInfo} • ${tx.category || (isTransfer ? 'Transferência' : 'Outros')} • ${tx.paidBank || getTxSourceLabel(tx)}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-sm font-bold ${isIncome ? 'text-blue-600' : isTransfer ? 'text-emerald-600' : 'text-rose-600'} whitespace-nowrap">${isIncome ? '+' : isTransfer ? '⇄' : '-'} ${formatBRL(val)}</span>
+                <button onclick="event.stopPropagation(); openEditTransactionModal('${tx.id}')" title="Editar lançamento completo" class="p-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button onclick="event.stopPropagation(); deleteTransaction('${tx.id}')" title="Excluir lançamento" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>`;
+          }).join('') : `<p class="p-8 text-center text-sm text-slate-500">Nenhum registro encontrado para os filtros aplicados.</p>`}
+        </div>
+      </div>`;
+      safeCreateIcons();
+    }
+
+    function openHistoryDetailModal(id) {
+      genericModalReturnFn = null;
+      const tx = (state.transactions || []).find(t => t.id === id); if (!tx) return;
+      const isIncome = tx.type === 'income', isTransfer = tx.type === 'transfer';
+      const val = Number(tx.userAmount ?? tx.amount ?? 0);
+      const totalVal = Number(tx.amount ?? val);
+      const typeLabel = isIncome ? 'Receita' : isTransfer ? 'Transferência' : 'Compra / Despesa';
+      document.getElementById('generic-modal-title').textContent = 'Detalhes do Registro';
+      document.getElementById('generic-modal-body').innerHTML = `<div class="space-y-4">
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2 text-sm">
+          <p class="font-bold text-base pb-2 border-b border-slate-200 dark:border-slate-700">${tx.description}</p>
+          <p class="flex justify-between gap-2"><span class="text-slate-500">Tipo:</span><strong>${typeLabel}</strong></p>
+          <p class="flex justify-between gap-2"><span class="text-slate-500">Status:</span><strong class="${tx.paid ? 'text-emerald-600' : 'text-amber-600'}">${tx.paid ? (isIncome ? 'Recebido' : 'Pago') : 'Ativo / Pendente'}</strong></p>
+          <p class="flex justify-between gap-2"><span class="text-slate-500">Valor (sua parte):</span><strong class="${isIncome ? 'text-blue-600' : 'text-rose-600'}">${formatBRLAlways(val)}</strong></p>
+          ${totalVal !== val ? `<p class="flex justify-between gap-2"><span class="text-slate-500">Valor total da compra:</span><strong>${formatBRLAlways(totalVal)}</strong></p>` : ''}
+          <p class="flex justify-between gap-2"><span class="text-slate-500">Categoria:</span><strong>${tx.category || (isTransfer ? 'Transferência' : 'Outros')}</strong></p>
+          <p class="flex justify-between gap-2"><span class="text-slate-500">Data / Vencimento:</span><strong>${formatDateBR(tx.date)}</strong></p>
+          <p class="flex justify-between gap-2"><span class="text-slate-500">Data do pagamento:</span><strong>${tx.paid ? (formatDateBR(tx.paidDate || tx.date) + (tx.paidTime ? ' às ' + tx.paidTime : '')) : 'Ainda não pago'}</strong></p>
+          <p class="flex justify-between gap-2"><span class="text-slate-500">Forma de pagamento:</span><strong>${tx.paymentMethod || 'Não informada'}</strong></p>
+          <p class="flex justify-between gap-2"><span class="text-slate-500">Conta / Cartão:</span><strong>${tx.paidBank || getTxSourceLabel(tx)}</strong></p>
+          ${tx.splitPerson ? `<p class="flex justify-between gap-2"><span class="text-slate-500">Rateio com:</span><strong>${tx.splitPerson}</strong></p>` : ''}
+        </div>
+        <div class="flex gap-2">
+          <button onclick="closeModal('generic-modal'); openEditTransactionModal('${tx.id}')" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">Editar</button>
+          <button onclick="closeModal('generic-modal'); deleteTransaction('${tx.id}')" class="flex-1 py-2.5 rounded-xl border border-rose-300 text-rose-600 font-semibold text-sm">Excluir</button>
+        </div>
+      </div>`;
+      document.getElementById('generic-modal').classList.remove('hidden');
+    }
+
+    function renderReceivables(el) {
+      const list = filterByGlobalPeriod(state.receivables).sort((a, b) => a.date.localeCompare(b.date));
+      const totalPending = list.filter(r => !r.received).reduce((s, r) => s + Number(r.amount || 0), 0);
+      const totalReceived = list.filter(r => r.received).reduce((s, r) => s + Number(r.amount || 0), 0);
+      el.innerHTML = `<div class="space-y-5"><div class="flex items-center justify-between flex-wrap gap-3"><div><h3 class="text-lg font-bold">Valores a Receber</h3></div><button onclick="openReceivableModal()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">+ Novo A Receber</button></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-4"><div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800"><p class="text-xs text-slate-500">Pendente</p><p class="text-2xl font-bold text-blue-600">${formatBRL(totalPending)}</p></div><div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800"><p class="text-xs text-slate-500">Recebido</p><p class="text-2xl font-bold text-emerald-600">${formatBRL(totalReceived)}</p></div></div><div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">${list.length ? list.map(r => `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3.5"><div class="min-w-0 flex-1"><p class="text-sm font-bold truncate">${r.person} — ${r.description} ${r.isEstimated ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Estimado</span>` : ''}</p><p class="text-[11px] text-slate-500">${formatDateBR(r.date)} • ${r.category || 'Outros'}</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-sm font-bold text-blue-600">${r.isEstimated ? 'A definir' : '+ ' + formatBRL(r.amount)}</span><button onclick="openReceivableActionsModal('${r.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${r.received ? 'bg-slate-200 dark:bg-slate-700' : 'bg-emerald-600 text-white'}">${r.received ? 'Recebido' : 'Receber'}</button><button onclick="openEditReceivableModal('${r.id}')" title="Editar" class="p-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteReceivable('${r.id}')" title="Excluir" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`).join('') : `<p class="p-8 text-center text-sm text-slate-500">Nenhum valor a receber neste período.</p>`}</div></div>`;
+      safeCreateIcons();
+    }
+
+    function openReceivableModal(editId = null) {
+      genericModalReturnFn = null;
+      refreshAutocompleteLists();
+      const rec = editId ? (state.receivables || []).find(x => x.id === editId) : null;
+      const recCats = getCategories('receivable');
+      document.getElementById('generic-modal-title').textContent = rec ? 'Editar Valor a Receber' : 'Novo Valor a Receber';
+      document.getElementById('generic-modal-body').innerHTML = `<form onsubmit="handleSaveReceivable(event, '${rec ? rec.id : ''}')" class="space-y-4">
+        <div><label class="block text-xs font-semibold text-slate-500 mb-1">Pessoa</label><input type="text" id="rec-person" list="dl-rec-person" autocomplete="off" value="${rec ? (rec.person || '').replace(/"/g, '&quot;') : ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
+        <div><label class="block text-xs font-semibold text-slate-500 mb-1">Descrição</label><input type="text" id="rec-desc" list="dl-rec-desc" autocomplete="off" value="${rec ? (rec.description || '').replace(/"/g, '&quot;') : ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
+        <label class="flex items-center gap-2 text-xs font-semibold text-amber-700 cursor-pointer"><input type="checkbox" id="rec-unknown" ${rec?.isEstimated ? 'checked' : ''} onchange="document.getElementById('rec-val-wrap').classList.toggle('hidden', this.checked)" class="w-4 h-4 accent-amber-600 rounded" /><span>Ainda não sei o valor (definir depois)</span></label>
+        <div id="rec-val-wrap" class="${rec?.isEstimated ? 'hidden' : ''}"><label class="block text-xs font-semibold text-slate-500 mb-1">Valor (R$)</label><input type="number" step="0.01" min="0" id="rec-amount" value="${rec ? Number(rec.amount || 0).toFixed(2) : ''}" placeholder="0,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold text-slate-500 mb-1">Categoria</label><select id="rec-category" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">${recCats.map(c => `<option value="${c}" ${rec?.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+          <div><label class="block text-xs font-semibold text-slate-500 mb-1">Data</label><input type="date" id="rec-date" value="${rec?.date || formatISODate(globalFocusDate)}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 text-white font-semibold text-sm">${rec ? 'Salvar Alterações' : 'Salvar'}</button>
+      </form>`;
+      document.getElementById('generic-modal').classList.remove('hidden');
+    }
+
+    function openEditReceivableModal(id) {
+      const r = (state.receivables || []).find(x => x.id === id);
+      if (!r) return;
+      const recBase = normalizeText(stripInstallmentSuffix(r.description));
+      const linkedTx = (state.transactions || []).find(t =>
+        t.type === 'expense' &&
+        (
+          (t.splitPerson && normalizeText(t.splitPerson) === normalizeText(r.person) && t.date === r.date) ||
+          (r.date === t.date && normalizeText(stripInstallmentSuffix(t.description)) === recBase)
+        )
+      );
+      if (linkedTx) {
+        openEditTransactionModal(linkedTx.id);
+        return;
+      }
+      openReceivableModal(id);
+    }
+
+    function handleSaveReceivable(e, editId = '') {
+      e.preventDefault();
+      const unknown = document.getElementById('rec-unknown')?.checked;
+      const person = document.getElementById('rec-person').value.trim();
+      const description = document.getElementById('rec-desc').value.trim();
+      const category = document.getElementById('rec-category').value || 'Outros';
+      const amount = unknown ? 0 : Number(document.getElementById('rec-amount').value || 0);
+      const date = document.getElementById('rec-date').value;
+      if (editId) {
+        const idx = (state.receivables || []).findIndex(x => x.id === editId);
+        if (idx >= 0) state.receivables[idx] = { ...state.receivables[idx], person, description, category, amount, isEstimated: !!unknown, date };
+        saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Valor a receber atualizado!');
+        return;
+      }
+      state.receivables.push({ id: `rec-${Date.now()}`, person, description, category, amount, isEstimated: !!unknown, date, received: false });
+      saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Valor a receber adicionado!');
+    }
+
+    function renderPayables(el) {
+      const list = filterByGlobalPeriod(state.payables).sort((a, b) => a.date.localeCompare(b.date));
+      const totalPending = list.filter(p => !p.paid).reduce((s, p) => s + Number(p.amount || 0), 0);
+      const totalPaid = list.filter(p => p.paid).reduce((s, p) => s + Number(p.amount || 0), 0);
+      el.innerHTML = `<div class="space-y-5"><div class="flex items-center justify-between flex-wrap gap-3"><div><h3 class="text-lg font-bold">Valores a Pagar</h3></div><button onclick="openPayableModal()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold">+ Novo A Pagar</button></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-4"><div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800"><p class="text-xs text-slate-500">Pendente</p><p class="text-2xl font-bold text-rose-600">${formatBRL(totalPending)}</p></div><div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800"><p class="text-xs text-slate-500">Pago</p><p class="text-2xl font-bold text-emerald-600">${formatBRL(totalPaid)}</p></div></div><div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">${list.length ? list.map(p => `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3.5"><div class="min-w-0 flex-1"><p class="text-sm font-bold truncate">${p.person} — ${p.description} ${p.isEstimated ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Estimado</span>` : ''}</p><p class="text-[11px] text-slate-500">${formatDateBR(p.date)} • ${p.category || 'Outros'}</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-sm font-bold text-rose-600">${p.isEstimated ? 'A definir' : '- ' + formatBRL(p.amount)}</span><button onclick="openPayableActionsModal('${p.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${p.paid ? 'bg-slate-200 dark:bg-slate-700' : 'bg-rose-600 text-white'}">${p.paid ? 'Pago' : 'Pagar'}</button><button onclick="openPayableModal('${p.id}')" title="Editar" class="p-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deletePayable('${p.id}')" title="Excluir" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`).join('') : `<p class="p-8 text-center text-sm text-slate-500">Nenhum valor a pagar neste período.</p>`}</div></div>`;
+      safeCreateIcons();
+    }
+
+    function openPayableModal(editId = null) {
+      genericModalReturnFn = null;
+      refreshAutocompleteLists();
+      const payb = editId ? (state.payables || []).find(x => x.id === editId) : null;
+      const payCats = getCategories('payable');
+      document.getElementById('generic-modal-title').textContent = payb ? 'Editar Valor a Pagar' : 'Novo Valor a Pagar';
+      document.getElementById('generic-modal-body').innerHTML = `<form onsubmit="handleSavePayable(event, '${payb ? payb.id : ''}')" class="space-y-4">
+        <div><label class="block text-xs font-semibold text-slate-500 mb-1">Pessoa / Credor</label><input type="text" id="payb-person" list="dl-payb-person" autocomplete="off" value="${payb ? (payb.person || '').replace(/"/g, '&quot;') : ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
+        <div><label class="block text-xs font-semibold text-slate-500 mb-1">Descrição</label><input type="text" id="payb-desc" list="dl-payb-desc" autocomplete="off" value="${payb ? (payb.description || '').replace(/"/g, '&quot;') : ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
+        <label class="flex items-center gap-2 text-xs font-semibold text-amber-700 cursor-pointer"><input type="checkbox" id="payb-unknown" ${payb?.isEstimated ? 'checked' : ''} onchange="document.getElementById('payb-val-wrap').classList.toggle('hidden', this.checked)" class="w-4 h-4 accent-amber-600 rounded" /><span>Ainda não sei o valor (definir depois)</span></label>
+        <div id="payb-val-wrap" class="${payb?.isEstimated ? 'hidden' : ''}"><label class="block text-xs font-semibold text-slate-500 mb-1">Valor (R$)</label><input type="number" step="0.01" min="0" id="payb-amount" value="${payb ? Number(payb.amount || 0).toFixed(2) : ''}" placeholder="0,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold text-slate-500 mb-1">Categoria</label><select id="payb-category" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">${payCats.map(c => `<option value="${c}" ${payb?.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+          <div><label class="block text-xs font-semibold text-slate-500 mb-1">Data</label><input type="date" id="payb-date" value="${payb?.date || formatISODate(globalFocusDate)}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-semibold text-sm">${payb ? 'Salvar Alterações' : 'Salvar'}</button>
+      </form>`;
+      document.getElementById('generic-modal').classList.remove('hidden');
+    }
+
+    function handleSavePayable(e, editId = '') {
+      e.preventDefault();
+      const unknown = document.getElementById('payb-unknown')?.checked;
+      const person = document.getElementById('payb-person').value.trim();
+      const description = document.getElementById('payb-desc').value.trim();
+      const category = document.getElementById('payb-category').value || 'Outros';
+      const amount = unknown ? 0 : Number(document.getElementById('payb-amount').value || 0);
+      const date = document.getElementById('payb-date').value;
+      if (editId) {
+        const idx = (state.payables || []).findIndex(x => x.id === editId);
+        if (idx >= 0) state.payables[idx] = { ...state.payables[idx], person, description, category, amount, isEstimated: !!unknown, date };
+        saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Valor a pagar atualizado!');
+        return;
+      }
+      state.payables.push({ id: `pay-${Date.now()}`, person, description, category, amount, isEstimated: !!unknown, date, paid: false });
+      saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Valor a pagar adicionado!');
+    }
+
+    function getAccountBalance(accId) {
+      const acc = (state.accounts || []).find(a => a.id === accId); let bal = Number(acc?.initialBalance || 0);
+      (state.transactions || []).forEach(tx => { if (!tx.paid) return; const val = Number(tx.amount); if (tx.type === 'income' && tx.accountId === accId) bal += val; if (tx.type === 'expense' && tx.accountId === accId && !tx.cardId) bal -= val; if (tx.type === 'transfer') { if (tx.accountId === accId) bal -= val; if (tx.destAccountId === accId) bal += val; } });
+      return bal;
+    }
+
+    function renderAccounts(el) {
+      const totalBal = (state.accounts || []).reduce((s, a) => s + getAccountBalance(a.id), 0);
+      el.innerHTML = `<div class="space-y-5"><div class="flex items-center justify-between flex-wrap gap-3"><div><h3 class="text-lg font-bold">Contas Bancárias</h3><p class="text-xs text-slate-500">Saldo consolidado: <strong class="text-indigo-600">${formatBRL(totalBal)}</strong></p></div><button onclick="openAccountModal()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">+ Nova Conta</button></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${(state.accounts || []).map(a => `<div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-3"><div class="flex justify-between"><div><h4 class="text-sm font-bold">${a.name}</h4><p class="text-[11px] text-slate-500">${a.type || 'Conta Corrente'}</p></div><div class="flex gap-1"><button onclick="openAccountModal('${a.id}')" class="p-1.5 text-slate-500 hover:text-indigo-600"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteAccount('${a.id}')" class="p-1.5 text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div><p class="text-xl font-bold ${getAccountBalance(a.id) >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatBRL(getAccountBalance(a.id))}</p></div>`).join('')}</div></div>`;
+      safeCreateIcons();
+    }
+
+    const PRESET_COLORS = [
+      { hex: '#ef4444', name: 'Vermelho' }, { hex: '#3b82f6', name: 'Azul' }, { hex: '#eab308', name: 'Amarelo' },
+      { hex: '#22c55e', name: 'Verde' }, { hex: '#f97316', name: 'Laranja' }, { hex: '#8b5cf6', name: 'Roxo' },
+      { hex: '#ec4899', name: 'Rosa' }, { hex: '#06b6d4', name: 'Ciano' }, { hex: '#6366f1', name: 'Índigo' },
+      { hex: '#14b8a6', name: 'Turquesa' }, { hex: '#64748b', name: 'Cinza' }, { hex: '#0f172a', name: 'Preto' }
+    ];
+
+    function buildColorPickerHTML(inputId, currentHex) {
+      const val = (currentHex || '#6366f1').toLowerCase();
+      const currentObj = PRESET_COLORS.find(c => c.hex.toLowerCase() === val);
+      const labelId = `${inputId}-label`;
+      const swatches = PRESET_COLORS.map(c => {
+        const isSelected = c.hex.toLowerCase() === val;
+        return `<button type="button" data-color="${c.hex}" data-name="${c.name}" title="${c.name}" onclick="selectPresetColor('${inputId}','${c.hex}','${c.name}',this)" class="w-7 h-7 rounded-lg border-2 transition transform hover:scale-110 ${isSelected ? 'border-slate-900 dark:border-white ring-2 ring-indigo-500/40' : 'border-transparent'}" style="background:${c.hex}"></button>`;
+      }).join('');
+      return `<div class="space-y-1.5"><div class="flex items-center justify-between"><span class="text-xs font-semibold text-slate-500">Cor</span><span id="${labelId}" class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${currentObj ? currentObj.name : 'Personalizada'}</span></div><div class="flex flex-wrap items-center gap-1.5" id="${inputId}-swatches">${swatches}<input type="color" id="${inputId}" value="${val}" data-name="${currentObj ? currentObj.name : 'Personalizada'}" onchange="this.dataset.name='Personalizada';document.getElementById('${labelId}').textContent='Personalizada';" class="w-7 h-7 p-0 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer" /></div></div>`;
+    }
+
+    function selectPresetColor(inputId, hex, name, btnEl) {
+      const input = document.getElementById(inputId);
+      if (input) { input.value = hex; input.dataset.name = name; }
+      const label = document.getElementById(`${inputId}-label`);
+      if (label) label.textContent = name;
+      const container = document.getElementById(`${inputId}-swatches`);
+      if (container) container.querySelectorAll('button[data-color]').forEach(b => { b.classList.remove('border-slate-900', 'dark:border-white', 'ring-2', 'ring-indigo-500/40'); b.classList.add('border-transparent'); });
+      if (btnEl) { btnEl.classList.remove('border-transparent'); btnEl.classList.add('border-slate-900', 'dark:border-white', 'ring-2', 'ring-indigo-500/40'); }
+    }
+
+    function openAccountModal(id = null) {
+      genericModalReturnFn = null; const acc = id ? state.accounts.find(a => a.id === id) : null;
+      document.getElementById('generic-modal-title').textContent = acc ? 'Editar Conta' : 'Nova Conta';
+      document.getElementById('generic-modal-body').innerHTML = `<form onsubmit="handleSaveAccount(event, '${id || ''}')" class="space-y-4"><div><label class="block text-xs font-semibold text-slate-500 mb-1">Nome da conta</label><input type="text" id="acc-name" value="${acc ? acc.name : ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border text-sm" /></div><div><label class="block text-xs font-semibold text-slate-500 mb-1">Tipo da conta</label><select id="acc-type" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border text-sm"><option value="Conta Corrente" ${acc?.type === 'Conta Corrente' ? 'selected' : ''}>Conta Corrente</option><option value="Poupança" ${acc?.type === 'Poupança' ? 'selected' : ''}>Poupança</option><option value="Dinheiro" ${acc?.type === 'Dinheiro' ? 'selected' : ''}>Dinheiro</option><option value="Investimento" ${acc?.type === 'Investimento' ? 'selected' : ''}>Investimento</option></select></div>${buildColorPickerHTML('acc-color', acc?.color || '#6366f1')}<div><label class="block text-xs font-semibold text-slate-500 mb-1">Saldo inicial (R$)</label><input type="number" step="0.01" id="acc-balance" value="${acc ? Number(acc.initialBalance || 0).toFixed(2) : '0.00'}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border text-sm font-bold" /></div><button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Salvar Conta</button></form>`;
+      document.getElementById('generic-modal').classList.remove('hidden');
+    }
+    function handleSaveAccount(e, id) {
+      e.preventDefault();
+      const data = { name: document.getElementById('acc-name').value.trim(), type: document.getElementById('acc-type').value, color: document.getElementById('acc-color').value, initialBalance: Number(document.getElementById('acc-balance').value || 0) };
+      if (id) { const idx = state.accounts.findIndex(a => a.id === id); if (idx >= 0) state.accounts[idx] = { ...state.accounts[idx], ...data }; }
+      else state.accounts.push({ id: `acc-${Date.now()}`, ...data });
+      saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Conta salva!');
+    }
+    function deleteAccount(id) { showConfirm('Excluir Conta', 'Deseja excluir esta conta?', () => { state.accounts = state.accounts.filter(a => a.id !== id); saveState(); renderCurrentView(); }); }
+
+    function renderCards(el) {
+      const periodTxs = filterByGlobalPeriod(state.transactions).filter(t => t.type === 'expense' && t.cardId);
+      const allPendingCardTxs = (state.transactions || []).filter(t => t.type === 'expense' && t.cardId && !t.paid);
+      el.innerHTML = `<div class="space-y-5"><div class="flex items-center justify-between flex-wrap gap-3"><div><h3 class="text-lg font-bold">Cartões (Crédito e Débito)</h3></div><button onclick="openCardModal()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">+ Novo Cartão</button></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${(state.cards || []).length ? state.cards.map(c => { const cType = c.cardType || 'Crédito', isDebit = cType === 'Débito', isBoth = cType === 'Crédito e Débito'; const bill = periodTxs.filter(t => t.cardId === c.id).reduce((s, t) => s + Number(t.amount), 0); const pendingBillTotal = periodTxs.filter(t => t.cardId === c.id && !t.paid).reduce((s, t) => s + Number(t.amount), 0); const used = allPendingCardTxs.filter(t => t.cardId === c.id).reduce((s, t) => s + Number(t.amount), 0); const accBal = getAccountBalance(c.linkedAccountId); const limit = isDebit ? accBal : Number(c.limit || 0); const available = isDebit ? accBal : Math.max(0, limit - used); const pct = !isDebit && limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0; const acc = state.accounts.find(a => a.id === c.linkedAccountId); const badgeCls = isDebit ? 'bg-blue-100 text-blue-700' : isBoth ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'; return `<div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-3"><div class="flex justify-between"><div><h4 class="text-sm font-bold">${c.name} <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${badgeCls}">${cType}</span></h4><p class="text-[11px] text-slate-500">${acc ? 'Banco: ' + formatAccountLabel(acc) : 'Sem banco vinculado'}${!isDebit ? ` • Fecha dia ${c.closingDay || 1} • Vence dia ${c.dueDay || 10}` : ''}</p></div><div class="flex gap-1"><button onclick="openCardModal('${c.id}')" class="p-1.5 text-slate-500 hover:text-indigo-600"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteCard('${c.id}')" class="p-1.5 text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div><div class="space-y-1.5"><div class="flex justify-between text-xs font-semibold"><span class="text-slate-500">${isDebit ? 'Limite (saldo da conta)' : 'Fatura do período'}</span><span class="${isDebit ? 'text-emerald-600' : 'text-rose-600'}">${formatBRL(isDebit ? limit : bill)}</span></div>${!isDebit ? `<div class="flex justify-between text-xs font-semibold"><span class="text-slate-500">Limite utilizado (pendentes)</span><span class="text-rose-600">${formatBRL(used)}</span></div><div class="flex justify-between text-xs font-semibold"><span class="text-slate-500">Limite disponível</span><span class="text-emerald-600">${formatBRL(available)}</span></div><div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full ${pct > 80 ? 'bg-rose-500' : 'bg-indigo-600'}" style="width:${pct}%"></div></div><p class="text-[11px] text-slate-500">${pct}% usado • Limite total: ${formatBRL(limit)}</p><div class="flex gap-2 pt-2"><button onclick="openPayCardBillModal('${c.id}')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">${pendingBillTotal > 0 ? 'Pagar Fatura' : 'Fatura Paga'}</button><button onclick="openCardBillInfoModal('${c.id}')" class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold flex items-center gap-1"><i data-lucide="info" class="w-3.5 h-3.5"></i><span>Info</span></button><button onclick="openCardInterestModal('${c.id}')" class="py-2 px-3 rounded-xl border border-amber-300 text-amber-700 text-xs font-semibold">+ Juros</button></div>` : ''}</div></div>`; }).join('') : `<p class="col-span-full p-8 text-center text-sm text-slate-500 bg-white dark:bg-slate-900 rounded-2xl border">Nenhum cartão cadastrado.</p>`}</div></div>`;
+      safeCreateIcons();
+    }
+
+    function openCardBillInfoModal(cardId) {
+      genericModalReturnFn = null;
+      const card = (state.cards || []).find(c => c.id === cardId); if (!card) return;
+      const billTxs = filterByGlobalPeriod(state.transactions || []).filter(t => t.type === 'expense' && t.cardId === cardId).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const totalBill = billTxs.reduce((s, t) => s + Number(t.amount || 0), 0);
+      document.getElementById('generic-modal-title').textContent = 'Compras da Fatura — ' + card.name;
+      document.getElementById('generic-modal-body').innerHTML = `<div class="space-y-4"><div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border text-xs flex justify-between"><span class="text-slate-500">Total da fatura:</span><strong class="text-rose-600">${formatBRLAlways(totalBill)}</strong></div><div class="divide-y max-h-72 overflow-y-auto rounded-xl border">${billTxs.length ? billTxs.map(t => `<div class="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs"><div class="min-w-0 flex-1"><p class="font-semibold truncate">${t.description}</p><p class="text-[11px] text-slate-500">${formatDateBR(t.date)} • ${t.paid ? 'Pago' : 'Pendente'}</p></div><span class="font-bold text-rose-600 whitespace-nowrap">${formatBRLAlways(t.amount)}</span></div>`).join('') : `<p class="p-6 text-center text-xs text-slate-500">Nenhuma compra registrada neste cartão.</p>`}</div><button type="button" onclick="closeModal('generic-modal')" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-xs">Fechar</button></div>`;
+      document.getElementById('generic-modal').classList.remove('hidden');
+      safeCreateIcons();
+    }
+
+    function onTxUnknownAmountToggle() {
+      const unknown = document.getElementById('tx-unknown-amount')?.checked, amt = document.getElementById('tx-amount'), paid = document.getElementById('tx-paid');
+      if (!amt) return;
+      if (unknown) { amt.removeAttribute('required'); amt.setAttribute('min', '0'); if (!amt.value) amt.value = '0.00'; if (paid) paid.checked = false; }
+      else { amt.setAttribute('required', 'required'); amt.setAttribute('min', '0.01'); }
+    }
+    function setTxType(type) {
+      txModalType = type;
+      ['expense', 'income', 'transfer'].forEach(t => {
+        const btn = document.getElementById(`type-btn-${t}`); if (!btn) return;
+        btn.className = `py-2 rounded-lg text-sm font-semibold transition ${t === type ? (t === 'expense' ? 'bg-rose-600 text-white' : t === 'income' ? 'bg-blue-600 text-white' : 'bg-emerald-600 text-white') : 'text-slate-600 dark:text-slate-300'}`;
+      });
+      const accOpts = (state.accounts || []).map(a => `<option value="acc:${a.id}">🏦 ${formatAccountLabel(a)}</option>`).join('');
+      const cardOpts = (state.cards || []).map(c => `<option value="card:${c.id}">💳 ${formatCardLabel(c)}</option>`).join('');
+      const src = document.getElementById('tx-source'), dst = document.getElementById('tx-dest');
+      document.getElementById('tx-unknown-amount-wrapper')?.classList.toggle('hidden', type !== 'expense');
+      if (type === 'transfer') { src.innerHTML = accOpts; dst.innerHTML = accOpts; document.getElementById('tx-dest-wrapper').classList.remove('hidden'); document.getElementById('tx-category-wrapper').classList.add('hidden'); document.getElementById('tx-split-section').classList.add('hidden'); document.getElementById('tx-recurring-label').classList.add('hidden'); document.getElementById('tx-installment-toggle-label').classList.add('hidden'); document.getElementById('tx-method-wrapper')?.classList.add('hidden'); }
+      else if (type === 'income') { src.innerHTML = accOpts + `<option value="cash:Dinheiro">💵 Dinheiro</option>`; document.getElementById('tx-dest-wrapper').classList.add('hidden'); document.getElementById('tx-category-wrapper').classList.remove('hidden'); document.getElementById('tx-split-section').classList.add('hidden'); document.getElementById('tx-recurring-label').classList.remove('hidden'); document.getElementById('tx-installment-toggle-label').classList.add('hidden'); document.getElementById('tx-method-wrapper')?.classList.remove('hidden'); document.getElementById('tx-category').innerHTML = getCategories('income').map(c => `<option value="${c}">${c}</option>`).join(''); }
+      else { src.innerHTML = accOpts + cardOpts; document.getElementById('tx-dest-wrapper').classList.add('hidden'); document.getElementById('tx-category-wrapper').classList.remove('hidden'); document.getElementById('tx-split-section').classList.remove('hidden'); document.getElementById('tx-recurring-label').classList.remove('hidden'); document.getElementById('tx-installment-toggle-label').classList.remove('hidden'); document.getElementById('tx-method-wrapper')?.classList.remove('hidden'); document.getElementById('tx-category').innerHTML = getCategories('expense').map(c => `<option value="${c}">${c}</option>`).join(''); }
+      safeCreateIcons();
+    }
+    function onTxSourceChange() {
+      const val = document.getElementById('tx-source')?.value || '';
+      const m = document.getElementById('tx-payment-method');
+      if (m && val.startsWith('card:')) m.value = 'Cartão';
+      else if (m && val.startsWith('cash:')) m.value = 'Dinheiro';
+    }
+    function onTxRecurringNotifyToggle() {
+      const checked = document.getElementById('tx-recurring-notify')?.checked;
+      document.getElementById('tx-recurring-notify-days-wrap')?.classList.toggle('hidden', !checked);
+    }
+    function onTxRecurringToggle() {
+      const c = document.getElementById('tx-recurring')?.checked;
+      document.getElementById('tx-recurring-box')?.classList.toggle('hidden', !c || txModalType === 'transfer');
+      if (c) { const i = document.getElementById('tx-installment-enabled'); if (i) { i.checked = false; onTxInstallmentToggle(); } onTxRecurringModeChange(); onTxRecurringNotifyToggle(); }
+    }
+    function onTxRecurringModeChange() { document.getElementById('tx-recurring-end-wrapper')?.classList.toggle('hidden', (document.getElementById('tx-recurring-mode')?.value || '12') !== 'custom'); }
+    function onTxInstallmentToggle() { const c = document.getElementById('tx-installment-enabled')?.checked; document.getElementById('tx-installments-box')?.classList.toggle('hidden', !c); if (c) { const r = document.getElementById('tx-recurring'); if (r) { r.checked = false; document.getElementById('tx-recurring-box')?.classList.add('hidden'); } updateInstallmentPreview(); } }
+    function updateInstallmentPreview() {
+      const a = Number(document.getElementById('tx-amount')?.value || 0);
+      const n = Math.max(2, Math.min(48, Number(document.getElementById('tx-installments')?.value || 2)));
+      const mode = document.getElementById('tx-installment-value-mode')?.value || 'per_installment';
+      const per = mode === 'total' ? a / n : a, tot = mode === 'total' ? a : a * n;
+      const el = document.getElementById('installment-preview');
+      if (el) el.textContent = `${n}x de ${formatBRLAlways(per)} (Total: ${formatBRLAlways(tot)})`;
+    }
+    function toggleSplitFields() { const en = document.getElementById('tx-split-enabled')?.checked; document.getElementById('tx-split-fields')?.classList.toggle('hidden', !en); if (en) updateSplitPreview(); }
+    function updateSplitPreview() {
+      const modeEl = document.getElementById('tx-split-mode');
+      const customWrap = document.getElementById('tx-split-custom-wrapper');
+      const customLbl = document.getElementById('tx-split-custom-label');
+      const customInput = document.getElementById('tx-split-custom-value');
+      const summaryEl = document.getElementById('tx-split-summary');
+      if (!modeEl || !summaryEl) return;
+      const mode = modeEl.value;
+      if (customWrap) customWrap.classList.toggle('hidden', mode === '50');
+      if (customLbl) customLbl.textContent = mode === 'percent' ? 'Percentual da outra pessoa (%)' : 'Valor fixo da outra pessoa (R$)';
+      const total = Number(document.getElementById('tx-amount')?.value || 0);
+      const customVal = Number(customInput?.value || 0);
+      let other = 0;
+      if (mode === '50') other = total / 2;
+      else if (mode === 'percent') other = total * (Math.max(0, Math.min(100, customVal)) / 100);
+      else other = Math.min(total, Math.max(0, customVal));
+      const mine = Math.max(0, total - other);
+      const otherPct = total > 0 ? Math.round((other / total) * 100) : (mode === '50' ? 50 : 0);
+      const minePct = total > 0 ? Math.max(0, 100 - otherPct) : (mode === '50' ? 50 : 0);
+      summaryEl.innerHTML = `Sua parte: <strong>${formatBRLAlways(mine)}</strong> (${minePct}%) • Outra pessoa: <strong>${formatBRLAlways(other)}</strong> (${otherPct}%)`;
+    }
+    function handleSaveTransaction(e) {
+      e.preventDefault();
+      const editId = document.getElementById('tx-id')?.value || '';
+      const isUnknown = txModalType === 'expense' && document.getElementById('tx-unknown-amount')?.checked;
+      const baseAmount = Number(document.getElementById('tx-amount').value || 0), baseDate = document.getElementById('tx-date').value;
+      const description = document.getElementById('tx-description').value.trim(), sourceRaw = document.getElementById('tx-source').value || '', destRaw = document.getElementById('tx-dest').value || '';
+      const category = document.getElementById('tx-category').value || 'Outros', paymentMethod = txModalType === 'transfer' ? 'Transferência' : (document.getElementById('tx-payment-method')?.value || 'Conta');
+      const paid = isUnknown ? false : document.getElementById('tx-paid').checked;
+      const isRecurring = document.getElementById('tx-recurring').checked && txModalType !== 'transfer';
+      const isInstallment = document.getElementById('tx-installment-enabled').checked && txModalType === 'expense';
+      const accountId = sourceRaw.startsWith('acc:') ? sourceRaw.slice(4) : null, cardId = sourceRaw.startsWith('card:') ? sourceRaw.slice(5) : null, destAccountId = destRaw.startsWith('acc:') ? destRaw.slice(4) : null;
+      const subcategory = document.getElementById('tx-subcategory')?.value?.trim() || '';
+      const splitEnabled = txModalType === 'expense' && document.getElementById('tx-split-enabled')?.checked;
+      const splitPerson = splitEnabled ? (document.getElementById('tx-split-person')?.value || 'Outra pessoa').trim() : '';
+      const splitMode = document.getElementById('tx-split-mode')?.value || '50';
+      const splitCustom = Number(document.getElementById('tx-split-custom-value')?.value || 0);
+      const calcOtherShare = (tot) => !splitEnabled ? 0 : (splitMode === '50' ? tot / 2 : splitMode === 'percent' ? tot * (Math.max(0, Math.min(100, splitCustom)) / 100) : Math.min(tot, Math.max(0, splitCustom)));
+
+      if (editId) {
+        const idx = (state.transactions || []).findIndex(t => t.id === editId);
+        if (idx >= 0) {
+          const otherShare = calcOtherShare(baseAmount);
+          state.transactions[idx] = { ...state.transactions[idx], type: txModalType, description, amount: baseAmount, userAmount: Number((baseAmount - otherShare).toFixed(2)), date: baseDate, category: txModalType === 'transfer' ? 'Transferência' : category, subcategory, paymentMethod, accountId, cardId, destAccountId: txModalType === 'transfer' ? destAccountId : null, paid, isEstimated: isUnknown, splitPerson: splitEnabled ? splitPerson : '' };
+          saveState(); closeModal('transaction-modal'); renderCurrentView(); showToast('Lançamento atualizado!');
+          return;
+        }
+      }
+      let count = 1, perAmount = baseAmount;
+      if (isInstallment) { count = Math.max(2, Math.min(48, Number(document.getElementById('tx-installments').value || 2))); perAmount = document.getElementById('tx-installment-value-mode').value === 'total' ? Number((baseAmount / count).toFixed(2)) : baseAmount; }
+      else if (isRecurring) { const rm = document.getElementById('tx-recurring-mode')?.value || '12', re = document.getElementById('tx-recurring-end-date')?.value || ''; if (rm === 'custom' && re && re >= baseDate) { const [sy, sm] = baseDate.split('-').map(Number), [ey, em] = re.split('-').map(Number); count = Math.max(1, (ey - sy) * 12 + (em - sm) + 1); } else count = 12; }
+      const [by, bm, bd] = baseDate.split('-').map(Number);
+      for (let i = 0; i < count; i++) {
+        const iso = formatISODate(new Date(by, bm - 1 + i, bd)), label = isInstallment ? `${description} (${i + 1}/${count})` : description;
+        const otherShare = calcOtherShare(perAmount);
+        if (splitEnabled && otherShare > 0) state.receivables.push({ id: `rec-${Date.now()}-${i}`, person: splitPerson, description: label, category: 'Rateio', amount: Number(otherShare.toFixed(2)), date: iso, received: false });
+        state.transactions.push({ id: `tx-${Date.now()}-${i}`, type: txModalType, description: label, amount: perAmount, userAmount: Number((perAmount - otherShare).toFixed(2)), date: iso, category: txModalType === 'transfer' ? 'Transferência' : category, subcategory, paymentMethod, accountId, cardId, destAccountId: txModalType === 'transfer' ? destAccountId : null, paid: i === 0 ? paid : false, isEstimated: isUnknown, splitPerson: splitEnabled ? splitPerson : '' });
+      }
+      saveState(); closeModal('transaction-modal'); renderCurrentView(); showToast(count > 1 ? `${count} lançamentos criados!` : 'Lançamento salvo!');
+    }
+
     function openPayCardBillModal(cardId) {
       genericModalReturnFn = null;
       const card = (state.cards || []).find(c => c.id === cardId); if (!card) return;
