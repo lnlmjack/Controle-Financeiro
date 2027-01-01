@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v3.23</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v3.24</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -123,7 +123,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.23</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.24</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
         </div>
       </div>
 
@@ -152,7 +152,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.23 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.24 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
           </div>
         </div>
 
@@ -446,7 +446,7 @@
         <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md">
           <i data-lucide="wallet" class="w-6 h-6"></i>
         </div>
-        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.23</span></h1>
+        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.24</span></h1>
         <p class="text-xs text-slate-500 dark:text-slate-400">Digite seu código de acesso e senha para entrar na sua conta.</p>
       </div>
       <form id="auth-login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
@@ -608,9 +608,9 @@
 
   <script>
     // =========================================================================
-    // FINANÇAS PRO v3.23 — ESTADO, LOGIN, PAINEL ADMIN E SINCRONIZAÇÃO
+    // FINANÇAS PRO v3.24 — ESTADO, LOGIN, PAINEL ADMIN E SINCRONIZAÇÃO
     // =========================================================================
-    const APP_VERSION = '3.23';
+    const APP_VERSION = '3.24';
     const SESSION_STORAGE_KEY = 'financaspro_session_v31';
     let currentSessionUser = null; // { code, name, role, docKey }
     const DEFAULT_CATEGORIES = {
@@ -1859,6 +1859,83 @@
       `;
     }
 
+    function renderSearch(el) {
+      const word = (searchFilters.word || '').trim().toLowerCase();
+      const minVal = searchFilters.minVal !== '' ? Number(searchFilters.minVal) : null;
+      const maxVal = searchFilters.maxVal !== '' ? Number(searchFilters.maxVal) : null;
+
+      const bankOptions = [
+        ...(state.accounts || []).map(a => `<option value="acc:${a.id}" ${searchFilters.bank === `acc:${a.id}` ? 'selected' : ''}>🏦 ${formatAccountLabel(a)}</option>`),
+        ...(state.cards || []).map(c => `<option value="card:${c.id}" ${searchFilters.bank === `card:${c.id}` ? 'selected' : ''}>💳 ${formatCardLabel(c)}</option>`)
+      ].join('');
+
+      const results = (state.transactions || []).filter(tx => {
+        if (searchFilters.type !== 'all' && tx.type !== searchFilters.type) return false;
+        if (searchFilters.method !== 'all' && (tx.paymentMethod || '') !== searchFilters.method) return false;
+        if (searchFilters.bank !== 'all') {
+          if (searchFilters.bank.startsWith('acc:') && tx.accountId !== searchFilters.bank.slice(4)) return false;
+          if (searchFilters.bank.startsWith('card:') && tx.cardId !== searchFilters.bank.slice(5)) return false;
+        }
+        const val = Number(tx.userAmount ?? tx.amount ?? 0);
+        if (minVal !== null && !Number.isNaN(minVal) && val < minVal) return false;
+        if (maxVal !== null && !Number.isNaN(maxVal) && val > maxVal) return false;
+        if (word) {
+          const hay = `${tx.description || ''} ${tx.category || ''} ${tx.subcategory || ''} ${getTxSourceLabel(tx)}`.toLowerCase();
+          if (!hay.includes(word)) return false;
+        }
+        return true;
+      }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      const totalInc = results.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.userAmount ?? t.amount ?? 0), 0);
+      const totalExp = results.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.userAmount ?? t.amount ?? 0), 0);
+
+      el.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-bold">Busca Avançada</h3>
+              <p class="text-xs text-slate-500">Pesquise em todos os meses por descrição, categoria, banco/cartão, forma de pagamento ou faixa de valor.</p>
+            </div>
+            <button onclick="searchFilters = { word: '', bank: 'all', method: 'all', type: 'all', minVal: '', maxVal: '' }; renderSearch(document.getElementById('main-content'));" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">Limpar filtros</button>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <input type="text" placeholder="Palavra-chave (descrição, categoria...)" value="${searchFilters.word || ''}" oninput="searchFilters.word = this.value; renderSearch(document.getElementById('main-content'));" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            <select onchange="searchFilters.type = this.value; renderSearch(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+              <option value="all" ${searchFilters.type === 'all' ? 'selected' : ''}>Todos os tipos</option>
+              <option value="expense" ${searchFilters.type === 'expense' ? 'selected' : ''}>Despesas</option>
+              <option value="income" ${searchFilters.type === 'income' ? 'selected' : ''}>Receitas</option>
+              <option value="transfer" ${searchFilters.type === 'transfer' ? 'selected' : ''}>Transferências</option>
+            </select>
+            <select onchange="searchFilters.bank = this.value; renderSearch(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+              <option value="all" ${searchFilters.bank === 'all' ? 'selected' : ''}>Todas as contas / cartões</option>
+              ${bankOptions}
+            </select>
+            <select onchange="searchFilters.method = this.value; renderSearch(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+              <option value="all" ${searchFilters.method === 'all' ? 'selected' : ''}>Todas as formas</option>
+              <option value="Pix" ${searchFilters.method === 'Pix' ? 'selected' : ''}>Pix</option>
+              <option value="Conta" ${searchFilters.method === 'Conta' ? 'selected' : ''}>Conta / Débito</option>
+              <option value="Cartão" ${searchFilters.method === 'Cartão' ? 'selected' : ''}>Cartão</option>
+              <option value="Dinheiro" ${searchFilters.method === 'Dinheiro' ? 'selected' : ''}>Dinheiro</option>
+              <option value="Boleto" ${searchFilters.method === 'Boleto' ? 'selected' : ''}>Boleto</option>
+            </select>
+            <input type="number" step="0.01" min="0" placeholder="Valor mínimo (R$)" value="${searchFilters.minVal || ''}" oninput="searchFilters.minVal = this.value; renderSearch(document.getElementById('main-content'));" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            <input type="number" step="0.01" min="0" placeholder="Valor máximo (R$)" value="${searchFilters.maxVal || ''}" oninput="searchFilters.maxVal = this.value; renderSearch(document.getElementById('main-content'));" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+            <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 flex justify-between"><span class="text-slate-500 font-medium">Resultados</span><span class="font-bold">${results.length}</span></div>
+            <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 flex justify-between"><span class="text-slate-500 font-medium">Receitas</span><span class="font-bold text-blue-600">${formatBRL(totalInc)}</span></div>
+            <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800 flex justify-between"><span class="text-slate-500 font-medium">Despesas</span><span class="font-bold text-rose-600">${formatBRL(totalExp)}</span></div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
+            ${results.length ? results.map(txRowHTML).join('') : `<p class="p-8 text-center text-sm text-slate-500">Nenhum lançamento encontrado com esses filtros.</p>`}
+          </div>
+        </div>
+      `;
+    }
+
     function openReceivableModal() {
       const recCats = getCategories('receivable');
       document.getElementById('generic-modal-title').textContent = 'Novo Valor a Receber';
@@ -2763,7 +2840,7 @@
       el.innerHTML = `
         <div class="space-y-6">
           <div>
-            <h3 class="text-lg font-bold">Backup & Portabilidade (v3.23)</h3>
+            <h3 class="text-lg font-bold">Backup & Portabilidade (v3.24)</h3>
             <p class="text-xs text-slate-500">Seus dados já são sincronizados automaticamente entre dispositivos. Cada opção abaixo possui uma explicação rápida do que faz antes de você clicar.</p>
           </div>
 
@@ -2907,7 +2984,7 @@
       ws['!autofilter'] = { ref: ws['!ref'] || 'A1:H1' };
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Lançamentos');
-      XLSX.writeFile(wb, `financaspro_v3_23_${formatISODate(new Date())}.xlsx`);
+      XLSX.writeFile(wb, `financaspro_v3_24_${formatISODate(new Date())}.xlsx`);
       showToast('Planilha Excel formatada baixada!');
     }
 
@@ -2923,7 +3000,7 @@
         </tr>`;
       }).join('');
       const html = `<html><head><meta charset="utf-8"></head><body>
-        <h2>Relatório FinançasPro v3.23</h2>
+        <h2>Relatório FinançasPro v3.24</h2>
         <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;font-size:12px;">
           <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th>Status</th></tr></thead>
           <tbody>${rows}</tbody>
@@ -3073,7 +3150,7 @@
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="text-lg font-bold">Manual Completo do FinançasPro v3.23</h3>
+              <h3 class="text-lg font-bold">Manual Completo do FinançasPro v3.24</h3>
               <p class="text-xs text-slate-500">Pesquise abaixo para tirar dúvidas passo a passo sobre qualquer recurso.</p>
             </div>
             <input
