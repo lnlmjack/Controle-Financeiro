@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v3.32</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v3.33</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -78,7 +78,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.32</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.33</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
         </div>
       </div>
       <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1" id="desktop-nav"></nav>
@@ -103,7 +103,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.32 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.33 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
           </div>
         </div>
 
@@ -121,7 +121,7 @@
           <button onclick="switchTab('search')" title="Buscar despesas e receitas" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="search" class="w-5 h-5"></i>
           </button>
-          <button id="update-app-btn" onclick="applyAppUpdate()" title="Atualizar App (v3.32)" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+          <button id="update-app-btn" onclick="applyAppUpdate()" title="Atualizar App (v3.33)" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="refresh-cw" class="w-5 h-5"></i>
             <span id="update-dot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
           </button>
@@ -349,7 +349,7 @@
         <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md">
           <i data-lucide="wallet" class="w-6 h-6"></i>
         </div>
-        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.32</span></h1>
+        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.33</span></h1>
         <p class="text-xs text-slate-500 dark:text-slate-400">Digite seu código de acesso e senha para entrar na sua conta.</p>
       </div>
       <form id="auth-login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
@@ -470,7 +470,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '3.32';
+    const APP_VERSION = '3.33';
     const SESSION_STORAGE_KEY = 'financaspro_session_v31';
     let currentSessionUser = null;
     let genericModalReturnFn = null;
@@ -1268,7 +1268,8 @@
 
     function renderCards(el) {
       const periodTxs = filterByGlobalPeriod(state.transactions).filter(t => t.type === 'expense' && t.cardId);
-      el.innerHTML = `<div class="space-y-5"><div class="flex items-center justify-between flex-wrap gap-3"><div><h3 class="text-lg font-bold">Cartões (Crédito e Débito)</h3></div><button onclick="openCardModal()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">+ Novo Cartão</button></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${state.cards.length ? state.cards.map(c => { const cType = c.cardType || 'Crédito', isDebit = cType === 'Débito', isBoth = cType === 'Crédito e Débito'; const bill = periodTxs.filter(t => t.cardId === c.id).reduce((s, t) => s + Number(t.amount), 0); const accBal = getAccountBalance(c.linkedAccountId); const limit = isDebit ? accBal : Number(c.limit || 0); const pct = !isDebit && limit > 0 ? Math.min(100, Math.round((bill / limit) * 100)) : 0; const acc = state.accounts.find(a => a.id === c.linkedAccountId); const badgeCls = isDebit ? 'bg-blue-100 text-blue-700' : isBoth ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'; return `<div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border space-y-3"><div class="flex justify-between"><div><h4 class="text-sm font-bold">${c.name} <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${badgeCls}">${cType}</span></h4><p class="text-[11px] text-slate-500">${acc ? 'Banco: ' + formatAccountLabel(acc) : 'Sem banco vinculado'}${!isDebit ? ` • Fecha dia ${c.closingDay || 1} • Vence dia ${c.dueDay || 10}` : ''}</p></div><div class="flex gap-1"><button onclick="openCardModal('${c.id}')" class="p-1.5 text-slate-500"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteCard('${c.id}')" class="p-1.5 text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div><div class="space-y-1"><div class="flex justify-between text-xs font-semibold"><span class="text-slate-500">${isDebit ? 'Limite (saldo da conta)' : 'Fatura do período'}</span><span class="${isDebit ? 'text-emerald-600' : 'text-rose-600'}">${formatBRL(isDebit ? limit : bill)}</span></div>${!isDebit ? `<div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full ${pct > 80 ? 'bg-rose-500' : 'bg-indigo-600'}" style="width:${pct}%"></div></div><p class="text-[11px] text-slate-500">${pct}% usado • Limite: ${formatBRL(limit)}</p>` : ''}${isBoth && acc ? `<div class="flex justify-between text-[11px] font-semibold pt-1 border-t border-slate-100 dark:border-slate-800"><span class="text-slate-500">Saldo no débito (conta)</span><span class="text-emerald-600">${formatBRL(accBal)}</span></div>` : ''}</div></div>`; }).join('') : `<p class="col-span-full p-8 text-center text-sm text-slate-500 bg-white rounded-2xl border">Nenhum cartão cadastrado.</p>`}</div></div>`;
+      const allPendingCardTxs = (state.transactions || []).filter(t => t.type === 'expense' && t.cardId && !t.paid);
+      el.innerHTML = `<div class="space-y-5"><div class="flex items-center justify-between flex-wrap gap-3"><div><h3 class="text-lg font-bold">Cartões (Crédito e Débito)</h3></div><button onclick="openCardModal()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">+ Novo Cartão</button></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${state.cards.length ? state.cards.map(c => { const cType = c.cardType || 'Crédito', isDebit = cType === 'Débito', isBoth = cType === 'Crédito e Débito'; const bill = periodTxs.filter(t => t.cardId === c.id).reduce((s, t) => s + Number(t.amount), 0); const used = allPendingCardTxs.filter(t => t.cardId === c.id).reduce((s, t) => s + Number(t.amount), 0); const accBal = getAccountBalance(c.linkedAccountId); const limit = isDebit ? accBal : Number(c.limit || 0); const available = isDebit ? accBal : Math.max(0, limit - used); const pct = !isDebit && limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0; const acc = state.accounts.find(a => a.id === c.linkedAccountId); const badgeCls = isDebit ? 'bg-blue-100 text-blue-700' : isBoth ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'; return `<div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border space-y-3"><div class="flex justify-between"><div><h4 class="text-sm font-bold">${c.name} <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${badgeCls}">${cType}</span></h4><p class="text-[11px] text-slate-500">${acc ? 'Banco: ' + formatAccountLabel(acc) : 'Sem banco vinculado'}${!isDebit ? ` • Fecha dia ${c.closingDay || 1} • Vence dia ${c.dueDay || 10}` : ''}</p></div><div class="flex gap-1"><button onclick="openCardModal('${c.id}')" class="p-1.5 text-slate-500"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteCard('${c.id}')" class="p-1.5 text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div><div class="space-y-1.5"><div class="flex justify-between text-xs font-semibold"><span class="text-slate-500">${isDebit ? 'Limite (saldo da conta)' : 'Fatura do período'}</span><span class="${isDebit ? 'text-emerald-600' : 'text-rose-600'}">${formatBRL(isDebit ? limit : bill)}</span></div>${!isDebit ? `<div class="flex justify-between text-xs font-semibold"><span class="text-slate-500">Limite utilizado (pendentes)</span><span class="text-rose-600">${formatBRL(used)}</span></div><div class="flex justify-between text-xs font-semibold"><span class="text-slate-500">Limite disponível</span><span class="text-emerald-600">${formatBRL(available)}</span></div><div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full ${pct > 80 ? 'bg-rose-500' : 'bg-indigo-600'}" style="width:${pct}%"></div></div><p class="text-[11px] text-slate-500">${pct}% usado • Limite total: ${formatBRL(limit)}</p>` : ''}${isBoth && acc ? `<div class="flex justify-between text-[11px] font-semibold pt-1 border-t border-slate-100 dark:border-slate-800"><span class="text-slate-500">Saldo no débito (conta)</span><span class="text-emerald-600">${formatBRL(accBal)}</span></div>` : ''}</div></div>`; }).join('') : `<p class="col-span-full p-8 text-center text-sm text-slate-500 bg-white rounded-2xl border">Nenhum cartão cadastrado.</p>`}</div></div>`;
     }
     function toggleCardTypeFields() { const isDebit = document.getElementById('card-type')?.value === 'Débito'; document.getElementById('card-credit-fields')?.classList.toggle('hidden', isDebit); }
     function openCardModal(id = null) {
