@@ -639,6 +639,10 @@
     let txModalType = 'expense';
     let genericModalReturnFn = null;
 
+    let txFilters = { search: '', type: 'all', category: 'all', status: 'all', source: 'all' };
+    let searchFilters = { word: '', bank: 'all', method: 'all', type: 'all', minVal: '', maxVal: '' };
+    let manualSearch = '';
+
     function handleGenericModalClose() {
       if (typeof genericModalReturnFn === 'function') {
         const fn = genericModalReturnFn;
