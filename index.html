@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v3.53</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v3.54</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -78,7 +78,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.53</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.54</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
         </div>
       </div>
       <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1" id="desktop-nav"></nav>
@@ -103,7 +103,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.53 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.54 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
           </div>
         </div>
 
@@ -121,7 +121,7 @@
           <button onclick="switchTab('search')" title="Buscar despesas e receitas" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="search" class="w-5 h-5"></i>
           </button>
-          <button id="update-app-btn" onclick="applyAppUpdate()" title="Atualizar App (v3.53)" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+          <button id="update-app-btn" onclick="applyAppUpdate()" title="Atualizar App (v3.54)" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="refresh-cw" class="w-5 h-5"></i>
             <span id="update-dot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
           </button>
@@ -384,7 +384,7 @@
         <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md">
           <i data-lucide="wallet" class="w-6 h-6"></i>
         </div>
-        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.53</span></h1>
+        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.54</span></h1>
         <p class="text-xs text-slate-500 dark:text-slate-400">Digite seu código de acesso e senha para entrar na sua conta.</p>
       </div>
       <form id="auth-login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
@@ -505,7 +505,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '3.53';
+    const APP_VERSION = '3.54';
     const SESSION_STORAGE_KEY = 'financaspro_session_v31';
     let currentSessionUser = null;
     let genericModalReturnFn = null;
@@ -887,7 +887,9 @@
     function txRowHTML(tx) {
       const isIncome = tx.type === 'income';
       const isTransfer = tx.type === 'transfer';
-      const val = Number(tx.userAmount ?? tx.amount);
+      const rawUser = tx.userAmount !== undefined && tx.userAmount !== null ? Number(tx.userAmount) : Number(tx.amount || 0);
+      const rawTotal = Number(tx.amount || 0);
+      const val = (rawUser === 0 && rawTotal > 0) ? rawTotal : rawUser;
       const sourceName = getTxSourceLabel(tx);
       const methodBadge = tx.paymentMethod
         ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 shrink-0">${tx.paymentMethod}</span>`
@@ -1233,6 +1235,32 @@
     }
 
     function renderTransactions(el) {
+      if (!el) return;
+      el.innerHTML = `<div class="space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center gap-3">
+          <input type="text" id="tx-search-input" placeholder="Buscar por descrição, categoria ou pessoa do rateio..." value="${(txFilters.search || '').replace(/"/g, '&quot;')}" oninput="txFilters.search = this.value; renderTransactionsResultsOnly();" class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <select onchange="txFilters.type = this.value; renderTransactionsResultsOnly();" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 text-sm font-medium">
+            <option value="all" ${txFilters.type === 'all' ? 'selected' : ''}>Todos os tipos</option>
+            <option value="income" ${txFilters.type === 'income' ? 'selected' : ''}>Receitas</option>
+            <option value="expense" ${txFilters.type === 'expense' ? 'selected' : ''}>Despesas</option>
+            <option value="transfer" ${txFilters.type === 'transfer' ? 'selected' : ''}>Transferências</option>
+          </select>
+          <select onchange="txFilters.status = this.value; renderTransactionsResultsOnly();" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 text-sm font-medium">
+            <option value="all" ${txFilters.status === 'all' ? 'selected' : ''}>Todos os status</option>
+            <option value="paid" ${txFilters.status === 'paid' ? 'selected' : ''}>Pagos / Recebidos</option>
+            <option value="pending" ${txFilters.status === 'pending' ? 'selected' : ''}>Pendentes</option>
+          </select>
+        </div>
+        <div id="tx-summary-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm"></div>
+        <div id="tx-results-list" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800"></div>
+      </div>`;
+      renderTransactionsResultsOnly();
+    }
+
+    function renderTransactionsResultsOnly() {
+      const summaryEl = document.getElementById('tx-summary-cards');
+      const listEl = document.getElementById('tx-results-list');
+      if (!summaryEl || !listEl) return;
       const base = filterByGlobalPeriod(state.transactions).sort((a, b) => b.date.localeCompare(a.date));
       const filtered = base.filter(tx => {
         if (txFilters.type !== 'all' && tx.type !== txFilters.type) return false;
@@ -1244,9 +1272,16 @@
         }
         return true;
       });
-      const totalInc = filtered.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.userAmount ?? t.amount), 0);
-      const totalExp = filtered.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.userAmount ?? t.amount), 0);
-      el.innerHTML = `<div class="space-y-4"><div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center gap-3"><input type="text" placeholder="Buscar por descrição, categoria ou pessoa do rateio..." value="${txFilters.search || ''}" oninput="txFilters.search = this.value; renderTransactions(document.getElementById('main-content'));" class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 text-sm" /><select onchange="txFilters.type = this.value; renderTransactions(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 text-sm font-medium"><option value="all" ${txFilters.type === 'all' ? 'selected' : ''}>Todos os tipos</option><option value="income" ${txFilters.type === 'income' ? 'selected' : ''}>Receitas</option><option value="expense" ${txFilters.type === 'expense' ? 'selected' : ''}>Despesas</option><option value="transfer" ${txFilters.type === 'transfer' ? 'selected' : ''}>Transferências</option></select><select onchange="txFilters.status = this.value; renderTransactions(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 text-sm font-medium"><option value="all" ${txFilters.status === 'all' ? 'selected' : ''}>Todos os status</option><option value="paid" ${txFilters.status === 'paid' ? 'selected' : ''}>Pagos / Recebidos</option><option value="pending" ${txFilters.status === 'pending' ? 'selected' : ''}>Pendentes</option></select></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm"><div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 flex justify-between"><span class="text-slate-500">Registros</span><span class="font-bold">${filtered.length}</span></div><div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 flex justify-between"><span class="text-slate-500">Receitas</span><span class="font-bold text-blue-600">${formatBRL(totalInc)}</span></div><div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 flex justify-between"><span class="text-slate-500">Despesas</span><span class="font-bold text-rose-600">${formatBRL(totalExp)}</span></div></div><div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">${filtered.length ? filtered.map(txRowHTML).join('') : `<p class="p-8 text-center text-sm text-slate-500">Nenhum lançamento encontrado neste período.</p>`}</div></div>`;
+      const getVal = (t) => {
+        const u = t.userAmount !== undefined && t.userAmount !== null ? Number(t.userAmount) : Number(t.amount || 0);
+        const tot = Number(t.amount || 0);
+        return (u === 0 && tot > 0) ? tot : u;
+      };
+      const totalInc = filtered.filter(t => t.type === 'income').reduce((s, t) => s + getVal(t), 0);
+      const totalExp = filtered.filter(t => t.type === 'expense').reduce((s, t) => s + getVal(t), 0);
+      summaryEl.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 flex justify-between"><span class="text-slate-500">Registros</span><span class="font-bold">${filtered.length}</span></div><div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 flex justify-between"><span class="text-slate-500">Receitas</span><span class="font-bold text-blue-600">${formatBRL(totalInc)}</span></div><div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200/80 flex justify-between"><span class="text-slate-500">Despesas</span><span class="font-bold text-rose-600">${formatBRL(totalExp)}</span></div>`;
+      listEl.innerHTML = filtered.length ? filtered.map(txRowHTML).join('') : `<p class="p-8 text-center text-sm text-slate-500">Nenhum lançamento encontrado neste período.</p>`;
+      safeCreateIcons();
     }
 
     function getCalendarDayItems(isoDate) {
