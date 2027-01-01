@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v3.49</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v3.50</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -78,7 +78,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.49</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.50</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
         </div>
       </div>
       <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1" id="desktop-nav"></nav>
@@ -103,7 +103,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.49 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.50 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
           </div>
         </div>
 
@@ -121,7 +121,7 @@
           <button onclick="switchTab('search')" title="Buscar despesas e receitas" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="search" class="w-5 h-5"></i>
           </button>
-          <button id="update-app-btn" onclick="applyAppUpdate()" title="Atualizar App (v3.49)" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+          <button id="update-app-btn" onclick="applyAppUpdate()" title="Atualizar App (v3.50)" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="refresh-cw" class="w-5 h-5"></i>
             <span id="update-dot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
           </button>
@@ -186,6 +186,16 @@
       </div>
       <form id="tx-form" onsubmit="handleSaveTransaction(event)" class="p-6 space-y-4 overflow-y-auto">
         <input type="hidden" id="tx-id" />
+        <div id="tx-edit-scope-box" class="hidden p-3.5 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900 space-y-2">
+          <div class="flex items-center gap-2 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            <span id="tx-edit-scope-title">Este lançamento faz parte de uma compra parcelada</span>
+          </div>
+          <select id="tx-edit-scope" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold">
+            <option value="single">Alterar apenas esta parcela</option>
+            <option value="all">Alterar todas as parcelas da compra</option>
+          </select>
+        </div>
         <div class="grid grid-cols-3 gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
           <button type="button" onclick="setTxType('expense')" id="type-btn-expense" class="py-2 rounded-lg text-sm font-semibold transition">Despesa</button>
           <button type="button" onclick="setTxType('income')" id="type-btn-income" class="py-2 rounded-lg text-sm font-semibold transition">Receita</button>
@@ -374,7 +384,7 @@
         <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md">
           <i data-lucide="wallet" class="w-6 h-6"></i>
         </div>
-        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.49</span></h1>
+        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.50</span></h1>
         <p class="text-xs text-slate-500 dark:text-slate-400">Digite seu código de acesso e senha para entrar na sua conta.</p>
       </div>
       <form id="auth-login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
@@ -495,7 +505,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '3.49';
+    const APP_VERSION = '3.50';
     const SESSION_STORAGE_KEY = 'financaspro_session_v31';
     let currentSessionUser = null;
     let genericModalReturnFn = null;
@@ -526,6 +536,29 @@
     }
     function stripInstallmentSuffix(desc) {
       return String(desc || '').replace(/\s*\(\d+\/\d+\)\s*$/, '').trim();
+    }
+    function parseInstallmentInfo(desc) {
+      const m = String(desc || '').match(/^(.*?)\s*\((\d+)\/(\d+)\)\s*$/);
+      if (!m) return null;
+      return { base: m[1].trim(), current: Number(m[2]), total: Number(m[3]) };
+    }
+    function getInstallmentSiblings(tx) {
+      if (!tx) return [];
+      const txs = state.transactions || [];
+      if (tx.installmentGroupId) {
+        const byGroup = txs.filter(t => t.installmentGroupId === tx.installmentGroupId);
+        if (byGroup.length > 1) return byGroup;
+      }
+      const info = parseInstallmentInfo(tx.description);
+      if (!info || info.total <= 1) return [tx];
+      const baseNorm = normalizeText(info.base);
+      const siblings = txs.filter(t => {
+        if (t.type !== tx.type) return false;
+        const ti = parseInstallmentInfo(t.description);
+        if (!ti || ti.total !== info.total) return false;
+        return normalizeText(ti.base) === baseNorm && (t.cardId || '') === (tx.cardId || '') && (t.accountId || '') === (tx.accountId || '');
+      });
+      return siblings.length ? siblings : [tx];
     }
     function formatAccountLabel(acc) { return acc ? `${acc.name} (${acc.type || 'Conta Corrente'})` : 'Conta'; }
     function formatCardLabel(card) { return card ? `${card.name} (${card.cardType || 'Crédito'})` : 'Cartão'; }
@@ -1142,7 +1175,37 @@
     }
     function deleteTransaction(id) {
       const tx = state.transactions.find(t => t.id === id); if (!tx) return;
-      showConfirm('Excluir Lançamento', `Deseja realmente excluir "${tx.description}"?`, () => { state.transactions = state.transactions.filter(t => t.id !== id); saveState(); renderCurrentView(); showToast('Lançamento excluído.', 'info'); });
+      const siblings = getInstallmentSiblings(tx);
+      if (siblings.length > 1) {
+        genericModalReturnFn = null;
+        document.getElementById('generic-modal-title').textContent = 'Excluir Compra Parcelada';
+        document.getElementById('generic-modal-body').innerHTML = `<div class="space-y-3">
+          <p class="text-sm text-slate-600 dark:text-slate-300"><strong>${tx.description}</strong> faz parte de um parcelamento com <strong>${siblings.length} parcelas</strong>. O que deseja excluir?</p>
+          <button onclick="executeDeleteSingleTx('${tx.id}')" class="w-full py-2.5 rounded-xl border border-rose-300 text-rose-600 font-semibold text-sm hover:bg-rose-50 dark:hover:bg-rose-950/40">Excluir apenas esta parcela</button>
+          <button onclick="executeDeleteGroupTx('${tx.id}')" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm">Excluir todas as ${siblings.length} parcelas</button>
+          <button onclick="closeModal('generic-modal')" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Cancelar</button>
+        </div>`;
+        document.getElementById('generic-modal').classList.remove('hidden');
+        return;
+      }
+      showConfirm('Excluir Lançamento', `Deseja realmente excluir "${tx.description}"?`, () => { executeDeleteSingleTx(tx.id); });
+    }
+    function executeDeleteSingleTx(id) {
+      state.transactions = (state.transactions || []).filter(t => t.id !== id);
+      saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Lançamento excluído.', 'info');
+    }
+    function executeDeleteGroupTx(id) {
+      const tx = (state.transactions || []).find(t => t.id === id); if (!tx) return;
+      const siblings = getInstallmentSiblings(tx);
+      const idSet = new Set(siblings.map(s => s.id));
+      state.transactions = (state.transactions || []).filter(t => !idSet.has(t.id));
+      // Remove também rateios em A Receber vinculados às parcelas excluídas
+      state.receivables = (state.receivables || []).filter(r => {
+        if (r.category !== 'Rateio' && !normalizeText(r.category).includes('rateio')) return true;
+        const rBase = normalizeText(stripInstallmentSuffix(r.description));
+        return !siblings.some(s => s.date === r.date && normalizeText(stripInstallmentSuffix(s.description)) === rBase);
+      });
+      saveState(); closeModal('generic-modal'); renderCurrentView(); showToast(`${siblings.length} parcelas excluídas!`, 'info');
     }
 
     function renderTransactions(el) {
@@ -1212,6 +1275,7 @@
       refreshAutocompleteLists();
       document.getElementById('tx-form')?.reset();
       document.getElementById('tx-id').value = '';
+      document.getElementById('tx-edit-scope-box')?.classList.add('hidden');
       document.getElementById('tx-date').value = formatISODate(globalFocusDate);
       document.getElementById('tx-modal-title').textContent = 'Novo Lançamento';
       const submitBtn = document.getElementById('tx-submit-btn');
@@ -1235,6 +1299,18 @@
       closeModal('generic-modal');
       document.getElementById('tx-form')?.reset();
       document.getElementById('tx-id').value = tx.id;
+      const siblings = getInstallmentSiblings(tx);
+      const scopeBox = document.getElementById('tx-edit-scope-box');
+      const scopeTitle = document.getElementById('tx-edit-scope-title');
+      const scopeSel = document.getElementById('tx-edit-scope');
+      if (scopeBox && siblings.length > 1) {
+        scopeBox.classList.remove('hidden');
+        if (scopeTitle) scopeTitle.textContent = `Compra parcelada encontrada (${siblings.length} parcelas)`;
+        if (scopeSel) scopeSel.value = 'single';
+      } else if (scopeBox) {
+        scopeBox.classList.add('hidden');
+        if (scopeSel) scopeSel.value = 'single';
+      }
       document.getElementById('tx-modal-title').textContent = 'Editar Lançamento';
       const submitBtn = document.getElementById('tx-submit-btn');
       if (submitBtn) submitBtn.textContent = 'Salvar Alterações';
@@ -1850,8 +1926,43 @@
       if (editId) {
         const idx = (state.transactions || []).findIndex(t => t.id === editId);
         if (idx >= 0) {
+          const originalTx = state.transactions[idx];
+          const editScope = document.getElementById('tx-edit-scope')?.value || 'single';
+          const siblings = getInstallmentSiblings(originalTx);
           const otherShare = calcOtherShare(baseAmount);
-          state.transactions[idx] = { ...state.transactions[idx], type: txModalType, description, amount: baseAmount, userAmount: Number((baseAmount - otherShare).toFixed(2)), date: baseDate, category: txModalType === 'transfer' ? 'Transferência' : category, subcategory, paymentMethod, accountId, cardId, destAccountId: txModalType === 'transfer' ? destAccountId : null, paid, isEstimated: isUnknown, splitPerson: splitEnabled ? splitPerson : '' };
+          const baseCleanDesc = stripInstallmentSuffix(description);
+
+          if (editScope === 'all' && siblings.length > 1) {
+            const groupId = originalTx.installmentGroupId || `grp-${Date.now()}`;
+            siblings.forEach(sib => {
+              const sibInfo = parseInstallmentInfo(sib.description);
+              const sibLabel = sibInfo ? `${baseCleanDesc} (${sibInfo.current}/${sibInfo.total})` : baseCleanDesc;
+              const sibOldBase = normalizeText(stripInstallmentSuffix(sib.description));
+              sib.type = txModalType;
+              sib.description = sibLabel;
+              sib.amount = baseAmount;
+              sib.userAmount = Number((baseAmount - otherShare).toFixed(2));
+              sib.category = txModalType === 'transfer' ? 'Transferência' : category;
+              sib.subcategory = subcategory;
+              sib.paymentMethod = paymentMethod;
+              sib.accountId = accountId;
+              sib.cardId = cardId;
+              sib.destAccountId = txModalType === 'transfer' ? destAccountId : null;
+              sib.isEstimated = isUnknown;
+              sib.splitPerson = splitEnabled ? splitPerson : '';
+              sib.installmentGroupId = groupId;
+              if (sib.id === originalTx.id) { sib.date = baseDate; sib.paid = paid; }
+              // Sincroniza rateio em A Receber da parcela, se existir
+              if (splitEnabled && otherShare > 0) {
+                const rec = (state.receivables || []).find(r => (r.category === 'Rateio' || normalizeText(r.category).includes('rateio')) && r.date === sib.date && normalizeText(stripInstallmentSuffix(r.description)) === sibOldBase);
+                if (rec) { rec.person = splitPerson; rec.description = sibLabel; rec.amount = Number(otherShare.toFixed(2)); }
+              }
+            });
+            saveState(); closeModal('transaction-modal'); renderCurrentView(); showToast(`${siblings.length} parcelas atualizadas!`);
+            return;
+          }
+
+          state.transactions[idx] = { ...originalTx, type: txModalType, description, amount: baseAmount, userAmount: Number((baseAmount - otherShare).toFixed(2)), date: baseDate, category: txModalType === 'transfer' ? 'Transferência' : category, subcategory, paymentMethod, accountId, cardId, destAccountId: txModalType === 'transfer' ? destAccountId : null, paid, isEstimated: isUnknown, splitPerson: splitEnabled ? splitPerson : '' };
           saveState(); closeModal('transaction-modal'); renderCurrentView(); showToast('Lançamento atualizado!');
           return;
         }
@@ -1860,11 +1971,12 @@
       if (isInstallment) { count = Math.max(2, Math.min(48, Number(document.getElementById('tx-installments').value || 2))); perAmount = document.getElementById('tx-installment-value-mode').value === 'total' ? Number((baseAmount / count).toFixed(2)) : baseAmount; }
       else if (isRecurring) { const rm = document.getElementById('tx-recurring-mode')?.value || '12', re = document.getElementById('tx-recurring-end-date')?.value || ''; if (rm === 'custom' && re && re >= baseDate) { const [sy, sm] = baseDate.split('-').map(Number), [ey, em] = re.split('-').map(Number); count = Math.max(1, (ey - sy) * 12 + (em - sm) + 1); } else count = 12; }
       const [by, bm, bd] = baseDate.split('-').map(Number);
+      const installmentGroupId = isInstallment ? `grp-${Date.now()}` : null;
       for (let i = 0; i < count; i++) {
         const iso = formatISODate(new Date(by, bm - 1 + i, bd)), label = isInstallment ? `${description} (${i + 1}/${count})` : description;
         const otherShare = calcOtherShare(perAmount);
         if (splitEnabled && otherShare > 0) state.receivables.push({ id: `rec-${Date.now()}-${i}`, person: splitPerson, description: label, category: 'Rateio', amount: Number(otherShare.toFixed(2)), date: iso, received: false });
-        state.transactions.push({ id: `tx-${Date.now()}-${i}`, type: txModalType, description: label, amount: perAmount, userAmount: Number((perAmount - otherShare).toFixed(2)), date: iso, category: txModalType === 'transfer' ? 'Transferência' : category, subcategory, paymentMethod, accountId, cardId, destAccountId: txModalType === 'transfer' ? destAccountId : null, paid: i === 0 ? paid : false, isEstimated: isUnknown, splitPerson: splitEnabled ? splitPerson : '' });
+        state.transactions.push({ id: `tx-${Date.now()}-${i}`, type: txModalType, description: label, amount: perAmount, userAmount: Number((perAmount - otherShare).toFixed(2)), date: iso, category: txModalType === 'transfer' ? 'Transferência' : category, subcategory, paymentMethod, accountId, cardId, destAccountId: txModalType === 'transfer' ? destAccountId : null, paid: i === 0 ? paid : false, isEstimated: isUnknown, splitPerson: splitEnabled ? splitPerson : '', installmentGroupId });
       }
       saveState(); closeModal('transaction-modal'); renderCurrentView(); showToast(count > 1 ? `${count} lançamentos criados!` : 'Lançamento salvo!');
     }
@@ -2001,8 +2113,8 @@
     function renderManual(el) {
       const sections = [
         { id: 'inicio', title: 'Primeiros Passos & Navegação', tags: 'inicio menu periodo', body: `<p class="text-sm text-slate-600 dark:text-slate-300">Use o menu lateral ou a barra inferior para navegar entre os módulos, alternar períodos e usar privacidade ou tema escuro.</p>` },
-        { id: 'autocompletar-busca-v367', title: 'Autopreencher por Caixa, Busca e Caixa de Rateios (v3.67)', tags: 'autopreencher datalist busca excluir editar rateios v3.67', body: `<p class="text-sm text-slate-600 dark:text-slate-300">Cada campo possui histórico próprio de autopreencher, a busca cruza nomes de rateio, todas as telas têm editar e excluir, e a Visão Geral exibe a caixa de Rateios logo após A Pagar.</p>` },
-        { id: 'busca-rateio-v368', title: 'Busca por Nome da Pessoa do Rateio (v3.68)', tags: 'busca rateio pessoa encontrar a receber foco digitar', body: `<p class="text-sm text-slate-600 dark:text-slate-300">Na Busca Avançada, digitar o nome da pessoa do rateio encontra tanto os lançamentos vinculados quanto os registros correspondentes em A Receber, sem perder o foco do cursor enquanto você digita.</p>` }
+        { id: 'busca-rateio-v368', title: 'Busca por Nome da Pessoa do Rateio (v3.68)', tags: 'busca rateio pessoa encontrar a receber foco digitar', body: `<p class="text-sm text-slate-600 dark:text-slate-300">Na Busca Avançada, digitar o nome da pessoa do rateio encontra tanto os lançamentos vinculados quanto os registros correspondentes em A Receber, sem perder o foco do cursor enquanto você digita.</p>` },
+        { id: 'parcelas-grupo-v350', title: 'Editar e Excluir Compras Parceladas em Grupo (v3.50)', tags: 'parcelas grupo editar todas excluir todas compra parcelada v3.50', body: `<p class="text-sm text-slate-600 dark:text-slate-300">Ao clicar em Editar ou Excluir em qualquer parcela (ex.: 1/5, 2/5), o sistema identifica todas as parcelas da mesma compra (inclusive compras antigas). Você pode escolher alterar ou excluir apenas aquela parcela ou aplicar a mudança em todas as parcelas juntas.</p>` }
       ];
       const q = normalizeText(manualSearch);
       const filtered = q ? sections.filter(s => normalizeText(s.title + ' ' + s.tags + ' ' + s.body).includes(q)) : sections;
