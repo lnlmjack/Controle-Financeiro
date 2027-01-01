@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v3.13</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v3.17</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -123,7 +123,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.13</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.17</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
         </div>
       </div>
 
@@ -152,7 +152,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.13 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.17 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
           </div>
         </div>
 
@@ -169,6 +169,10 @@
 
         <!-- Ações Rápidas Header -->
         <div class="flex items-center gap-1 sm:gap-2 order-2 sm:order-3">
+          <button onclick="checkForAppUpdate(true)" id="btn-check-update" title="Verificar / Atualizar App" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition relative">
+            <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+            <span id="update-dot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
+          </button>
           <button onclick="switchTab('search')" title="Buscar despesas e receitas" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="search" class="w-5 h-5"></i>
           </button>
@@ -420,6 +424,17 @@
   <!-- Toast de Notificação -->
   <div id="toast-container" class="fixed top-20 right-4 z-[60] space-y-2 pointer-events-none"></div>
 
+  <!-- Banner de Alerta de Atualização Disponível -->
+  <div id="update-banner" class="hidden fixed bottom-20 lg:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-[90] max-w-sm bg-indigo-600 text-white rounded-2xl shadow-2xl border border-indigo-400/40 p-4 flex items-center justify-between gap-3">
+    <div class="min-w-0">
+      <p class="text-sm font-bold leading-tight">Nova atualização disponível!</p>
+      <p id="update-banner-text" class="text-[11px] text-indigo-100 mt-0.5">Seus dados ficam 100% salvos na nuvem.</p>
+    </div>
+    <button onclick="applyAppUpdate()" class="shrink-0 px-3.5 py-2 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 text-xs font-bold shadow-sm transition active:scale-95">
+      Atualizar
+    </button>
+  </div>
+
   <!-- Modal de Confirmação Personalizado -->
   <div id="confirm-modal" class="hidden fixed inset-0 z-[70] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
@@ -442,7 +457,7 @@
         <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md">
           <i data-lucide="wallet" class="w-6 h-6"></i>
         </div>
-        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.13</span></h1>
+        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.17</span></h1>
         <p class="text-xs text-slate-500 dark:text-slate-400">Digite seu código de acesso e senha para entrar na sua conta.</p>
       </div>
       <form id="auth-login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
@@ -604,8 +619,9 @@
 
   <script>
     // =========================================================================
-    // FINANÇAS PRO v3.13 — ESTADO, LOGIN, PAINEL ADMIN E SINCRONIZAÇÃO
+    // FINANÇAS PRO v3.17 — ESTADO, LOGIN, PAINEL ADMIN E SINCRONIZAÇÃO
     // =========================================================================
+    const APP_VERSION = '3.17';
     const SESSION_STORAGE_KEY = 'financaspro_session_v31';
     let currentSessionUser = null; // { code, name, role, docKey }
     const DEFAULT_CATEGORIES = {
@@ -661,8 +677,60 @@
     }
 
     // =========================================================================
-    // UTILITÁRIOS GERAIS (MOEDA, DATAS, ÍCONES, TOAST, CONFIRM)
+    // VERIFICAÇÃO E ALERTA DE ATUALIZAÇÃO DO APP (SEM PERDA DE DADOS)
     // =========================================================================
+    function showUpdateBanner(remoteVersion) {
+      const banner = document.getElementById('update-banner');
+      const txt = document.getElementById('update-banner-text');
+      const dot = document.getElementById('update-dot');
+      if (txt && remoteVersion) {
+        txt.textContent = `Versão v${remoteVersion} disponível. Seus dados continuam salvos.`;
+      }
+      if (banner) banner.classList.remove('hidden');
+      if (dot) dot.classList.remove('hidden');
+    }
+
+    async function checkForAppUpdate(manual = false) {
+      const btn = document.getElementById('btn-check-update');
+      const icon = btn?.querySelector('svg');
+      if (manual && icon) icon.classList.add('animate-spin');
+      try {
+        const res = await fetch(window.location.href.split('?')[0].split('#')[0], {
+          cache: 'no-store',
+          headers: { 'Cache-Control': 'no-cache' }
+        });
+        if (!res.ok) throw new Error('Falha ao verificar');
+        const html = await res.text();
+        const match = html.match(/const APP_VERSION = '([^']+)'/);
+        const remoteVersion = match ? match[1] : null;
+        if (remoteVersion && remoteVersion !== APP_VERSION) {
+          showUpdateBanner(remoteVersion);
+          if (manual) showToast(`Nova versão v${remoteVersion} encontrada! Clique em Atualizar.`, 'info');
+        } else if (manual) {
+          showToast(`Você já está na versão mais recente (v${APP_VERSION})!`, 'success');
+        }
+      } catch (err) {
+        if (manual) showToast('Não foi possível verificar agora. Tente recarregar.', 'warning');
+      } finally {
+        if (manual && icon) setTimeout(() => icon.classList.remove('animate-spin'), 400);
+      }
+    }
+
+    function applyAppUpdate() {
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      window.location.replace(`${baseUrl}?v=${Date.now()}`);
+    }
+
+    // =========================================================================
+    // INICIALIZAÇÃO DA APLICAÇÃO
+    // =========================================================================
+    function initApp() {
+      safeCreateIcons();
+      // Verifica automaticamente se há versão nova ao abrir e a cada 15 minutos
+      setTimeout(() => checkForAppUpdate(false), 3000);
+      setInterval(() => checkForAppUpdate(false), 15 * 60 * 1000);
+    }
+
     function safeCreateIcons() {
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
         window.lucide.createIcons();
@@ -760,6 +828,13 @@
       if (!s.payables) s.payables = [];
       if (!s.goals) s.goals = [];
       if (!s.investments) s.investments = [];
+      if (!s.budgetPlan || typeof s.budgetPlan !== 'object') {
+        s.budgetPlan = { enabledCategories: {}, limits: {}, thresholds: { warn: 70, danger: 90 } };
+      } else {
+        if (!s.budgetPlan.enabledCategories) s.budgetPlan.enabledCategories = {};
+        if (!s.budgetPlan.limits) s.budgetPlan.limits = {};
+        if (!s.budgetPlan.thresholds) s.budgetPlan.thresholds = { warn: 70, danger: 90 };
+      }
       if (!s.categories) {
         s.categories = {
           expense: [...DEFAULT_CATEGORIES.expense],
@@ -948,6 +1023,7 @@
     const NAV_ITEMS = [
       { id: 'dashboard', label: 'Visão Geral', icon: 'layout-dashboard' },
       { id: 'transactions', label: 'Lançamentos', icon: 'list' },
+      { id: 'planning', label: 'Planejamento', icon: 'pie-chart' },
       { id: 'search', label: 'Buscar', icon: 'search' },
       { id: 'calendar', label: 'Calendário', icon: 'calendar-days' },
       { id: 'receivables', label: 'A Receber', icon: 'hand-coins' },
@@ -1034,7 +1110,7 @@
     function renderCurrentView() {
       const el = document.getElementById('main-content');
       if (!el) return;
-      const showPeriod = ['dashboard', 'transactions', 'calendar', 'receivables', 'payables'].includes(currentTab);
+      const showPeriod = ['dashboard', 'transactions', 'planning', 'calendar', 'receivables', 'payables'].includes(currentTab);
       const periodBar = document.getElementById('global-period-bar');
       if (periodBar) periodBar.classList.toggle('hidden', !showPeriod);
       const headerPeriod = document.getElementById('header-period-selector');
@@ -1045,6 +1121,7 @@
 
       if (currentTab === 'dashboard') renderDashboard(el);
       else if (currentTab === 'transactions') renderTransactions(el);
+      else if (currentTab === 'planning') renderBudgetPlanning(el);
       else if (currentTab === 'search') renderSearch(el);
       else if (currentTab === 'calendar') renderCalendar(el);
       else if (currentTab === 'receivables') renderReceivables(el);
@@ -1060,8 +1137,303 @@
     }
 
     // =========================================================================
-    // VISÃO GERAL, LINHA DE LANÇAMENTO & AÇÕES RÁPIDAS
+    // MÓDULO: PLANEJAMENTO DE GASTOS (INTEGRADO ÀS CATEGORIAS E LANÇAMENTOS)
     // =========================================================================
+    function getBudgetPlanData() {
+      if (!state.budgetPlan) {
+        state.budgetPlan = { enabledCategories: {}, limits: {}, thresholds: { warn: 70, danger: 90 } };
+      }
+      const mk = getMonthKey(globalFocusDate.getFullYear(), globalFocusDate.getMonth());
+      const expenseCats = getCategories('expense');
+      const warnPct = Number(state.budgetPlan.thresholds?.warn ?? 70);
+      const dangerPct = Number(state.budgetPlan.thresholds?.danger ?? 90);
+
+      // Coleta despesas realizadas e futuras comprometidas no período (evitando duplicidade de pagamento de fatura)
+      const periodTxs = filterByGlobalPeriod(state.transactions || []).filter(t => t.type === 'expense');
+      const periodPayables = filterByGlobalPeriod(state.payables || []).filter(p => !p.paid);
+
+      const isInvoicePayment = (desc) => {
+        const d = (desc || '').toLowerCase();
+        return d.includes('pagamento de fatura') || d.includes('pgto fatura') || d.includes('fatura cart');
+      };
+
+      const rows = expenseCats.map(cat => {
+        const enabled = state.budgetPlan.enabledCategories[cat] === true;
+        const limitKey = `${mk}::${cat}`;
+        const limit = Number(state.budgetPlan.limits[limitKey] ?? state.budgetPlan.limits[cat] ?? 0);
+
+        let realized = 0;
+        let committed = 0;
+
+        periodTxs.forEach(t => {
+          if ((t.category || 'Outros') !== cat) return;
+          if (isInvoicePayment(t.description)) return;
+          const val = Number(t.userAmount ?? t.amount ?? 0);
+          if (t.paid) realized += val;
+          else committed += val;
+        });
+
+        periodPayables.forEach(p => {
+          if ((p.category || 'Outros') !== cat) return;
+          committed += Number(p.amount ?? 0);
+        });
+
+        const totalUsed = Number((realized + committed).toFixed(2));
+        const available = Math.max(0, Number((limit - totalUsed).toFixed(2)));
+        const exceeded = totalUsed > limit && limit > 0 ? Number((totalUsed - limit).toFixed(2)) : 0;
+        const pct = limit > 0 ? Math.round((totalUsed / limit) * 100) : (totalUsed > 0 ? 100 : 0);
+
+        let status = 'ok'; // ok | warn | danger | full | over
+        if (limit > 0) {
+          if (totalUsed > limit) status = 'over';
+          else if (pct >= 100) status = 'full';
+          else if (pct >= dangerPct) status = 'danger';
+          else if (pct >= warnPct) status = 'warn';
+        }
+
+        return { cat, enabled, limit, realized, committed, totalUsed, available, exceeded, pct, status };
+      });
+
+      return { mk, rows, warnPct, dangerPct };
+    }
+
+    function renderBudgetPlanning(el) {
+      const { mk, rows, warnPct, dangerPct } = getBudgetPlanData();
+      const activeRows = rows.filter(r => r.enabled);
+      const totalBudget = activeRows.reduce((s, r) => s + r.limit, 0);
+      const totalRealized = activeRows.reduce((s, r) => s + r.realized, 0);
+      const totalCommitted = activeRows.reduce((s, r) => s + r.committed, 0);
+      const totalUsed = totalRealized + totalCommitted;
+      const totalAvailable = Math.max(0, Number((totalBudget - totalUsed).toFixed(2)));
+      const totalExceeded = totalUsed > totalBudget && totalBudget > 0 ? Number((totalUsed - totalBudget).toFixed(2)) : 0;
+      const overallPct = totalBudget > 0 ? Math.min(999, Math.round((totalUsed / totalBudget) * 100)) : 0;
+
+      const countOk = activeRows.filter(r => r.status === 'ok').length;
+      const countNear = activeRows.filter(r => r.status === 'warn' || r.status === 'danger').length;
+      const countOver = activeRows.filter(r => r.status === 'full' || r.status === 'over').length;
+
+      const alerts = activeRows.filter(r => r.status !== 'ok').sort((a, b) => b.pct - a.pct);
+
+      const barColor = (status) => {
+        if (status === 'over' || status === 'full' || status === 'danger') return 'bg-rose-500';
+        if (status === 'warn') return 'bg-amber-500';
+        return 'bg-emerald-500';
+      };
+
+      const badgeForStatus = (r) => {
+        if (r.status === 'over') return `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">Excedido em ${formatBRL(r.exceeded)}</span>`;
+        if (r.status === 'full') return `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">100% utilizado</span>`;
+        if (r.status === 'danger') return `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">Alerta (${r.pct}%)</span>`;
+        if (r.status === 'warn') return `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">Atenção (${r.pct}%)</span>`;
+        return `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">Confortável</span>`;
+      };
+
+      el.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-bold">Planejamento de Gastos</h3>
+              <p class="text-xs text-slate-500">Controle inteligente integrado às suas <strong>Categorias de Despesas</strong>, Lançamentos, Cartões e A Pagar.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openBudgetCategoriesModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span>Selecionar Categorias</span>
+              </button>
+              <button onclick="openCategoriesModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs sm:text-sm font-semibold transition">
+                <i data-lucide="tag" class="w-4 h-4"></i><span>Categorias</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Acompanhamento Individual das Categorias -->
+          ${activeRows.length ? `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${activeRows.map(r => `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-3.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <h4 class="text-sm font-bold uppercase tracking-tight truncate">${r.cat}</h4>
+                      <div class="mt-1">${badgeForStatus(r)}</div>
+                    </div>
+                    <button onclick="openBudgetLimitModal('${r.cat.replace(/'/g, "\\'")}', ${r.limit})" title="Editar limite" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0">
+                      <i data-lucide="pencil" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+
+                  <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 dark:bg-slate-800/60 rounded-xl p-2.5 border border-slate-100 dark:border-slate-800">
+                    <div>
+                      <p class="text-[10px] font-semibold text-slate-500">Posso Gastar</p>
+                      <p class="text-xs font-bold mt-0.5">${formatBRL(r.limit)}</p>
+                    </div>
+                    <div>
+                      <p class="text-[10px] font-semibold text-slate-500">Já Gastei</p>
+                      <p class="text-xs font-bold text-rose-600 mt-0.5">${formatBRL(r.totalUsed)}</p>
+                    </div>
+                    <div>
+                      <p class="text-[10px] font-semibold text-slate-500">Ainda Posso</p>
+                      <p class="text-xs font-bold text-emerald-600 mt-0.5">${formatBRL(r.available)}</p>
+                    </div>
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                      <div class="h-full rounded-full transition-all ${barColor(r.status)}" style="width:${Math.min(100, r.pct)}%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                      <span>${r.pct}% utilizado</span>
+                      <span>${Math.max(0, 100 - r.pct)}% disponível</span>
+                    </div>
+                  </div>
+
+                  <div class="pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-1">
+                    <span>Realizado: <strong>${formatBRL(r.realized)}</strong></span>
+                    <span>Comprometido: <strong>${formatBRL(r.committed)}</strong></span>
+                  </div>
+                  ${r.exceeded > 0 ? `<div class="px-3 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 text-xs font-bold">Orçamento excedido em ${formatBRL(r.exceeded)}</div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-slate-200/80 dark:border-slate-800 space-y-3">
+              <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Nenhuma categoria selecionada no planejamento ainda.</p>
+              <p class="text-xs text-slate-500">Clique em <strong>Selecionar Categorias</strong> para escolher quais categorias de despesas existentes você quer acompanhar aqui.</p>
+              <button onclick="openBudgetCategoriesModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Selecionar Categorias</button>
+            </div>
+          `}
+
+          <!-- Resumo Geral & Alertas Automáticos -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-3">
+              <h4 class="text-sm font-bold">Resumo Geral do Planejamento</h4>
+              <div class="grid grid-cols-3 gap-3 text-center">
+                <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30">
+                  <p class="text-lg font-bold text-emerald-600">${countOk}</p>
+                  <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">No limite</p>
+                </div>
+                <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30">
+                  <p class="text-lg font-bold text-amber-600">${countNear}</p>
+                  <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Próximas</p>
+                </div>
+                <div class="p-3 rounded-xl bg-rose-50/70 dark:bg-rose-950/30">
+                  <p class="text-lg font-bold text-rose-600">${countOver}</p>
+                  <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Ultrapassadas</p>
+                </div>
+              </div>
+              <div class="space-y-1.5 text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div class="flex justify-between"><span class="text-slate-500">Total disponível para gastar:</span><strong class="text-emerald-600">${formatBRL(totalAvailable)}</strong></div>
+                <div class="flex justify-between"><span class="text-slate-500">Total de despesas realizadas:</span><strong>${formatBRL(totalRealized)}</strong></div>
+                <div class="flex justify-between"><span class="text-slate-500">Total de compromissos futuros:</span><strong>${formatBRL(totalCommitted)}</strong></div>
+                <div class="flex justify-between"><span class="text-slate-500">Percentual geral utilizado:</span><strong>${overallPct}%</strong></div>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-3">
+              <h4 class="text-sm font-bold">Alertas e Dicas Automáticas</h4>
+              ${alerts.length ? `
+                <div class="space-y-2">
+                  ${alerts.map(a => `
+                    <div class="p-3 rounded-xl border text-xs ${a.status === 'over' || a.status === 'full' ? 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300' : 'bg-amber-50/70 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900/50 text-amber-800 dark:text-amber-300'}">
+                      <strong>${a.cat}:</strong> ${
+                        a.status === 'over'
+                          ? `orçamento ultrapassado em ${formatBRL(a.exceeded)} (${a.pct}%).`
+                          : a.status === 'full'
+                            ? `100% do orçamento já foi utilizado.`
+                            : a.status === 'danger'
+                              ? `alerta! Você já atingiu ${a.pct}% do limite definido.`
+                              : `atenção: ${a.pct}% do orçamento já foi consumido.`
+                      }
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `<p class="text-xs text-slate-500 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl">Tudo tranquilo! Nenhuma categoria atingiu o nível de atenção (${warnPct}%) neste período.</p>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openBudgetCategoriesModal() {
+      const expenseCats = getCategories('expense');
+      const enabled = state.budgetPlan?.enabledCategories || {};
+      const mk = getMonthKey(globalFocusDate.getFullYear(), globalFocusDate.getMonth());
+      document.getElementById('generic-modal-title').textContent = 'Selecionar Categorias no Planejamento';
+      document.getElementById('generic-modal-body').innerHTML = `
+        <form onsubmit="handleSaveBudgetCategories(event)" class="space-y-4">
+          <p class="text-xs text-slate-500">Marque quais <strong>Categorias de Despesas</strong> existentes você deseja acompanhar no Planejamento de Gastos e defina um limite mensal:</p>
+          <div class="space-y-2 max-h-[55vh] overflow-y-auto pr-1">
+            ${expenseCats.map((cat, idx) => {
+              const isOn = enabled[cat] === true;
+              const curLimit = Number(state.budgetPlan?.limits?.[`${mk}::${cat}`] ?? state.budgetPlan?.limits?.[cat] ?? 0);
+              return `
+                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                  <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                    <input type="checkbox" id="bcat-chk-${idx}" ${isOn ? 'checked' : ''} class="w-4 h-4 accent-indigo-600 rounded shrink-0" />
+                    <span class="text-sm font-semibold truncate">${cat}</span>
+                  </label>
+                  <input type="number" step="0.01" min="0" id="bcat-lim-${idx}" value="${curLimit > 0 ? curLimit.toFixed(2) : ''}" placeholder="Limite R$" class="w-28 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-right" />
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">Salvar Planejamento</button>
+        </form>
+      `;
+      document.getElementById('generic-modal').classList.remove('hidden');
+    }
+
+    function handleSaveBudgetCategories(e) {
+      e.preventDefault();
+      if (!state.budgetPlan) state.budgetPlan = { enabledCategories: {}, limits: {}, thresholds: { warn: 70, danger: 90 } };
+      const expenseCats = getCategories('expense');
+      const mk = getMonthKey(globalFocusDate.getFullYear(), globalFocusDate.getMonth());
+      expenseCats.forEach((cat, idx) => {
+        const chk = document.getElementById(`bcat-chk-${idx}`)?.checked;
+        const lim = Number(document.getElementById(`bcat-lim-${idx}`)?.value || 0);
+        state.budgetPlan.enabledCategories[cat] = !!chk;
+        if (lim > 0) {
+          state.budgetPlan.limits[`${mk}::${cat}`] = lim;
+          state.budgetPlan.limits[cat] = lim;
+        }
+      });
+      saveState();
+      closeModal('generic-modal');
+      renderCurrentView();
+      showToast('Planejamento de Gastos atualizado!');
+    }
+
+    function openBudgetLimitModal(cat, curLimit) {
+      document.getElementById('generic-modal-title').textContent = `Limite — ${cat}`;
+      document.getElementById('generic-modal-body').innerHTML = `
+        <form onsubmit="handleSaveSingleBudgetLimit(event, '${cat.replace(/'/g, "\\'")}')" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Orçamento mensal para ${cat} (R$)</label>
+            <input type="number" step="0.01" min="0" id="single-budget-limit" value="${Number(curLimit || 0).toFixed(2)}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold" />
+          </div>
+          <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+            <input type="checkbox" id="single-budget-default" checked class="w-4 h-4 accent-indigo-600 rounded" />
+            <span>Usar também como padrão para os próximos meses</span>
+          </label>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">Salvar Limite</button>
+        </form>
+      `;
+      document.getElementById('generic-modal').classList.remove('hidden');
+    }
+
+    function handleSaveSingleBudgetLimit(e, cat) {
+      e.preventDefault();
+      if (!state.budgetPlan) state.budgetPlan = { enabledCategories: {}, limits: {}, thresholds: { warn: 70, danger: 90 } };
+      const val = Number(document.getElementById('single-budget-limit').value || 0);
+      const mk = getMonthKey(globalFocusDate.getFullYear(), globalFocusDate.getMonth());
+      state.budgetPlan.limits[`${mk}::${cat}`] = val;
+      if (document.getElementById('single-budget-default')?.checked) {
+        state.budgetPlan.limits[cat] = val;
+      }
+      saveState();
+      closeModal('generic-modal');
+      renderCurrentView();
+      showToast(`Limite de ${cat} atualizado!`);
+    }
+
     function txRowHTML(tx) {
       const isIncome = tx.type === 'income';
       const isTransfer = tx.type === 'transfer';
@@ -1079,9 +1451,9 @@
 
       return `
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 px-3.5 sm:px-4 py-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
-          <div onclick="openTxActionsModal('${tx.id}')" title="Clique para editar ou excluir" class="min-w-0 flex-1 cursor-pointer group">
+          <div class="min-w-0 flex-1 ${!isTransfer ? 'cursor-pointer' : ''}" ${!isTransfer ? `onclick="openTxActionsModal('${tx.id}')"` : ''}>
             <div class="flex items-center gap-2 flex-wrap">
-              <p class="text-sm font-semibold truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">${tx.description}</p>
+              <p class="text-sm font-semibold truncate hover:text-indigo-600 dark:hover:text-indigo-400 transition">${tx.description}</p>
               ${methodBadge}
               ${tx.isEstimated ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 shrink-0">Estimado</span>` : ''}
             </div>
