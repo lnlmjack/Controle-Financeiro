@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v3.33</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v3.34</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -78,7 +78,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.33</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.34</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
         </div>
       </div>
       <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1" id="desktop-nav"></nav>
@@ -103,7 +103,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.33 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.34 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
           </div>
         </div>
 
@@ -121,7 +121,7 @@
           <button onclick="switchTab('search')" title="Buscar despesas e receitas" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="search" class="w-5 h-5"></i>
           </button>
-          <button id="update-app-btn" onclick="applyAppUpdate()" title="Atualizar App (v3.33)" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+          <button id="update-app-btn" onclick="applyAppUpdate()" title="Atualizar App (v3.34)" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="refresh-cw" class="w-5 h-5"></i>
             <span id="update-dot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
           </button>
@@ -261,6 +261,21 @@
             </div>
           </div>
           <p class="text-[11px] text-slate-500">A data inicial é a <strong>Data / Vencimento</strong> escolhida acima. O app criará um lançamento por mês até a data final informada.</p>
+          <div class="pt-2 border-t border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">
+              <input type="checkbox" id="tx-recurring-notify" checked onchange="onTxRecurringNotifyToggle()" class="w-4 h-4 accent-amber-500 rounded" />
+              <span>Avisar quando estiver perto de acabar (para renovar)</span>
+            </label>
+            <div id="tx-recurring-notify-days-wrap" class="flex items-center gap-2 justify-end">
+              <span class="text-xs text-slate-500">Avisar com:</span>
+              <select id="tx-recurring-notify-days" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                <option value="7">7 dias antes</option>
+                <option value="15">15 dias antes</option>
+                <option value="30" selected>30 dias antes</option>
+                <option value="60">60 dias antes</option>
+              </select>
+            </div>
+          </div>
         </div>
         <div id="tx-installments-box" class="hidden p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900 space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
@@ -349,7 +364,7 @@
         <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md">
           <i data-lucide="wallet" class="w-6 h-6"></i>
         </div>
-        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.33</span></h1>
+        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.34</span></h1>
         <p class="text-xs text-slate-500 dark:text-slate-400">Digite seu código de acesso e senha para entrar na sua conta.</p>
       </div>
       <form id="auth-login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
@@ -470,7 +485,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '3.33';
+    const APP_VERSION = '3.34';
     const SESSION_STORAGE_KEY = 'financaspro_session_v31';
     let currentSessionUser = null;
     let genericModalReturnFn = null;
@@ -764,8 +779,30 @@
       const payTotal = payableList.reduce((s, p) => s + Number(p.amount || 0), 0);
       const bal = inc - exp;
 
+      // Verifica despesas fixas próximas do fim para exibir alerta de renovação
+      const todayMs = new Date(formatISODate(new Date()) + 'T00:00:00').getTime();
+      const expiringGroups = {};
+      (state.transactions || []).forEach(t => {
+        if (!t.recurringEndDate || !t.recurringNotifyDays || t.type !== 'expense') return;
+        const key = String(t.description || '') + '|' + String(t.recurringEndDate);
+        if (!expiringGroups[key]) expiringGroups[key] = t;
+      });
+      const renewalAlerts = Object.values(expiringGroups).map(t => {
+        const endMs = new Date(t.recurringEndDate + 'T00:00:00').getTime();
+        const diffDays = Math.ceil((endMs - todayMs) / 86400000);
+        if (diffDays >= 0 && diffDays <= Number(t.recurringNotifyDays)) {
+          const whenLabel = diffDays === 0 ? 'hoje' : diffDays + ' dia(s)';
+          return '<div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs">'
+            + '<span class="text-amber-800 dark:text-amber-200"><strong>Renovação de Fixa:</strong> "' + t.description + '" termina em <strong>' + whenLabel + '</strong> (' + formatDateBR(t.recurringEndDate) + ').</span>'
+            + '</div>';
+        }
+        return '';
+      }).filter(Boolean);
+      const renewalAlertsHtml = renewalAlerts.length ? '<div class="space-y-2">' + renewalAlerts.join('') + '</div>' : '';
+
       el.innerHTML = `
         <div class="space-y-6">
+          ${renewalAlertsHtml}
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden min-w-0">
               <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
@@ -813,7 +850,6 @@
       `;
     }
 
-    // Planejamento de Gastos (caixas separadas por categoria, sem "Disponível para gastar" geral no topo)
     let showAllBudgetCategories = false;
     function toggleShowAllBudgetCategories() { showAllBudgetCategories = !showAllBudgetCategories; renderCurrentView(); }
     function renderBudgetPlanning(el) {
@@ -1083,8 +1119,44 @@
       else { src.innerHTML = accOpts + cardOpts; document.getElementById('tx-dest-wrapper').classList.add('hidden'); document.getElementById('tx-category-wrapper').classList.remove('hidden'); document.getElementById('tx-split-section').classList.remove('hidden'); document.getElementById('tx-recurring-label').classList.remove('hidden'); document.getElementById('tx-installment-toggle-label').classList.remove('hidden'); document.getElementById('tx-method-wrapper')?.classList.remove('hidden'); document.getElementById('tx-category').innerHTML = getCategories('expense').map(c => `<option value="${c}">${c}</option>`).join(''); }
       safeCreateIcons();
     }
-    function onTxSourceChange() { const val = document.getElementById('tx-source')?.value || '', m = document.getElementById('tx-payment-method'); if (m && val.startsWith('card:')) m.value = 'Cartão'; else if (m && val.startsWith('cash:')) m.value = 'Dinheiro'; }
-    function onTxRecurringToggle() { const c = document.getElementById('tx-recurring')?.checked; document.getElementById('tx-recurring-box')?.classList.toggle('hidden', !c || txModalType === 'transfer'); if (c) { const i = document.getElementById('tx-installment-enabled'); if (i) { i.checked = false; onTxInstallmentToggle(); } onTxRecurringModeChange(); } }
+    function onTxSourceChange() {
+      const val = document.getElementById('tx-source')?.value || '';
+      const m = document.getElementById('tx-payment-method');
+      if (m && val.startsWith('card:')) m.value = 'Cartão';
+      else if (m && val.startsWith('cash:')) m.value = 'Dinheiro';
+
+      // Preenche automaticamente a data de vencimento da fatura quando um cartão de crédito for escolhido
+      if (val.startsWith('card:') && txModalType === 'expense') {
+        const card = (state.cards || []).find(c => c.id === val.slice(5));
+        if (card && card.cardType !== 'Débito' && card.dueDay) {
+          const base = new Date();
+          const dueDay = Math.max(1, Math.min(31, Number(card.dueDay)));
+          const closingDay = Number(card.closingDay || 1);
+          let targetMonth = base.getMonth();
+          const targetYear = base.getFullYear();
+          if (base.getDate() >= closingDay || base.getDate() > dueDay) targetMonth += 1;
+          const maxDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+          const dueDate = new Date(targetYear, targetMonth, Math.min(dueDay, maxDay));
+          const dateInput = document.getElementById('tx-date');
+          if (dateInput) dateInput.value = formatISODate(dueDate);
+          showToast('Vencimento ajustado para ' + formatDateBR(formatISODate(dueDate)), 'info');
+        }
+      }
+    }
+    function onTxRecurringNotifyToggle() {
+      const checked = document.getElementById('tx-recurring-notify')?.checked;
+      document.getElementById('tx-recurring-notify-days-wrap')?.classList.toggle('hidden', !checked);
+    }
+    function onTxRecurringToggle() {
+      const c = document.getElementById('tx-recurring')?.checked;
+      document.getElementById('tx-recurring-box')?.classList.toggle('hidden', !c || txModalType === 'transfer');
+      if (c) {
+        const i = document.getElementById('tx-installment-enabled');
+        if (i) { i.checked = false; onTxInstallmentToggle(); }
+        onTxRecurringModeChange();
+        onTxRecurringNotifyToggle();
+      }
+    }
     function onTxRecurringModeChange() { document.getElementById('tx-recurring-end-wrapper')?.classList.toggle('hidden', (document.getElementById('tx-recurring-mode')?.value || '12') !== 'custom'); }
     function onTxInstallmentToggle() { const c = document.getElementById('tx-installment-enabled')?.checked; document.getElementById('tx-installments-box')?.classList.toggle('hidden', !c); if (c) { const r = document.getElementById('tx-recurring'); if (r) { r.checked = false; document.getElementById('tx-recurring-box')?.classList.add('hidden'); } updateInstallmentPreview(); } }
     function updateInstallmentPreview() { const a = Number(document.getElementById('tx-amount').value || 0), n = Math.max(2, Math.min(48, Number(document.getElementById('tx-installments').value || 2))), mode = document.getElementById('tx-installment-value-mode').value; const per = mode === 'total' ? a / n : a, tot = mode === 'total' ? a : a * n; const el = document.getElementById('installment-preview'); if (el) el.textContent = `${n}x de ${formatBRLAlways(per)} (Total: ${formatBRLAlways(tot)})`; }
@@ -1106,11 +1178,14 @@
       else if (isRecurring) { const rm = document.getElementById('tx-recurring-mode')?.value || '12', re = document.getElementById('tx-recurring-end-date')?.value || ''; if (rm === 'custom' && re && re >= baseDate) { const [sy, sm] = baseDate.split('-').map(Number), [ey, em] = re.split('-').map(Number); count = Math.max(1, (ey - sy) * 12 + (em - sm) + 1); } else count = 12; }
       const [by, bm, bd] = baseDate.split('-').map(Number), splitEnabled = txModalType === 'expense' && document.getElementById('tx-split-enabled').checked;
       const splitPerson = (document.getElementById('tx-split-person').value || 'Outra pessoa').trim(), splitMode = document.getElementById('tx-split-mode').value, splitCustom = Number(document.getElementById('tx-split-custom-value').value || 0);
+      const notifyRecurring = isRecurring && document.getElementById('tx-recurring-notify')?.checked;
+      const notifyDays = notifyRecurring ? Number(document.getElementById('tx-recurring-notify-days')?.value || 30) : null;
+      const recurringEndISO = isRecurring ? formatISODate(new Date(by, bm - 1 + (count - 1), bd)) : null;
       for (let i = 0; i < count; i++) {
-        const iso = formatISODate(new Date(by, bm - 1 + i, bd)), label = isInstallment ? `${description} (${i + 1}/${count})` : description;
+        const iso = formatISODate(new Date(by, bm - 1 + i, bd)), label = isInstallment ? (description + ' (' + (i + 1) + '/' + count + ')') : description;
         let otherShare = 0;
-        if (splitEnabled) { otherShare = splitMode === '50' ? perAmount / 2 : splitMode === 'percent' ? perAmount * (splitCustom / 100) : Math.min(perAmount, splitCustom); if (otherShare > 0) state.receivables.push({ id: `rec-${Date.now()}-${i}`, person: splitPerson, description: label, category: 'Rateio', amount: Number(otherShare.toFixed(2)), date: iso, received: false }); }
-        state.transactions.push({ id: `tx-${Date.now()}-${i}`, type: txModalType, description: label, amount: perAmount, userAmount: Number((perAmount - otherShare).toFixed(2)), date: iso, category: txModalType === 'transfer' ? 'Transferência' : category, paymentMethod, accountId, cardId, destAccountId: txModalType === 'transfer' ? destAccountId : null, paid: i === 0 ? paid : false, isEstimated: isUnknown });
+        if (splitEnabled) { otherShare = splitMode === '50' ? perAmount / 2 : splitMode === 'percent' ? perAmount * (splitCustom / 100) : Math.min(perAmount, splitCustom); if (otherShare > 0) state.receivables.push({ id: 'rec-' + Date.now() + '-' + i, person: splitPerson, description: label, category: 'Rateio', amount: Number(otherShare.toFixed(2)), date: iso, received: false }); }
+        state.transactions.push({ id: 'tx-' + Date.now() + '-' + i, type: txModalType, description: label, amount: perAmount, userAmount: Number((perAmount - otherShare).toFixed(2)), date: iso, category: txModalType === 'transfer' ? 'Transferência' : category, paymentMethod, accountId, cardId, destAccountId: txModalType === 'transfer' ? destAccountId : null, paid: i === 0 ? paid : false, isEstimated: isUnknown, recurringEndDate: recurringEndISO, recurringNotifyDays: notifyDays });
       }
       saveState(); closeModal('transaction-modal'); renderCurrentView(); showToast(count > 1 ? `${count} lançamentos criados!` : 'Lançamento salvo!');
     }
@@ -1302,7 +1377,6 @@
     function handleSaveInvestment(e) { e.preventDefault(); state.investments.push({ id: `inv-${Date.now()}`, name: document.getElementById('inv-name').value.trim(), type: document.getElementById('inv-type').value.trim(), invested: Number(document.getElementById('inv-invested').value), current: Number(document.getElementById('inv-current').value) }); saveState(); closeModal('generic-modal'); renderCurrentView(); }
     function deleteInvestment(id) { state.investments = state.investments.filter(x => x.id !== id); saveState(); renderCurrentView(); }
 
-    // Gerenciar Categorias (editar, arrastar, digitar posição e voltar para cá)
     function openCategoriesModal(type = activeCategoryType) {
       activeCategoryType = type; genericModalReturnFn = null;
       const list = getCategories(type);
@@ -1346,7 +1420,151 @@
       });
     }
 
-    function renderManual(el) { el.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border space-y-2"><h3 class="text-lg font-bold">Manual FinançasPro v${APP_VERSION}</h3><p class="text-sm text-slate-600">Use o menu lateral para navegar entre Visão Geral, Lançamentos, Buscar, Calendário, A Receber, A Pagar, Planejamento, Contas, Cartões, Metas, Investimentos e Backup & Config.</p></div>`; }
+    function renderManual(el) {
+      const sections = [
+        {
+          id: 'inicio',
+          title: 'Primeiros Passos & Navegação',
+          tags: 'inicio começo navegar menu periodo mes semana dia ano hoje tema escuro claro privacidade olho',
+          body: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+            <li>Use o <strong>menu lateral</strong> (no computador) ou a <strong>barra inferior + Mais</strong> (no celular) para acessar todos os módulos.</li>
+            <li>Na barra superior, alterne o período entre <strong>Mês, Semana, Dia e Ano</strong> e use as setas <strong>&lt; &gt;</strong> ou o botão <strong>Hoje</strong> para navegar no tempo.</li>
+            <li>O ícone de <strong>olho</strong> oculta ou mostra todos os valores monetários na tela (Modo Privacidade).</li>
+            <li>O ícone de <strong>lua/sol</strong> alterna entre tema claro e escuro.</li>
+            <li>O ícone de <strong>atualizar</strong> recarrega a versão mais recente do app.</li>
+          </ul>`
+        },
+        {
+          id: 'visao-geral',
+          title: 'Visão Geral (Dashboard)',
+          tags: 'visao geral dashboard resumo receitas despesas a receber a pagar saldo alerta renovacao fixa',
+          body: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+            <li>Exibe 4 quadros do período selecionado: <strong>Recebimentos</strong>, <strong>Despesas</strong>, <strong>A Receber</strong> e <strong>A Pagar</strong>.</li>
+            <li>No rodapé, mostra os totais de <strong>Receitas</strong>, <strong>Despesas</strong> e o <strong>Saldo do Período</strong>.</li>
+            <li>Se alguma <strong>Despesa Fixa Mensal</strong> estiver perto de terminar (dentro do prazo de antecedência que você escolheu), um <strong>banner de alerta de renovação</strong> aparece automaticamente no topo.</li>
+            <li>Clique em qualquer lançamento para abrir as opções de <strong>Confirmar Pagamento/Recebimento</strong>, <strong>Editar Valor e Data</strong> ou <strong>Excluir</strong>.</li>
+          </ul>`
+        },
+        {
+          id: 'lancamentos',
+          title: 'Novo Lançamento (Despesa, Receita e Transferência)',
+          tags: 'novo lancamento despesa receita transferencia valor estimado nao sei vencimento',
+          body: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+            <li>Clique em <strong>+ Novo Lançamento</strong> e escolha o tipo: <strong>Despesa</strong>, <strong>Receita</strong> ou <strong>Transferência</strong>.</li>
+            <li><strong>Ainda não sei o valor:</strong> nas despesas, marque essa opção para salvar como <em>Estimado</em> (R$ 0,00) e definir o valor real quando a conta chegar.</li>
+            <li><strong>Forma de pagamento:</strong> escolha entre Conta, Pix, Cartão, Dinheiro ou Boleto.</li>
+            <li><strong>Transferência:</strong> movimenta dinheiro entre duas contas sem afetar suas receitas ou despesas.</li>
+          </ul>`
+        },
+        {
+          id: 'cartoes',
+          title: 'Cartões: Limite Real, Parcelas e Vencimento Automático',
+          tags: 'cartao cartoes credito debito limite disponivel comprometido utilizado fatura vencimento fechamento antigo parcelas',
+          body: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+            <li><strong>Como o limite funciona (igual ao banco):</strong> cadastre sempre o <strong>Limite Total</strong> real do cartão. O app calcula:
+              <br/>• <strong>Limite utilizado (pendentes):</strong> soma <em>todas</em> as despesas e parcelas ainda não pagas desse cartão (de qualquer mês).
+              <br/>• <strong>Limite disponível:</strong> Limite Total menos o Limite utilizado.
+              <br/>• <strong>Liberação automática:</strong> toda vez que você marca uma parcela ou despesa como <strong>Paga</strong>, o valor comprometido cai e o limite disponível sobe na mesma hora.</li>
+            <li><strong>Compras antigas já comprometidas:</strong> basta lançar <em>apenas o que ainda falta pagar</em> (desmarcado como Pago) no cartão. Não lance um "saldo anterior" junto com as parcelas para não duplicar.</li>
+            <li><strong>Vencimento automático no lançamento:</strong> ao selecionar um cartão de <strong>Crédito</strong> ou <strong>Crédito e Débito</strong> em <em>Novo Lançamento</em>, o campo <strong>Data / Vencimento</strong> é preenchido automaticamente com a próxima data de vencimento da fatura (baseado no dia de fechamento e vencimento do cartão).</li>
+            <li><strong>Cartão de Débito:</strong> usa o saldo da conta vinculada como limite.</li>
+          </ul>`
+        },
+        {
+          id: 'fixa-parcelado',
+          title: 'Despesa Fixa Mensal, Aviso de Renovação e Parcelamento',
+          tags: 'fixa mensal recorrente renovacao avisar antecedencia 7 15 30 60 dias parcelado parcelas 2x 48x',
+          body: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+            <li><strong>Fixa Mensal:</strong> repete o lançamento automaticamente por <strong>12 meses (padrão)</strong> ou até uma <strong>data final</strong> que você escolher.</li>
+            <li><strong>Aviso de renovação:</strong> dentro de Fixa Mensal, marque <strong>"Avisar quando estiver perto de acabar"</strong> e escolha a antecedência (<strong>7, 15, 30 ou 60 dias antes</strong>). Quando faltar esse prazo para a última parcela vencer, o alerta aparece no topo da Visão Geral.</li>
+            <li><strong>Parcelado (2x até 48x):</strong> informe o número de parcelas e escolha se o valor digitado é o <strong>Valor Total</strong> (divide pelas parcelas) ou o <strong>Valor da Parcela</strong> (multiplica pelas parcelas).</li>
+          </ul>`
+        },
+        {
+          id: 'pagamento-parcial',
+          title: 'Confirmar Pagamento e Pagamento Parcial',
+          tags: 'pagar confirmar pagamento parcial restante agendar voltar pendente',
+          body: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+            <li>Clique em um lançamento pendente e depois em <strong>Confirmar Pagamento</strong> (ou <strong>Recebimento</strong>).</li>
+            <li><strong>Pagamento parcial:</strong> se você pagar um valor <em>menor</em> que o original em uma despesa, o sistema detecta automaticamente e oferece agendar o <strong>valor restante</strong> em uma nova data (em <em>Despesas</em> ou <em>A Pagar</em>).</li>
+            <li>Caso tenha marcado como pago por engano, abra o lançamento e clique em <strong>Voltar para Pendente</strong>.</li>
+          </ul>`
+        },
+        {
+          id: 'rateio',
+          title: 'Dividir Despesa com Alguém (Rateio)',
+          tags: 'dividir despesa rateio amigo pessoa metade 50 percentual fixo a receber',
+          body: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+            <li>No modal de <em>Novo Lançamento → Despesa</em>, ative <strong>Dividir despesa com alguém (Rateio)</strong>.</li>
+            <li>Escolha o nome da pessoa e o modo: <strong>Meio a meio (50%)</strong>, <strong>Valor fixo (R$)</strong> ou <strong>Percentual (%)</strong>.</li>
+            <li>O sistema registra sua parte nas despesas e cria automaticamente a parte da outra pessoa na aba <strong>A Receber</strong>.</li>
+          </ul>`
+        },
+        {
+          id: 'planejamento',
+          title: 'Planejamento de Gastos (Orçamento por Categoria)',
+          tags: 'planejamento orcamento limite categoria barra alerta gastar',
+          body: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+            <li>Use o botão <strong>Escolher quais aparecem</strong> para marcar apenas as categorias que deseja acompanhar.</li>
+            <li>Defina um limite mensal em R$ para cada categoria. O app mostra: <strong>Limite</strong>, <strong>Já gastou</strong> (pagos + pendentes + A Pagar) e <strong>Posso gastar</strong>.</li>
+            <li>Alertas automáticos aparecem quando uma categoria atinge <strong>70%</strong> (amarelo) ou <strong>100%</strong> (vermelho) do limite.</li>
+          </ul>`
+        },
+        {
+          id: 'contas-metas-inv',
+          title: 'Contas, Metas, Investimentos e Calendário',
+          tags: 'contas bancaria saldo inicial metas reserva investimentos calendario busca avancada',
+          body: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+            <li><strong>Contas:</strong> cadastre Nome da conta, Tipo da conta, Cor e Saldo inicial. O saldo atual é calculado automaticamente com base nos lançamentos marcados como pagos/recebidos.</li>
+            <li><strong>Calendário:</strong> passe o mouse sobre um dia para ver o resumo rápido ou clique no dia para abrir o detalhamento.</li>
+            <li><strong>Busca Avançada:</strong> filtre todo o histórico por palavra-chave, banco/cartão, forma de pagamento, tipo e faixa de valor (mínimo e máximo).</li>
+            <li><strong>Metas e Investimentos:</strong> acompanhe seu progresso financeiro e ativos aplicados.</li>
+          </ul>`
+        },
+        {
+          id: 'categorias-backup',
+          title: 'Gerenciar Categorias, Backup & Sincronização',
+          tags: 'categorias editar arrastar ordem backup json csv excel xlsx word doc zerar sincronizar nuvem',
+          body: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+            <li><strong>Categorias:</strong> em <em>Novo Lançamento → Gerenciar</em> ou <em>Backup & Config → Abrir Categorias</em>, você pode adicionar, renomear, excluir e <strong>reordenar</strong> arrastando ou digitando a posição.</li>
+            <li><strong>Backup & Exportação:</strong> exporte e importe seus dados em <strong>JSON</strong> (backup completo), ou baixe relatórios em <strong>CSV</strong>, <strong>Excel (.xlsx)</strong> e <strong>Word (.doc)</strong>.</li>
+            <li><strong>Sincronização:</strong> todos os dados são salvos em tempo real na nuvem vinculados ao seu código de acesso.</li>
+            <li><strong>Zona de Manutenção:</strong> permite carregar dados de exemplo ou zerar o sistema por completo.</li>
+          </ul>`
+        }
+      ];
+
+      const q = (manualSearch || '').trim().toLowerCase();
+      const filtered = q
+        ? sections.filter(s => (s.title + ' ' + s.tags + ' ' + s.body.replace(/<[^>]+>/g, ' ')).toLowerCase().includes(q))
+        : sections;
+
+      el.innerHTML = `<div class="space-y-5 max-w-4xl mx-auto">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 space-y-3">
+          <div>
+            <h3 class="text-lg font-bold">Manual Completo — FinançasPro v${APP_VERSION}</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Guia detalhado de tudo que existe no sistema. Digite sua dúvida abaixo para encontrar rápido.</p>
+          </div>
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" placeholder="Buscar dúvida (ex.: cartão, limite, vencimento, fixa, renovação, parcial, rateio, backup)..." value="${manualSearch || ''}" oninput="manualSearch = this.value; renderManual(document.getElementById('main-content'));" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          ${q ? `<p class="text-xs text-slate-500">${filtered.length} tópico(s) encontrado(s) para "<strong>${manualSearch}</strong>" • <button onclick="manualSearch='';renderManual(document.getElementById('main-content'));" class="text-indigo-600 font-semibold hover:underline">Limpar busca</button></p>` : ''}
+        </div>
+        <div class="space-y-3">
+          ${filtered.length
+            ? filtered.map(s => `<details open class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden group">
+                <summary class="px-5 py-4 cursor-pointer flex items-center justify-between gap-2 font-bold text-sm hover:bg-slate-50 dark:hover:bg-slate-800/50 transition select-none">
+                  <span>${s.title}</span>
+                  <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                </summary>
+                <div class="px-5 pb-5 pt-1 border-t border-slate-100 dark:border-slate-800">${s.body}</div>
+              </details>`).join('')
+            : `<div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-slate-200/80 dark:border-slate-800 text-sm text-slate-500">Nenhum tópico encontrado para "${manualSearch}". Tente palavras como <strong>cartão</strong>, <strong>limite</strong>, <strong>fixa</strong> ou <strong>backup</strong>.</div>`}
+        </div>
+      </div>`;
+      safeCreateIcons();
+    }
 
     function showAuthError(msg) { const el = document.getElementById('auth-error'); if (!el) return; el.textContent = msg; el.classList.remove('hidden'); }
     function enterSession(user) {
