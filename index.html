@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v3.34</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v3.36</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -78,7 +78,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.34</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.36</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
         </div>
       </div>
       <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1" id="desktop-nav"></nav>
@@ -103,7 +103,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.34 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.36 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
           </div>
         </div>
 
@@ -121,7 +121,7 @@
           <button onclick="switchTab('search')" title="Buscar despesas e receitas" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="search" class="w-5 h-5"></i>
           </button>
-          <button id="update-app-btn" onclick="applyAppUpdate()" title="Atualizar App (v3.34)" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+          <button id="update-app-btn" onclick="applyAppUpdate()" title="Atualizar App (v3.36)" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="refresh-cw" class="w-5 h-5"></i>
             <span id="update-dot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
           </button>
@@ -290,8 +290,8 @@
             <div>
               <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">O valor digitado acima é:</label>
               <select id="tx-installment-value-mode" onchange="updateInstallmentPreview()" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-sm font-medium">
+                <option value="per_installment" selected>Valor da Parcela (multiplica pelas parcelas)</option>
                 <option value="total">Valor Total (divide pelas parcelas)</option>
-                <option value="per_installment">Valor da Parcela (multiplica pelas parcelas)</option>
               </select>
             </div>
           </div>
@@ -364,7 +364,7 @@
         <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md">
           <i data-lucide="wallet" class="w-6 h-6"></i>
         </div>
-        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.34</span></h1>
+        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.36</span></h1>
         <p class="text-xs text-slate-500 dark:text-slate-400">Digite seu código de acesso e senha para entrar na sua conta.</p>
       </div>
       <form id="auth-login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
@@ -485,13 +485,13 @@
   </script>
 
   <script>
-    const APP_VERSION = '3.34';
+    const APP_VERSION = '3.36';
     const SESSION_STORAGE_KEY = 'financaspro_session_v31';
     let currentSessionUser = null;
     let genericModalReturnFn = null;
     let activeCategoryType = 'expense';
     let dragCatIndex = null;
-
+    let dragNavIndex = null;
     const DEFAULT_CATEGORIES = {
       expense: ['Moradia', 'Alimentação', 'Transporte', 'Saúde', 'Educação', 'Lazer', 'Assinaturas', 'Compras', 'Pets', 'Impostos', 'Outros'],
       income: ['Salário', 'Freelance', 'Investimentos', 'Bônus', 'Reembolso', 'Outros'],
@@ -508,6 +508,7 @@
     let txModalType = 'expense';
     let txFilters = { search: '', type: 'all', category: 'all', status: 'all', source: 'all' };
     let searchFilters = { word: '', bank: 'all', method: 'all', type: 'all', minVal: '', maxVal: '' };
+    let historyFilters = { word: '', status: 'all', type: 'all', bank: 'all', method: 'all', dateFrom: '', dateTo: '' };
     let manualSearch = '';
 
     function formatAccountLabel(acc) { return acc ? `${acc.name} (${acc.type || 'Conta Corrente'})` : 'Conta'; }
@@ -652,6 +653,7 @@
     const NAV_ITEMS = [
       { id: 'dashboard', label: 'Visão Geral', icon: 'layout-dashboard' },
       { id: 'transactions', label: 'Lançamentos', icon: 'list' },
+      { id: 'history', label: 'Histórico', icon: 'history' },
       { id: 'search', label: 'Buscar', icon: 'search' },
       { id: 'calendar', label: 'Calendário', icon: 'calendar-days' },
       { id: 'receivables', label: 'A Receber', icon: 'hand-coins' },
@@ -667,12 +669,35 @@
     function getVisibleNavItems() {
       const items = [...NAV_ITEMS];
       if (currentSessionUser && currentSessionUser.role === 'admin') items.push({ id: 'admin', label: 'Painel Admin', icon: 'shield-check' });
+      const savedOrder = state && state.settings && Array.isArray(state.settings.navOrder) ? state.settings.navOrder : [];
+      if (savedOrder.length) {
+        items.sort((a, b) => {
+          const ia = savedOrder.indexOf(a.id);
+          const ib = savedOrder.indexOf(b.id);
+          if (ia === -1 && ib === -1) return 0;
+          if (ia === -1) return 1;
+          if (ib === -1) return -1;
+          return ia - ib;
+        });
+      }
       return items;
+    }
+    function handleNavDrop(targetIdx) {
+      if (dragNavIndex === null || dragNavIndex === targetIdx) return;
+      const list = getVisibleNavItems();
+      const [moved] = list.splice(dragNavIndex, 1);
+      list.splice(targetIdx, 0, moved);
+      dragNavIndex = null;
+      if (!state.settings) state.settings = { theme: 'light', privacy: false };
+      state.settings.navOrder = list.map(i => i.id);
+      saveState();
+      renderNavigation();
+      showToast('Ordem do menu salva!');
     }
     function renderNavigation() {
       const navList = getVisibleNavItems();
       const desktopNav = document.getElementById('desktop-nav');
-      if (desktopNav) desktopNav.innerHTML = navList.map(item => `<button onclick="switchTab('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${currentTab === item.id ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}"><i data-lucide="${item.icon}" class="w-4 h-4"></i><span>${item.label}</span></button>`).join('');
+      if (desktopNav) desktopNav.innerHTML = navList.map((item, idx) => `<button draggable="true" ondragstart="dragNavIndex=${idx}; this.classList.add('opacity-50');" ondragend="this.classList.remove('opacity-50');" ondragover="event.preventDefault();" ondrop="handleNavDrop(${idx})" title="Arraste para reordenar o menu" onclick="switchTab('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-grab active:cursor-grabbing ${currentTab === item.id ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}"><i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i><span class="flex-1 text-left truncate">${item.label}</span><span class="text-[11px] opacity-40 select-none">⋮⋮</span></button>`).join('');
       const mobileNav = document.getElementById('mobile-nav');
       if (mobileNav) {
         const primary = navList.slice(0, 4);
@@ -714,6 +739,7 @@
 
       if (currentTab === 'dashboard') renderDashboard(el);
       else if (currentTab === 'transactions') renderTransactions(el);
+      else if (currentTab === 'history') renderHistory(el);
       else if (currentTab === 'search') renderSearch(el);
       else if (currentTab === 'calendar') renderCalendar(el);
       else if (currentTab === 'receivables') renderReceivables(el);
@@ -1095,6 +1121,8 @@
       document.getElementById('tx-id').value = '';
       document.getElementById('tx-date').value = formatISODate(globalFocusDate);
       document.getElementById('tx-modal-title').textContent = 'Novo Lançamento';
+      const vm = document.getElementById('tx-installment-value-mode');
+      if (vm) vm.value = 'per_installment';
       setTxType('expense'); onTxUnknownAmountToggle(); onTxSourceChange(); onTxRecurringToggle(); onTxInstallmentToggle(); toggleSplitFields();
       document.getElementById('transaction-modal').classList.remove('hidden'); safeCreateIcons();
     }
@@ -1202,6 +1230,134 @@
         return true;
       }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
       el.innerHTML = `<div class="space-y-5"><div><h3 class="text-lg font-bold">Busca Avançada</h3></div><div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"><input type="text" placeholder="Palavra-chave..." value="${searchFilters.word}" oninput="searchFilters.word=this.value;renderSearch(document.getElementById('main-content'));" class="px-3.5 py-2 rounded-xl bg-slate-50 border text-sm" /><select onchange="searchFilters.bank=this.value;renderSearch(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl bg-slate-50 border text-sm"><option value="all">Todos os bancos / cartões</option>${bankOptions}</select><select onchange="searchFilters.method=this.value;renderSearch(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl bg-slate-50 border text-sm"><option value="all">Todas as formas</option><option value="Pix">Pix</option><option value="Cartão">Cartão</option><option value="Conta">Conta</option><option value="Dinheiro">Dinheiro</option><option value="Boleto">Boleto</option></select><select onchange="searchFilters.type=this.value;renderSearch(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl bg-slate-50 border text-sm"><option value="all">Receitas e Despesas</option><option value="expense">Despesas</option><option value="income">Receitas</option><option value="transfer">Transferências</option></select><input type="number" step="0.01" placeholder="Mínimo (R$)" value="${searchFilters.minVal}" oninput="searchFilters.minVal=this.value;renderSearch(document.getElementById('main-content'));" class="px-3.5 py-2 rounded-xl bg-slate-50 border text-sm" /><input type="number" step="0.01" placeholder="Máximo (R$)" value="${searchFilters.maxVal}" oninput="searchFilters.maxVal=this.value;renderSearch(document.getElementById('main-content'));" class="px-3.5 py-2 rounded-xl bg-slate-50 border text-sm" /></div><div class="bg-white dark:bg-slate-900 rounded-2xl border divide-y">${results.length ? results.map(txRowHTML).join('') : `<p class="p-8 text-center text-sm text-slate-500">Nenhum resultado encontrado.</p>`}</div></div>`;
+    }
+
+    function renderHistory(el) {
+      const bankOptions = [
+        ...(state.accounts || []).map(a => `<option value="acc:${a.id}" ${historyFilters.bank === `acc:${a.id}` ? 'selected' : ''}>🏦 ${formatAccountLabel(a)}</option>`),
+        ...(state.cards || []).map(c => `<option value="card:${c.id}" ${historyFilters.bank === `card:${c.id}` ? 'selected' : ''}>💳 ${formatCardLabel(c)}</option>`)
+      ].join('');
+      const q = (historyFilters.word || '').trim().toLowerCase();
+      const results = (state.transactions || []).filter(tx => {
+        if (historyFilters.status === 'active' && tx.paid) return false;
+        if (historyFilters.status === 'paid' && !tx.paid) return false;
+        if (historyFilters.type !== 'all' && tx.type !== historyFilters.type) return false;
+        if (historyFilters.method !== 'all' && (tx.paymentMethod || '') !== historyFilters.method) return false;
+        if (historyFilters.bank !== 'all') {
+          if (historyFilters.bank.startsWith('acc:') && tx.accountId !== historyFilters.bank.slice(4)) return false;
+          if (historyFilters.bank.startsWith('card:') && tx.cardId !== historyFilters.bank.slice(5)) return false;
+        }
+        const refDate = tx.paid && tx.paidDate ? tx.paidDate : (tx.date || '');
+        if (historyFilters.dateFrom && refDate < historyFilters.dateFrom && (tx.date || '') < historyFilters.dateFrom) return false;
+        if (historyFilters.dateTo && refDate > historyFilters.dateTo && (tx.date || '') > historyFilters.dateTo) return false;
+        if (q && !`${tx.description || ''} ${tx.category || ''} ${tx.paymentMethod || ''} ${getTxSourceLabel(tx)} ${tx.paidBank || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      }).sort((a, b) => (b.paidDate || b.date || '').localeCompare(a.paidDate || a.date || ''));
+
+      const totalPaid = results.filter(t => t.paid).reduce((s, t) => s + Number(t.userAmount ?? t.amount ?? 0), 0);
+      const totalActive = results.filter(t => !t.paid).reduce((s, t) => s + Number(t.userAmount ?? t.amount ?? 0), 0);
+
+      el.innerHTML = `<div class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-bold">Histórico Completo de Compras e Pagamentos</h3>
+            <p class="text-xs text-slate-500">Consulte tudo o que está ativo (em aberto) e tudo o que já foi pago, com detalhes individuais.</p>
+          </div>
+          <button onclick="historyFilters={word:'',status:'all',type:'all',bank:'all',method:'all',dateFrom:'',dateTo:''};renderHistory(document.getElementById('main-content'));" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">Limpar filtros</button>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input type="text" placeholder="Buscar compra, categoria, banco..." value="${historyFilters.word}" oninput="historyFilters.word=this.value;renderHistory(document.getElementById('main-content'));" class="px-3.5 py-2 rounded-xl bg-slate-50 border text-sm sm:col-span-2" />
+          <select onchange="historyFilters.status=this.value;renderHistory(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl bg-slate-50 border text-sm font-medium">
+            <option value="all" ${historyFilters.status === 'all' ? 'selected' : ''}>Todas (Ativas + Pagas)</option>
+            <option value="active" ${historyFilters.status === 'active' ? 'selected' : ''}>Apenas Ativas (Pendentes)</option>
+            <option value="paid" ${historyFilters.status === 'paid' ? 'selected' : ''}>Apenas Pagas / Recebidas</option>
+          </select>
+          <select onchange="historyFilters.type=this.value;renderHistory(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl bg-slate-50 border text-sm font-medium">
+            <option value="all" ${historyFilters.type === 'all' ? 'selected' : ''}>Todos os tipos</option>
+            <option value="expense" ${historyFilters.type === 'expense' ? 'selected' : ''}>Compras / Despesas</option>
+            <option value="income" ${historyFilters.type === 'income' ? 'selected' : ''}>Receitas</option>
+            <option value="transfer" ${historyFilters.type === 'transfer' ? 'selected' : ''}>Transferências</option>
+          </select>
+          <select onchange="historyFilters.bank=this.value;renderHistory(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl bg-slate-50 border text-sm">
+            <option value="all">Todos os bancos / cartões</option>${bankOptions}
+          </select>
+          <select onchange="historyFilters.method=this.value;renderHistory(document.getElementById('main-content'));" class="px-3 py-2 rounded-xl bg-slate-50 border text-sm">
+            <option value="all">Todas as formas</option>
+            <option value="Pix" ${historyFilters.method === 'Pix' ? 'selected' : ''}>Pix</option>
+            <option value="Cartão" ${historyFilters.method === 'Cartão' ? 'selected' : ''}>Cartão</option>
+            <option value="Conta" ${historyFilters.method === 'Conta' ? 'selected' : ''}>Conta</option>
+            <option value="Dinheiro" ${historyFilters.method === 'Dinheiro' ? 'selected' : ''}>Dinheiro</option>
+            <option value="Boleto" ${historyFilters.method === 'Boleto' ? 'selected' : ''}>Boleto</option>
+          </select>
+          <div class="flex flex-col gap-1">
+            <span class="text-[10px] font-semibold text-slate-500">De (Data inicial)</span>
+            <input type="date" value="${historyFilters.dateFrom}" onchange="historyFilters.dateFrom=this.value;renderHistory(document.getElementById('main-content'));" class="px-3 py-1.5 rounded-xl bg-slate-50 border text-xs" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-[10px] font-semibold text-slate-500">Até (Data final)</span>
+            <input type="date" value="${historyFilters.dateTo}" onchange="historyFilters.dateTo=this.value;renderHistory(document.getElementById('main-content'));" class="px-3 py-1.5 rounded-xl bg-slate-50 border text-xs" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+          <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border flex justify-between"><span class="text-slate-500">Registros</span><span class="font-bold">${results.length}</span></div>
+          <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border flex justify-between"><span class="text-slate-500">Ativos (Pendentes)</span><span class="font-bold text-amber-600">${formatBRL(totalActive)}</span></div>
+          <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border flex justify-between"><span class="text-slate-500">Pagos / Recebidos</span><span class="font-bold text-emerald-600">${formatBRL(totalPaid)}</span></div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
+          ${results.length ? results.map(tx => {
+            const isIncome = tx.type === 'income', isTransfer = tx.type === 'transfer';
+            const val = Number(tx.userAmount ?? tx.amount ?? 0);
+            const paidInfo = tx.paid
+              ? `Pago em ${formatDateBR(tx.paidDate || tx.date)}${tx.paidTime ? ' às ' + tx.paidTime : ''}`
+              : `Vence em ${formatDateBR(tx.date)}`;
+            return `<div onclick="openHistoryDetailModal('${tx.id}')" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition">
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <p class="text-sm font-bold truncate">${tx.description}</p>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${tx.paid ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'}">${tx.paid ? (isIncome ? 'Recebido' : 'Pago') : 'Ativo / Pendente'}</span>
+                  ${tx.paymentMethod ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">${tx.paymentMethod}</span>` : ''}
+                </div>
+                <p class="text-[11px] text-slate-500 truncate">${paidInfo} • ${tx.category || (isTransfer ? 'Transferência' : 'Outros')} • ${tx.paidBank || getTxSourceLabel(tx)}</p>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="text-sm font-bold ${isIncome ? 'text-blue-600' : isTransfer ? 'text-emerald-600' : 'text-rose-600'} whitespace-nowrap">${isIncome ? '+' : isTransfer ? '⇄' : '-'} ${formatBRL(val)}</span>
+                <span class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">Ver detalhes →</span>
+              </div>
+            </div>`;
+          }).join('') : `<p class="p-8 text-center text-sm text-slate-500">Nenhum registro encontrado para os filtros aplicados.</p>`}
+        </div>
+      </div>`;
+    }
+
+    function openHistoryDetailModal(id) {
+      genericModalReturnFn = null;
+      const tx = (state.transactions || []).find(t => t.id === id); if (!tx) return;
+      const isIncome = tx.type === 'income', isTransfer = tx.type === 'transfer';
+      const val = Number(tx.userAmount ?? tx.amount ?? 0);
+      const totalVal = Number(tx.amount ?? val);
+      const typeLabel = isIncome ? 'Receita' : isTransfer ? 'Transferência' : 'Compra / Despesa';
+      document.getElementById('generic-modal-title').textContent = 'Detalhes do Registro';
+      document.getElementById('generic-modal-body').innerHTML = `<div class="space-y-4">
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2 text-sm">
+          <p class="font-bold text-base pb-2 border-b border-slate-200 dark:border-slate-700">${tx.description}</p>
+          <p class="flex justify-between gap-2"><span class="text-slate-500">Tipo:</span><strong>${typeLabel}</strong></p>
+          <p class="flex justify-between gap-2"><span class="text-slate-500">Status:</span><strong class="${tx.paid ? 'text-emerald-600' : 'text-amber-600'}">${tx.paid ? (isIncome ? 'Recebido' : 'Pago') : 'Ativo / Pendente'}</strong></p>
+          <p class="flex justify-between gap-2"><span class="text-slate-500">Valor (sua parte):</span><strong class="${isIncome ? 'text-blue-600' : 'text-rose-600'}">${formatBRLAlways(val)}</strong></p>
+          ${totalVal !== val ? `<p class="flex justify-between gap-2"><span class="text-slate-500">Valor total da compra:</span><strong>${formatBRLAlways(totalVal)}</strong></p>` : ''}
+          <p class="flex justify-between gap-2"><span class="text-slate-500">Categoria:</span><strong>${tx.category || (isTransfer ? 'Transferência' : 'Outros')}</strong></p>
+          <p class="flex justify-between gap-2"><span class="text-slate-500">Data / Vencimento:</span><strong>${formatDateBR(tx.date)}</strong></p>
+          <p class="flex justify-between gap-2"><span class="text-slate-500">Data do pagamento:</span><strong>${tx.paid ? (formatDateBR(tx.paidDate || tx.date) + (tx.paidTime ? ' às ' + tx.paidTime : '')) : 'Ainda não pago'}</strong></p>
+          <p class="flex justify-between gap-2"><span class="text-slate-500">Forma de pagamento:</span><strong>${tx.paymentMethod || 'Não informada'}</strong></p>
+          <p class="flex justify-between gap-2"><span class="text-slate-500">Conta / Cartão:</span><strong>${tx.paidBank || getTxSourceLabel(tx)}</strong></p>
+          ${tx.recurringEndDate ? `<p class="flex justify-between gap-2"><span class="text-slate-500">Fixa até:</span><strong>${formatDateBR(tx.recurringEndDate)}</strong></p>` : ''}
+          ${tx.isEstimated ? `<p class="text-xs font-semibold text-amber-600 pt-1">⚠ Valor marcado como estimado (a definir).</p>` : ''}
+        </div>
+        <button onclick="openTxActionsModal('${tx.id}')" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">Editar / Alterar Status</button>
+      </div>`;
+      document.getElementById('generic-modal').classList.remove('hidden');
     }
 
     function renderReceivables(el) {
@@ -1344,8 +1500,181 @@
     function renderCards(el) {
       const periodTxs = filterByGlobalPeriod(state.transactions).filter(t => t.type === 'expense' && t.cardId);
       const allPendingCardTxs = (state.transactions || []).filter(t => t.type === 'expense' && t.cardId && !t.paid);
-      el.innerHTML = `<div class="space-y-5"><div class="flex items-center justify-between flex-wrap gap-3"><div><h3 class="text-lg font-bold">Cartões (Crédito e Débito)</h3></div><button onclick="openCardModal()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">+ Novo Cartão</button></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${state.cards.length ? state.cards.map(c => { const cType = c.cardType || 'Crédito', isDebit = cType === 'Débito', isBoth = cType === 'Crédito e Débito'; const bill = periodTxs.filter(t => t.cardId === c.id).reduce((s, t) => s + Number(t.amount), 0); const used = allPendingCardTxs.filter(t => t.cardId === c.id).reduce((s, t) => s + Number(t.amount), 0); const accBal = getAccountBalance(c.linkedAccountId); const limit = isDebit ? accBal : Number(c.limit || 0); const available = isDebit ? accBal : Math.max(0, limit - used); const pct = !isDebit && limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0; const acc = state.accounts.find(a => a.id === c.linkedAccountId); const badgeCls = isDebit ? 'bg-blue-100 text-blue-700' : isBoth ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'; return `<div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border space-y-3"><div class="flex justify-between"><div><h4 class="text-sm font-bold">${c.name} <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${badgeCls}">${cType}</span></h4><p class="text-[11px] text-slate-500">${acc ? 'Banco: ' + formatAccountLabel(acc) : 'Sem banco vinculado'}${!isDebit ? ` • Fecha dia ${c.closingDay || 1} • Vence dia ${c.dueDay || 10}` : ''}</p></div><div class="flex gap-1"><button onclick="openCardModal('${c.id}')" class="p-1.5 text-slate-500"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteCard('${c.id}')" class="p-1.5 text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div><div class="space-y-1.5"><div class="flex justify-between text-xs font-semibold"><span class="text-slate-500">${isDebit ? 'Limite (saldo da conta)' : 'Fatura do período'}</span><span class="${isDebit ? 'text-emerald-600' : 'text-rose-600'}">${formatBRL(isDebit ? limit : bill)}</span></div>${!isDebit ? `<div class="flex justify-between text-xs font-semibold"><span class="text-slate-500">Limite utilizado (pendentes)</span><span class="text-rose-600">${formatBRL(used)}</span></div><div class="flex justify-between text-xs font-semibold"><span class="text-slate-500">Limite disponível</span><span class="text-emerald-600">${formatBRL(available)}</span></div><div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full ${pct > 80 ? 'bg-rose-500' : 'bg-indigo-600'}" style="width:${pct}%"></div></div><p class="text-[11px] text-slate-500">${pct}% usado • Limite total: ${formatBRL(limit)}</p>` : ''}${isBoth && acc ? `<div class="flex justify-between text-[11px] font-semibold pt-1 border-t border-slate-100 dark:border-slate-800"><span class="text-slate-500">Saldo no débito (conta)</span><span class="text-emerald-600">${formatBRL(accBal)}</span></div>` : ''}</div></div>`; }).join('') : `<p class="col-span-full p-8 text-center text-sm text-slate-500 bg-white rounded-2xl border">Nenhum cartão cadastrado.</p>`}</div></div>`;
+      el.innerHTML = `<div class="space-y-5"><div class="flex items-center justify-between flex-wrap gap-3"><div><h3 class="text-lg font-bold">Cartões (Crédito e Débito)</h3></div><button onclick="openCardModal()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">+ Novo Cartão</button></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${state.cards.length ? state.cards.map(c => { const cType = c.cardType || 'Crédito', isDebit = cType === 'Débito', isBoth = cType === 'Crédito e Débito'; const bill = periodTxs.filter(t => t.cardId === c.id).reduce((s, t) => s + Number(t.amount), 0); const pendingBillTxs = periodTxs.filter(t => t.cardId === c.id && !t.paid); const pendingBillTotal = pendingBillTxs.reduce((s, t) => s + Number(t.amount), 0); const used = allPendingCardTxs.filter(t => t.cardId === c.id).reduce((s, t) => s + Number(t.amount), 0); const accBal = getAccountBalance(c.linkedAccountId); const limit = isDebit ? accBal : Number(c.limit || 0); const available = isDebit ? accBal : Math.max(0, limit - used); const pct = !isDebit && limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0; const acc = state.accounts.find(a => a.id === c.linkedAccountId); const badgeCls = isDebit ? 'bg-blue-100 text-blue-700' : isBoth ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'; return `<div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border space-y-3"><div class="flex justify-between"><div><h4 class="text-sm font-bold">${c.name} <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${badgeCls}">${cType}</span></h4><p class="text-[11px] text-slate-500">${acc ? 'Banco: ' + formatAccountLabel(acc) : 'Sem banco vinculado'}${!isDebit ? ` • Fecha dia ${c.closingDay || 1} • Vence dia ${c.dueDay || 10}` : ''}</p></div><div class="flex gap-1"><button onclick="openCardModal('${c.id}')" class="p-1.5 text-slate-500"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteCard('${c.id}')" class="p-1.5 text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div><div class="space-y-1.5"><div class="flex justify-between text-xs font-semibold"><span class="text-slate-500">${isDebit ? 'Limite (saldo da conta)' : 'Fatura do período'}</span><span class="${isDebit ? 'text-emerald-600' : 'text-rose-600'}">${formatBRL(isDebit ? limit : bill)}</span></div>${!isDebit ? `<div class="flex justify-between text-xs font-semibold"><span class="text-slate-500">Limite utilizado (pendentes)</span><span class="text-rose-600">${formatBRL(used)}</span></div><div class="flex justify-between text-xs font-semibold"><span class="text-slate-500">Limite disponível</span><span class="text-emerald-600">${formatBRL(available)}</span></div><div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full ${pct > 80 ? 'bg-rose-500' : 'bg-indigo-600'}" style="width:${pct}%"></div></div><p class="text-[11px] text-slate-500">${pct}% usado • Limite total: ${formatBRL(limit)}</p><div class="flex gap-2 pt-2"><button onclick="openPayCardBillModal('${c.id}')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">${pendingBillTotal > 0 ? 'Pagar Fatura' : 'Fatura Paga'}</button><button onclick="openCardBillInfoModal('${c.id}')" title="Ver compras da fatura" class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition flex items-center gap-1"><i data-lucide="info" class="w-3.5 h-3.5"></i><span>Info</span></button><button onclick="openCardInterestModal('${c.id}')" class="py-2 px-3 rounded-xl border border-amber-300 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/30 text-xs font-semibold transition">+ Juros</button></div>` : ''}${isBoth && acc ? `<div class="flex justify-between text-[11px] font-semibold pt-1 border-t border-slate-100 dark:border-slate-800"><span class="text-slate-500">Saldo no débito (conta)</span><span class="text-emerald-600">${formatBRL(accBal)}</span></div>` : ''}</div></div>`; }).join('') : `<p class="col-span-full p-8 text-center text-sm text-slate-500 bg-white rounded-2xl border">Nenhum cartão cadastrado.</p>`}</div></div>`;
     }
+
+    function openCardBillInfoModal(cardId) {
+      genericModalReturnFn = null;
+      const card = (state.cards || []).find(c => c.id === cardId); if (!card) return;
+      const billTxs = filterByGlobalPeriod(state.transactions || []).filter(t => t.type === 'expense' && t.cardId === cardId).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const totalBill = billTxs.reduce((s, t) => s + Number(t.amount || 0), 0);
+      const totalPending = billTxs.filter(t => !t.paid).reduce((s, t) => s + Number(t.amount || 0), 0);
+      document.getElementById('generic-modal-title').textContent = 'Compras da Fatura — ' + card.name;
+      document.getElementById('generic-modal-body').innerHTML = `<div class="space-y-4">
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs space-y-1">
+          <div class="flex justify-between"><span class="text-slate-500">Total da fatura no período:</span><strong class="text-rose-600">${formatBRLAlways(totalBill)}</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Ainda pendente:</span><strong class="text-amber-600">${formatBRLAlways(totalPending)}</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Quantidade de itens:</span><strong>${billTxs.length}</strong></div>
+        </div>
+        <div class="divide-y divide-slate-100 dark:divide-slate-800 max-h-72 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700">
+          ${billTxs.length
+            ? billTxs.map(t => `<div class="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
+                <div class="min-w-0 flex-1">
+                  <p class="font-semibold truncate">${t.description}</p>
+                  <p class="text-[11px] text-slate-500">${formatDateBR(t.date)} • ${t.category || 'Outros'} • ${t.paid ? '<span class="text-emerald-600 font-semibold">Pago</span>' : '<span class="text-amber-600 font-semibold">Pendente</span>'}</p>
+                </div>
+                <span class="font-bold text-rose-600 whitespace-nowrap">${formatBRLAlways(t.amount)}</span>
+              </div>`).join('')
+            : `<p class="p-6 text-center text-xs text-slate-500">Nenhuma compra registrada neste cartão neste período.</p>`}
+        </div>
+        <button type="button" onclick="closeModal('generic-modal')" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-xs">Fechar</button>
+      </div>`;
+      document.getElementById('generic-modal').classList.remove('hidden');
+      safeCreateIcons();
+    }
+
+    function openPayCardBillModal(cardId) {
+      genericModalReturnFn = null;
+      const card = (state.cards || []).find(c => c.id === cardId); if (!card) return;
+      const pendingTxs = filterByGlobalPeriod(state.transactions || []).filter(t => t.type === 'expense' && t.cardId === cardId && !t.paid);
+      const totalBill = pendingTxs.reduce((s, t) => s + Number(t.amount || 0), 0);
+      if (pendingTxs.length === 0 || totalBill <= 0) {
+        showToast('Nenhuma compra pendente neste cartão para o período.', 'info');
+        return;
+      }
+      const nowISO = formatISODate(new Date());
+      document.getElementById('generic-modal-title').textContent = 'Pagar Fatura — ' + card.name;
+      document.getElementById('generic-modal-body').innerHTML = `<form onsubmit="handlePayCardBill(event, '${card.id}')" class="space-y-4">
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm space-y-1">
+          <div class="flex justify-between"><span class="text-slate-500">Compras pendentes no período:</span><strong>${pendingTxs.length}</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Total da fatura:</span><strong class="text-rose-600">${formatBRLAlways(totalBill)}</strong></div>
+        </div>
+        <button type="button" onclick="openCardBillInfoModal('${card.id}')" class="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="info" class="w-3.5 h-3.5"></i>
+          <span>Conferir todas as compras desta fatura (${pendingTxs.length})</span>
+        </button>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Valor pago agora (R$)</label>
+          <input type="number" step="0.01" min="0.01" id="bill-paid-amount" value="${totalBill.toFixed(2)}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold" />
+          <p class="text-[11px] text-slate-500 mt-1">Se pagar menos que ${formatBRLAlways(totalBill)}, a diferença será lançada automaticamente como pendente no vencimento do próximo mês.</p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Houve juros / encargos nesta fatura? (opcional, R$)</label>
+          <input type="number" step="0.01" min="0" id="bill-interest-amount" value="0.00" placeholder="0,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-amber-200 dark:border-amber-800 text-sm font-bold" />
+          <p class="text-[11px] text-slate-500 mt-1">Se informar um valor maior que zero, será lançado automaticamente como compra de juros dentro deste cartão.</p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Data do pagamento</label>
+          <input type="date" id="bill-pay-date" value="${nowISO}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm">Confirmar Pagamento da Fatura</button>
+      </form>`;
+      document.getElementById('generic-modal').classList.remove('hidden');
+      safeCreateIcons();
+    }
+
+    function handlePayCardBill(e, cardId) {
+      e.preventDefault();
+      const card = (state.cards || []).find(c => c.id === cardId); if (!card) return;
+      const pendingTxs = filterByGlobalPeriod(state.transactions || []).filter(t => t.type === 'expense' && t.cardId === cardId && !t.paid);
+      const totalBill = Number(pendingTxs.reduce((s, t) => s + Number(t.amount || 0), 0).toFixed(2));
+      const paidVal = Number(document.getElementById('bill-paid-amount').value || 0);
+      const interestVal = Number(document.getElementById('bill-interest-amount')?.value || 0);
+      const payDate = document.getElementById('bill-pay-date').value || formatISODate(new Date());
+
+      pendingTxs.forEach(t => { t.paid = true; t.paidDate = payDate; });
+
+      const diff = Number((totalBill - paidVal).toFixed(2));
+      if (diff > 0.009) {
+        const dueDay = Math.max(1, Math.min(31, Number(card.dueDay || 10)));
+        const nextY = globalFocusDate.getFullYear();
+        const nextM = globalFocusDate.getMonth() + 1;
+        const maxDay = new Date(nextY, nextM + 1, 0).getDate();
+        const nextDueISO = formatISODate(new Date(nextY, nextM, Math.min(dueDay, maxDay)));
+        state.transactions.push({
+          id: 'tx-bill-diff-' + Date.now(),
+          type: 'expense',
+          description: 'Diferença fatura não paga — ' + card.name,
+          amount: diff,
+          userAmount: diff,
+          date: nextDueISO,
+          category: 'Outros',
+          paymentMethod: 'Cartão',
+          accountId: null,
+          cardId: card.id,
+          paid: false
+        });
+      }
+
+      if (interestVal > 0.009) {
+        state.transactions.push({
+          id: 'tx-bill-int-' + Date.now(),
+          type: 'expense',
+          description: 'Juros / Encargos fatura — ' + card.name,
+          amount: interestVal,
+          userAmount: interestVal,
+          date: payDate,
+          category: 'Impostos',
+          paymentMethod: 'Cartão',
+          accountId: null,
+          cardId: card.id,
+          paid: true,
+          paidDate: payDate
+        });
+      }
+
+      saveState();
+      closeModal('generic-modal');
+      renderCurrentView();
+      showToast(diff > 0.009 ? 'Fatura paga parcialmente! Diferença lançada para o próximo mês.' : 'Fatura paga com sucesso!');
+    }
+
+    function openCardInterestModal(cardId) {
+      genericModalReturnFn = null;
+      const card = (state.cards || []).find(c => c.id === cardId); if (!card) return;
+      document.getElementById('generic-modal-title').textContent = 'Lançar Juros — ' + card.name;
+      document.getElementById('generic-modal-body').innerHTML = `<form onsubmit="handleSaveCardInterest(event, '${card.id}')" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Valor dos juros / encargos (R$)</label>
+          <input type="number" step="0.01" min="0.01" id="card-int-val" required placeholder="0,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 text-base font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Descrição</label>
+          <input type="text" id="card-int-desc" value="Juros / Encargos fatura — ${card.name}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Data</label>
+          <input type="date" id="card-int-date" value="${formatISODate(globalFocusDate)}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm">Salvar Juros no Cartão</button>
+      </form>`;
+      document.getElementById('generic-modal').classList.remove('hidden');
+    }
+
+    function handleSaveCardInterest(e, cardId) {
+      e.preventDefault();
+      const val = Number(document.getElementById('card-int-val').value || 0);
+      const desc = document.getElementById('card-int-desc').value.trim();
+      const date = document.getElementById('card-int-date').value;
+      state.transactions.push({
+        id: 'tx-int-' + Date.now(),
+        type: 'expense',
+        description: desc,
+        amount: val,
+        userAmount: val,
+        date: date,
+        category: 'Impostos',
+        paymentMethod: 'Cartão',
+        accountId: null,
+        cardId: cardId,
+        paid: false
+      });
+      saveState();
+      closeModal('generic-modal');
+      renderCurrentView();
+      showToast('Juros lançado dentro do cartão!');
+    }
+
     function toggleCardTypeFields() { const isDebit = document.getElementById('card-type')?.value === 'Débito'; document.getElementById('card-credit-fields')?.classList.toggle('hidden', isDebit); }
     function openCardModal(id = null) {
       genericModalReturnFn = null; const c = id ? state.cards.find(x => x.id === id) : null, cType = c?.cardType || 'Crédito', isDebit = cType === 'Débito', isBoth = cType === 'Crédito e Débito';
@@ -1471,13 +1800,24 @@
           </ul>`
         },
         {
+          id: 'pagar-fatura-juros',
+          title: 'Pagar Fatura (Total ou Parcial), Conferência de Compras e Juros no Cartão',
+          tags: 'pagar fatura parcial total diferenca juros encargos cartao info conferencias compras lista',
+          body: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+            <li><strong>Pagar Fatura:</strong> dentro do card de cada cartão de crédito (ou crédito e débito), clique em <strong>Pagar Fatura</strong> para quitar todas as compras pendentes daquele cartão no período de uma só vez.</li>
+            <li><strong>Botão Info (Conferência de Compras):</strong> no card do cartão e também dentro do modal de <em>Pagar Fatura</em>, existe um botão de informações (<strong>Info / Conferir todas as compras desta fatura</strong>) que lista todas as compras e parcelas daquele cartão no período, com data, categoria, status e valor, para você conferir tudo antes de pagar.</li>
+            <li><strong>Pagamento parcial da fatura:</strong> se você informar um valor pago menor que o total da fatura, o app marca as compras do mês como pagas e lança automaticamente a <strong>diferença não paga</strong> como um item pendente na data de vencimento do cartão no próximo mês (mantendo o limite comprometido correto).</li>
+            <li><strong>Juros / Encargos:</strong> no próprio modal de <em>Pagar Fatura</em>, você pode informar se houve juros/encargos — o valor é lançado automaticamente dentro do próprio cartão. Caso prefira registrar depois, use o botão <strong>+ Juros</strong> no card do cartão.</li>
+          </ul>`
+        },
+        {
           id: 'fixa-parcelado',
           title: 'Despesa Fixa Mensal, Aviso de Renovação e Parcelamento',
-          tags: 'fixa mensal recorrente renovacao avisar antecedencia 7 15 30 60 dias parcelado parcelas 2x 48x',
+          tags: 'fixa mensal recorrente renovacao avisar antecedencia 7 15 30 60 dias parcelado parcelas 2x 48x valor da parcela padrao',
           body: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
             <li><strong>Fixa Mensal:</strong> repete o lançamento automaticamente por <strong>12 meses (padrão)</strong> ou até uma <strong>data final</strong> que você escolher.</li>
             <li><strong>Aviso de renovação:</strong> dentro de Fixa Mensal, marque <strong>"Avisar quando estiver perto de acabar"</strong> e escolha a antecedência (<strong>7, 15, 30 ou 60 dias antes</strong>). Quando faltar esse prazo para a última parcela vencer, o alerta aparece no topo da Visão Geral.</li>
-            <li><strong>Parcelado (2x até 48x):</strong> informe o número de parcelas e escolha se o valor digitado é o <strong>Valor Total</strong> (divide pelas parcelas) ou o <strong>Valor da Parcela</strong> (multiplica pelas parcelas).</li>
+            <li><strong>Parcelado (2x até 48x):</strong> informe o número de parcelas e escolha se o valor digitado é o <strong>Valor da Parcela</strong> (multiplica pelas parcelas — <em>opção padrão</em>) ou o <strong>Valor Total</strong> (divide pelas parcelas).</li>
           </ul>`
         },
         {
@@ -1530,6 +1870,15 @@
             <li><strong>Backup & Exportação:</strong> exporte e importe seus dados em <strong>JSON</strong> (backup completo), ou baixe relatórios em <strong>CSV</strong>, <strong>Excel (.xlsx)</strong> e <strong>Word (.doc)</strong>.</li>
             <li><strong>Sincronização:</strong> todos os dados são salvos em tempo real na nuvem vinculados ao seu código de acesso.</li>
             <li><strong>Zona de Manutenção:</strong> permite carregar dados de exemplo ou zerar o sistema por completo.</li>
+          </ul>`
+        },
+        {
+          id: 'reordenar-menu',
+          title: 'Reordenar o Menu Lateral (Arrastar e Soltar)',
+          tags: 'menu ordem reordenar arrastar soltar posicao lateral organizar',
+          body: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+            <li>No menu lateral (computador), <strong>clique, segure e arraste</strong> qualquer item para cima ou para baixo pelo ícone <strong>⋮⋮</strong> até a posição desejada.</li>
+            <li>A nova ordem é <strong>salva automaticamente</strong> na sua conta e também atualiza os primeiros atalhos exibidos no celular.</li>
           </ul>`
         }
       ];
