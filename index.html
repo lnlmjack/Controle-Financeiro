@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v3.24</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v3.25</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -123,7 +123,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.24</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.25</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
         </div>
       </div>
 
@@ -152,7 +152,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.24 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.25 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
           </div>
         </div>
 
@@ -446,7 +446,7 @@
         <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md">
           <i data-lucide="wallet" class="w-6 h-6"></i>
         </div>
-        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.24</span></h1>
+        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.25</span></h1>
         <p class="text-xs text-slate-500 dark:text-slate-400">Digite seu código de acesso e senha para entrar na sua conta.</p>
       </div>
       <form id="auth-login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
@@ -608,9 +608,9 @@
 
   <script>
     // =========================================================================
-    // FINANÇAS PRO v3.24 — ESTADO, LOGIN, PAINEL ADMIN E SINCRONIZAÇÃO
+    // FINANÇAS PRO v3.25 — ESTADO, LOGIN, PAINEL ADMIN E SINCRONIZAÇÃO
     // =========================================================================
-    const APP_VERSION = '3.24';
+    const APP_VERSION = '3.25';
     const SESSION_STORAGE_KEY = 'financaspro_session_v31';
     let currentSessionUser = null; // { code, name, role, docKey }
     const DEFAULT_CATEGORIES = {
@@ -3025,14 +3025,20 @@
     }
 
     function clearAllData() {
-      showConfirm('Zerar Dados', 'Deseja apagar TODOS os lançamentos, metas e investimentos?', () => {
+      showConfirm('Zerar Dados', 'Deseja apagar TODOS os dados do sistema (contas, cartões, lançamentos, A Receber, A Pagar, metas, investimentos e planejamento)?', () => {
+        state.accounts = [];
+        state.cards = [];
         state.transactions = [];
         state.receivables = [];
+        state.payables = [];
         state.goals = [];
         state.investments = [];
+        state.budgets = {};
+        state.budgetPlan = { enabledCategories: {}, limits: {}, thresholds: { warn: 70, danger: 90 } };
+        state.paidInvoices = {};
         saveState();
         renderCurrentView();
-        showToast('Dados zerados.', 'info');
+        showToast('Todos os dados foram zerados por completo!', 'info');
       });
     }
 
