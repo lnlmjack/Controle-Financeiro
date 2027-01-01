@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v3.39</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v3.41</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -78,7 +78,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.39</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.41</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
         </div>
       </div>
       <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1" id="desktop-nav"></nav>
@@ -103,7 +103,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.39 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.41 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
           </div>
         </div>
 
@@ -121,7 +121,7 @@
           <button onclick="switchTab('search')" title="Buscar despesas e receitas" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="search" class="w-5 h-5"></i>
           </button>
-          <button id="update-app-btn" onclick="applyAppUpdate()" title="Atualizar App (v3.39)" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+          <button id="update-app-btn" onclick="applyAppUpdate()" title="Atualizar App (v3.41)" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="refresh-cw" class="w-5 h-5"></i>
             <span id="update-dot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
           </button>
@@ -364,7 +364,7 @@
         <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md">
           <i data-lucide="wallet" class="w-6 h-6"></i>
         </div>
-        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.39</span></h1>
+        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.41</span></h1>
         <p class="text-xs text-slate-500 dark:text-slate-400">Digite seu código de acesso e senha para entrar na sua conta.</p>
       </div>
       <form id="auth-login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
@@ -485,7 +485,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '3.39';
+    const APP_VERSION = '3.41';
     const SESSION_STORAGE_KEY = 'financaspro_session_v31';
     let currentSessionUser = null;
     let genericModalReturnFn = null;
@@ -1318,13 +1318,28 @@
       const notifyRecurring = isRecurring && document.getElementById('tx-recurring-notify')?.checked;
       const notifyDays = notifyRecurring ? Number(document.getElementById('tx-recurring-notify-days')?.value || 30) : null;
       const recurringEndISO = isRecurring ? formatISODate(new Date(by, bm - 1 + (count - 1), bd)) : null;
-      for (let i = 0; i < count; i++) {
-        const iso = formatISODate(new Date(by, bm - 1 + i, bd)), label = isInstallment ? (description + ' (' + (i + 1) + '/' + count + ')') : description;
-        let otherShare = 0;
-        if (splitEnabled) { otherShare = splitMode === '50' ? perAmount / 2 : splitMode === 'percent' ? perAmount * (splitCustom / 100) : Math.min(perAmount, splitCustom); if (otherShare > 0) state.receivables.push({ id: 'rec-' + Date.now() + '-' + i, person: splitPerson, description: label, category: 'Rateio', amount: Number(otherShare.toFixed(2)), date: iso, received: false }); }
-        state.transactions.push({ id: 'tx-' + Date.now() + '-' + i, type: txModalType, description: label, amount: perAmount, userAmount: Number((perAmount - otherShare).toFixed(2)), date: iso, category: txModalType === 'transfer' ? 'Transferência' : category, subcategory, paymentMethod, accountId, cardId, destAccountId: txModalType === 'transfer' ? destAccountId : null, paid: i === 0 ? paid : false, isEstimated: isUnknown, recurringEndDate: recurringEndISO, recurringNotifyDays: notifyDays });
+      const executeSaveTx = () => {
+        for (let i = 0; i < count; i++) {
+          const iso = formatISODate(new Date(by, bm - 1 + i, bd)), label = isInstallment ? (description + ' (' + (i + 1) + '/' + count + ')') : description;
+          let otherShare = 0;
+          if (splitEnabled) { otherShare = splitMode === '50' ? perAmount / 2 : splitMode === 'percent' ? perAmount * (splitCustom / 100) : Math.min(perAmount, splitCustom); if (otherShare > 0) state.receivables.push({ id: 'rec-' + Date.now() + '-' + i, person: splitPerson, description: label, category: 'Rateio', amount: Number(otherShare.toFixed(2)), date: iso, received: false }); }
+          state.transactions.push({ id: 'tx-' + Date.now() + '-' + i, type: txModalType, description: label, amount: perAmount, userAmount: Number((perAmount - otherShare).toFixed(2)), date: iso, category: txModalType === 'transfer' ? 'Transferência' : category, subcategory, paymentMethod, accountId, cardId, destAccountId: txModalType === 'transfer' ? destAccountId : null, paid: i === 0 ? paid : false, isEstimated: isUnknown, recurringEndDate: recurringEndISO, recurringNotifyDays: notifyDays });
+        }
+        saveState(); closeModal('transaction-modal'); renderCurrentView(); showToast(count > 1 ? `${count} lançamentos criados!` : 'Lançamento salvo!');
+      };
+      const isDuplicateTx = (state.transactions || []).some(t =>
+        t.type === txModalType &&
+        (t.description || '').trim().toLowerCase() === description.toLowerCase() &&
+        Number(t.amount ?? 0).toFixed(2) === Number(perAmount).toFixed(2) &&
+        t.date === baseDate &&
+        (t.accountId || null) === accountId &&
+        (t.cardId || null) === cardId
+      );
+      if (isDuplicateTx) {
+        showConfirm('Possível lançamento duplicado', `Já existe um lançamento idêntico ("${description}" de ${formatBRLAlways(perAmount)} em ${formatDateBR(baseDate)}). Deseja duplicar mesmo?`, executeSaveTx);
+        return;
       }
-      saveState(); closeModal('transaction-modal'); renderCurrentView(); showToast(count > 1 ? `${count} lançamentos criados!` : 'Lançamento salvo!');
+      executeSaveTx();
     }
 
     function renderSearch(el) {
@@ -1486,9 +1501,28 @@
       document.getElementById('generic-modal').classList.remove('hidden');
     }
     function handleSaveReceivable(e) {
-      e.preventDefault(); const unknown = document.getElementById('rec-unknown')?.checked;
-      state.receivables.push({ id: `rec-${Date.now()}`, person: document.getElementById('rec-person').value.trim(), description: document.getElementById('rec-desc').value.trim(), category: document.getElementById('rec-category').value || 'Outros', amount: unknown ? 0 : Number(document.getElementById('rec-amount').value || 0), isEstimated: !!unknown, date: document.getElementById('rec-date').value, received: false });
-      saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Valor a receber adicionado!');
+      e.preventDefault();
+      const unknown = document.getElementById('rec-unknown')?.checked;
+      const person = document.getElementById('rec-person').value.trim();
+      const description = document.getElementById('rec-desc').value.trim();
+      const category = document.getElementById('rec-category').value || 'Outros';
+      const amount = unknown ? 0 : Number(document.getElementById('rec-amount').value || 0);
+      const date = document.getElementById('rec-date').value;
+      const doSave = () => {
+        state.receivables.push({ id: `rec-${Date.now()}`, person, description, category, amount, isEstimated: !!unknown, date, received: false });
+        saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Valor a receber adicionado!');
+      };
+      const dup = (state.receivables || []).some(r =>
+        (r.person || '').trim().toLowerCase() === person.toLowerCase() &&
+        (r.description || '').trim().toLowerCase() === description.toLowerCase() &&
+        Number(r.amount || 0).toFixed(2) === amount.toFixed(2) &&
+        r.date === date
+      );
+      if (dup) {
+        showConfirm('Possível duplicação em A Receber', `Já existe um registro idêntico ("${person} — ${description}" de ${formatBRLAlways(amount)} em ${formatDateBR(date)}). Deseja duplicar mesmo?`, doSave);
+        return;
+      }
+      doSave();
     }
     function openReceivableActionsModal(id) {
       genericModalReturnFn = null; const r = state.receivables.find(x => x.id === id); if (!r) return;
@@ -1512,9 +1546,28 @@
       document.getElementById('generic-modal').classList.remove('hidden');
     }
     function handleSavePayable(e) {
-      e.preventDefault(); const unknown = document.getElementById('payb-unknown')?.checked;
-      state.payables.push({ id: `pay-${Date.now()}`, person: document.getElementById('payb-person').value.trim(), description: document.getElementById('payb-desc').value.trim(), category: document.getElementById('payb-category').value || 'Outros', amount: unknown ? 0 : Number(document.getElementById('payb-amount').value || 0), isEstimated: !!unknown, date: document.getElementById('payb-date').value, paid: false });
-      saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Valor a pagar adicionado!');
+      e.preventDefault();
+      const unknown = document.getElementById('payb-unknown')?.checked;
+      const person = document.getElementById('payb-person').value.trim();
+      const description = document.getElementById('payb-desc').value.trim();
+      const category = document.getElementById('payb-category').value || 'Outros';
+      const amount = unknown ? 0 : Number(document.getElementById('payb-amount').value || 0);
+      const date = document.getElementById('payb-date').value;
+      const doSave = () => {
+        state.payables.push({ id: `pay-${Date.now()}`, person, description, category, amount, isEstimated: !!unknown, date, paid: false });
+        saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Valor a pagar adicionado!');
+      };
+      const dup = (state.payables || []).some(p =>
+        (p.person || '').trim().toLowerCase() === person.toLowerCase() &&
+        (p.description || '').trim().toLowerCase() === description.toLowerCase() &&
+        Number(p.amount || 0).toFixed(2) === amount.toFixed(2) &&
+        p.date === date
+      );
+      if (dup) {
+        showConfirm('Possível duplicação em A Pagar', `Já existe um registro idêntico ("${person} — ${description}" de ${formatBRLAlways(amount)} em ${formatDateBR(date)}). Deseja duplicar mesmo?`, doSave);
+        return;
+      }
+      doSave();
     }
     function openPayableActionsModal(id) {
       genericModalReturnFn = null; const p = state.payables.find(x => x.id === id); if (!p) return;
@@ -1602,10 +1655,23 @@
       document.getElementById('generic-modal').classList.remove('hidden');
     }
     function handleSaveAccount(e, id) {
-      e.preventDefault(); const data = { name: document.getElementById('acc-name').value.trim(), type: document.getElementById('acc-type').value, color: document.getElementById('acc-color').value, initialBalance: Number(document.getElementById('acc-balance').value || 0) };
-      if (id) { const idx = state.accounts.findIndex(a => a.id === id); if (idx >= 0) state.accounts[idx] = { ...state.accounts[idx], ...data }; }
-      else state.accounts.push({ id: `acc-${Date.now()}`, ...data });
-      saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Conta salva!');
+      e.preventDefault();
+      const data = { name: document.getElementById('acc-name').value.trim(), type: document.getElementById('acc-type').value, color: document.getElementById('acc-color').value, initialBalance: Number(document.getElementById('acc-balance').value || 0) };
+      const doSave = () => {
+        if (id) { const idx = state.accounts.findIndex(a => a.id === id); if (idx >= 0) state.accounts[idx] = { ...state.accounts[idx], ...data }; }
+        else state.accounts.push({ id: `acc-${Date.now()}`, ...data });
+        saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Conta salva!');
+      };
+      const dup = (state.accounts || []).some(a =>
+        a.id !== id &&
+        (a.name || '').trim().toLowerCase() === data.name.toLowerCase() &&
+        (a.type || 'Conta Corrente') === data.type
+      );
+      if (dup) {
+        showConfirm('Possível conta duplicada', `Já existe uma conta "${data.name} (${data.type})". Deseja duplicar mesmo?`, doSave);
+        return;
+      }
+      doSave();
     }
     function deleteAccount(id) { showConfirm('Excluir Conta', 'Deseja excluir esta conta?', () => { state.accounts = state.accounts.filter(a => a.id !== id); saveState(); renderCurrentView(); }); }
 
@@ -1798,24 +1864,65 @@
     function handleSaveCard(e, id) {
       e.preventDefault(); const cardType = document.getElementById('card-type').value, isDebit = cardType === 'Débito';
       const data = { name: document.getElementById('card-name').value.trim(), cardType, limit: isDebit ? 0 : Number(document.getElementById('card-limit').value || 0), color: document.getElementById('card-color').value, closingDay: isDebit ? null : Number(document.getElementById('card-closing').value || 1), dueDay: isDebit ? null : Number(document.getElementById('card-due').value || 10), linkedAccountId: document.getElementById('card-acc').value };
-      if (id) { const idx = state.cards.findIndex(x => x.id === id); if (idx >= 0) state.cards[idx] = { ...state.cards[idx], ...data }; }
-      else state.cards.push({ id: `card-${Date.now()}`, ...data });
-      saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Cartão salvo!');
+      const doSave = () => {
+        if (id) { const idx = state.cards.findIndex(x => x.id === id); if (idx >= 0) state.cards[idx] = { ...state.cards[idx], ...data }; }
+        else state.cards.push({ id: `card-${Date.now()}`, ...data });
+        saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Cartão salvo!');
+      };
+      const dup = (state.cards || []).some(c =>
+        c.id !== id &&
+        (c.name || '').trim().toLowerCase() === data.name.toLowerCase() &&
+        (c.linkedAccountId || '') === (data.linkedAccountId || '')
+      );
+      if (dup) {
+        showConfirm('Possível cartão duplicado', `Já existe um cartão "${data.name}" vinculado a este banco. Deseja duplicar mesmo?`, doSave);
+        return;
+      }
+      doSave();
     }
-    function deleteCard(id) { showConfirm('Excluir Cartão', 'Deseja excluir este cartão?', () => { state.cards = state.cards.filter(x => x.id !== id); saveState(); renderCurrentView(); }); }
-
-    function renderGoals(el) {
-      el.innerHTML = `<div class="space-y-5"><div class="flex items-center justify-between"><h3 class="text-lg font-bold">Metas Financeiras</h3><button onclick="openGoalModal()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">+ Nova Meta</button></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${state.goals.map(g => { const pct = g.target > 0 ? Math.min(100, Math.round((g.current / g.target) * 100)) : 0; return `<div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border space-y-3"><div class="flex justify-between"><h4 class="text-sm font-bold">${g.name}</h4><button onclick="deleteGoal('${g.id}')" class="text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div><p class="text-xl font-bold text-emerald-600">${formatBRL(g.current)} <span class="text-xs text-slate-500">de ${formatBRL(g.target)}</span></p><div class="w-full h-2 rounded-full bg-slate-100"><div class="h-full rounded-full bg-emerald-500" style="width:${pct}%"></div></div></div>`; }).join('')}</div></div>`;
+    function handleSaveGoal(e) {
+      e.preventDefault();
+      const name = document.getElementById('goal-name').value.trim();
+      const current = Number(document.getElementById('goal-current').value);
+      const target = Number(document.getElementById('goal-target').value);
+      const doSave = () => {
+        state.goals.push({ id: `g-${Date.now()}`, name, current, target, color: '#10b981', deposits: [] });
+        saveState(); closeModal('generic-modal'); renderCurrentView();
+      };
+      const dup = (state.goals || []).some(g => (g.name || '').trim().toLowerCase() === name.toLowerCase());
+      if (dup) {
+        showConfirm('Possível meta duplicada', `Já existe uma meta chamada "${name}". Deseja duplicar mesmo?`, doSave);
+        return;
+      }
+      doSave();
     }
-    function openGoalModal() { genericModalReturnFn = null; document.getElementById('generic-modal-title').textContent = 'Nova Meta'; document.getElementById('generic-modal-body').innerHTML = `<form onsubmit="handleSaveGoal(event)" class="space-y-4"><input type="text" id="goal-name" required placeholder="Nome" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border text-sm" /><div class="grid grid-cols-2 gap-3"><input type="number" step="0.01" id="goal-current" value="0" class="px-3 py-2.5 rounded-xl bg-slate-50 border text-sm" /><input type="number" step="0.01" id="goal-target" value="1000" required class="px-3 py-2.5 rounded-xl bg-slate-50 border text-sm" /></div><button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Salvar</button></form>`; document.getElementById('generic-modal').classList.remove('hidden'); }
-    function handleSaveGoal(e) { e.preventDefault(); state.goals.push({ id: `g-${Date.now()}`, name: document.getElementById('goal-name').value.trim(), current: Number(document.getElementById('goal-current').value), target: Number(document.getElementById('goal-target').value), color: '#10b981', deposits: [] }); saveState(); closeModal('generic-modal'); renderCurrentView(); }
     function deleteGoal(id) { state.goals = state.goals.filter(x => x.id !== id); saveState(); renderCurrentView(); }
 
     function renderInvestments(el) {
       el.innerHTML = `<div class="space-y-5"><div class="flex items-center justify-between"><h3 class="text-lg font-bold">Investimentos</h3><button onclick="openInvestmentModal()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">+ Novo Ativo</button></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${state.investments.map(i => `<div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border space-y-2"><div class="flex justify-between"><h4 class="text-sm font-bold">${i.name}</h4><button onclick="deleteInvestment('${i.id}')" class="text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div><p class="text-xs text-slate-500">${i.type}</p><p class="text-base font-bold text-indigo-600">${formatBRL(i.current)}</p></div>`).join('')}</div></div>`;
     }
     function openInvestmentModal() { genericModalReturnFn = null; document.getElementById('generic-modal-title').textContent = 'Novo Investimento'; document.getElementById('generic-modal-body').innerHTML = `<form onsubmit="handleSaveInvestment(event)" class="space-y-4"><input type="text" id="inv-name" required placeholder="Ativo" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border text-sm" /><input type="text" id="inv-type" value="Renda Fixa" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border text-sm" /><div class="grid grid-cols-2 gap-3"><input type="number" step="0.01" id="inv-invested" value="0" class="px-3 py-2.5 rounded-xl bg-slate-50 border text-sm" /><input type="number" step="0.01" id="inv-current" value="0" class="px-3 py-2.5 rounded-xl bg-slate-50 border text-sm" /></div><button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Salvar</button></form>`; document.getElementById('generic-modal').classList.remove('hidden'); }
-    function handleSaveInvestment(e) { e.preventDefault(); state.investments.push({ id: `inv-${Date.now()}`, name: document.getElementById('inv-name').value.trim(), type: document.getElementById('inv-type').value.trim(), invested: Number(document.getElementById('inv-invested').value), current: Number(document.getElementById('inv-current').value) }); saveState(); closeModal('generic-modal'); renderCurrentView(); }
+    function handleSaveInvestment(e) {
+      e.preventDefault();
+      const name = document.getElementById('inv-name').value.trim();
+      const type = document.getElementById('inv-type').value.trim();
+      const invested = Number(document.getElementById('inv-invested').value);
+      const current = Number(document.getElementById('inv-current').value);
+      const doSave = () => {
+        state.investments.push({ id: `inv-${Date.now()}`, name, type, invested, current });
+        saveState(); closeModal('generic-modal'); renderCurrentView();
+      };
+      const dup = (state.investments || []).some(i =>
+        (i.name || '').trim().toLowerCase() === name.toLowerCase() &&
+        (i.type || '').trim().toLowerCase() === type.toLowerCase()
+      );
+      if (dup) {
+        showConfirm('Possível investimento duplicado', `Já existe um ativo "${name} (${type})". Deseja duplicar mesmo?`, doSave);
+        return;
+      }
+      doSave();
+    }
+    function openGoalModal() { genericModalReturnFn = null; document.getElementById('generic-modal-title').textContent = 'Nova Meta'; document.getElementById('generic-modal-body').innerHTML = `<form onsubmit="handleSaveGoal(event)" class="space-y-4"><input type="text" id="goal-name" required placeholder="Nome" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border text-sm" /><div class="grid grid-cols-2 gap-3"><input type="number" step="0.01" id="goal-current" value="0" class="px-3 py-2.5 rounded-xl bg-slate-50 border text-sm" /><input type="number" step="0.01" id="goal-target" value="1000" required class="px-3 py-2.5 rounded-xl bg-slate-50 border text-sm" /></div><button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Salvar</button></form>`; document.getElementById('generic-modal').classList.remove('hidden'); }
     function deleteInvestment(id) { state.investments = state.investments.filter(x => x.id !== id); saveState(); renderCurrentView(); }
 
     function openCategoriesModal(type = activeCategoryType) {
