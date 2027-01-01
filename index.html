@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v3.57</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v3.58</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -78,7 +78,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.57</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.58</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
         </div>
       </div>
       <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1" id="desktop-nav"></nav>
@@ -103,7 +103,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.57 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.58 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
           </div>
         </div>
 
@@ -121,7 +121,7 @@
           <button onclick="switchTab('search')" title="Buscar despesas e receitas" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="search" class="w-5 h-5"></i>
           </button>
-          <button id="update-app-btn" onclick="applyAppUpdate()" title="Atualizar App (v3.57)" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+          <button id="update-app-btn" onclick="applyAppUpdate()" title="Atualizar App (v3.58)" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="refresh-cw" class="w-5 h-5"></i>
             <span id="update-dot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
           </button>
@@ -384,7 +384,7 @@
         <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md">
           <i data-lucide="wallet" class="w-6 h-6"></i>
         </div>
-        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.57</span></h1>
+        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.58</span></h1>
         <p class="text-xs text-slate-500 dark:text-slate-400">Digite seu código de acesso e senha para entrar na sua conta.</p>
       </div>
       <form id="auth-login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
@@ -505,7 +505,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '3.57';
+    const APP_VERSION = '3.58';
     const SESSION_STORAGE_KEY = 'financaspro_session_v31';
     let currentSessionUser = null;
     let genericModalReturnFn = null;
@@ -2034,12 +2034,31 @@
             const targetDueDay = selectedCard && selectedCard.dueDay && selectedCard.cardType !== 'Débito'
               ? Number(selectedCard.dueDay)
               : null;
+            const receivedByDesc = new Map();
+            const siblingDates = new Set();
+            const siblingOldBases = new Set();
+            siblings.forEach(sib => {
+              siblingDates.add(sib.date);
+              siblingOldBases.add(normalizeText(stripInstallmentSuffix(sib.description)));
+            });
+            // Guarda status de recebimento e remove rateios antigos ligados a qualquer parcela deste grupo
+            state.receivables = (state.receivables || []).filter(r => {
+              const isRateio = r.category === 'Rateio' || normalizeText(r.category).includes('rateio');
+              if (!isRateio) return true;
+              const rBase = normalizeText(stripInstallmentSuffix(r.description));
+              const matchesGroup = siblingOldBases.has(rBase) && (siblingDates.has(r.date) || r.installmentGroupId === groupId);
+              if (matchesGroup) {
+                receivedByDesc.set(normalizeText(r.description), !!r.received);
+                receivedByDesc.set(r.date, !!r.received);
+                return false;
+              }
+              return true;
+            });
+
+            const syncStamp = Date.now();
             siblings.forEach((sib, sibIdx) => {
               const sibInfo = parseInstallmentInfo(sib.description);
-              const sibLabel = sibInfo ? `${baseCleanDesc} (${sibInfo.current}/${sibInfo.total})` : baseCleanDesc;
-              const sibOldBase = normalizeText(stripInstallmentSuffix(sib.description));
-              const oldSibDate = sib.date;
-              const oldSibDescNorm = normalizeText(sib.description);
+              const sibLabel = sibInfo ? `${baseCleanDesc} (${sibInfo.current}/${sibInfo.total})` : `${baseCleanDesc} (${sibIdx + 1}/${siblings.length})`;
               const sibNewDate = (() => {
                 if (!targetDueDay) return sib.date;
                 const [sy, sm] = String(sib.date || baseDate).split('-').map(Number);
@@ -2061,23 +2080,19 @@
               sib.isEstimated = isUnknown;
               sib.splitPerson = splitEnabled ? splitPerson : '';
               sib.installmentGroupId = groupId;
-              // Sincroniza rateio em A Receber da parcela (cria 1 registro por parcela, ex.: 1/3, 2/3, 3/3)
-              const recIdx = (state.receivables || []).findIndex(r => {
-                if (r.category !== 'Rateio' && !normalizeText(r.category).includes('rateio')) return false;
-                const rDescNorm = normalizeText(r.description);
-                const rBaseNorm = normalizeText(stripInstallmentSuffix(r.description));
-                if (rDescNorm === oldSibDescNorm || rDescNorm === normalizeText(sibLabel)) return true;
-                return (r.date === oldSibDate || r.date === sib.date) && rBaseNorm === sibOldBase && !parseInstallmentInfo(r.description);
-              });
+              // Cria sempre 1 registro independente em A Receber para cada parcela (ex.: 1/3, 2/3, 3/3)
               if (splitEnabled && otherShare > 0) {
-                if (recIdx >= 0) {
-                  const rec = state.receivables[recIdx];
-                  rec.person = splitPerson; rec.description = sibLabel; rec.amount = Number(otherShare.toFixed(2)); rec.date = sib.date;
-                } else {
-                  state.receivables.push({ id: `rec-${Date.now()}-${sibIdx}-${Math.floor(Math.random() * 10000)}`, person: splitPerson, description: sibLabel, category: 'Rateio', amount: Number(otherShare.toFixed(2)), date: sib.date, received: false });
-                }
-              } else if (recIdx >= 0) {
-                state.receivables.splice(recIdx, 1);
+                const wasReceived = receivedByDesc.get(normalizeText(sibLabel)) || receivedByDesc.get(sibNewDate) || false;
+                state.receivables.push({
+                  id: `rec-${syncStamp}-${sibIdx}-${Math.floor(Math.random() * 10000)}`,
+                  person: splitPerson,
+                  description: sibLabel,
+                  category: 'Rateio',
+                  amount: Number(otherShare.toFixed(2)),
+                  date: sibNewDate,
+                  received: wasReceived,
+                  installmentGroupId: groupId
+                });
               }
             });
             saveState(); closeModal('transaction-modal'); renderCurrentView(); showToast(`${siblings.length} parcelas atualizadas!`);
