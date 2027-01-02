@@ -586,7 +586,14 @@
       return result.length ? result : [tx];
     }
     function formatAccountLabel(acc) { return acc ? `${acc.name} (${acc.type || 'Conta Corrente'})` : 'Conta'; }
-    function formatCardLabel(card) { return card ? `${card.name} (${card.cardType || 'Crédito'})` : 'Cartão'; }
+    function formatCardLabel(card) {
+      if (!card) return 'Cartão';
+      const acc = card.linkedAccountId && state && Array.isArray(state.accounts)
+        ? state.accounts.find(a => a.id === card.linkedAccountId)
+        : null;
+      const accType = acc && acc.type ? ` • ${acc.type}` : '';
+      return `${card.name} (${card.cardType || 'Crédito'}${accType})`;
+    }
     function getTxSourceLabel(tx) {
       if (tx.cardId) { const c = (state.cards || []).find(x => x.id === tx.cardId); return c ? formatCardLabel(c) : 'Cartão'; }
       if (tx.accountId) { const a = (state.accounts || []).find(x => x.id === tx.accountId); return a ? formatAccountLabel(a) : 'Conta'; }
