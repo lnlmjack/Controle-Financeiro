@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>FinançasPro — Controle Financeiro Pessoal v3.67</title>
+  <title>FinançasPro — Controle Financeiro Pessoal v3.68</title>
   <!-- Fonte Plus Jakarta Sans + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -78,7 +78,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight leading-none">FinançasPro</h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.67</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gestão Pessoal • <span class="font-semibold text-indigo-600 dark:text-indigo-400">v3.68</span> • <span id="sync-status-desktop" class="font-semibold text-amber-500">Conectando...</span></p>
         </div>
       </div>
       <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1" id="desktop-nav"></nav>
@@ -103,7 +103,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="page-title" class="text-sm sm:text-lg font-bold truncate">Visão Geral</h2>
-            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.67 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
+            <p class="lg:hidden text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 leading-none">v3.68 • <span id="sync-status-mobile" class="text-amber-500">Conectando...</span></p>
           </div>
         </div>
 
@@ -121,7 +121,7 @@
           <button onclick="switchTab('search')" title="Buscar despesas e receitas" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="search" class="w-5 h-5"></i>
           </button>
-          <button id="update-app-btn" onclick="applyAppUpdate()" title="Atualizar App (v3.67)" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+          <button id="update-app-btn" onclick="applyAppUpdate()" title="Atualizar App (v3.68)" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
             <i data-lucide="refresh-cw" class="w-5 h-5"></i>
             <span id="update-dot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
           </button>
@@ -418,7 +418,7 @@
         <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md">
           <i data-lucide="wallet" class="w-6 h-6"></i>
         </div>
-        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.67</span></h1>
+        <h1 class="text-xl font-bold tracking-tight">FinançasPro <span class="text-indigo-600 dark:text-indigo-400">v3.68</span></h1>
         <p class="text-xs text-slate-500 dark:text-slate-400">Digite seu código de acesso e senha para entrar na sua conta.</p>
       </div>
       <form id="auth-login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
@@ -539,7 +539,7 @@
   </script>
 
   <script>
-    const APP_VERSION = '3.67';
+    const APP_VERSION = '3.68';
     const SESSION_STORAGE_KEY = 'financaspro_session_v31';
     let currentSessionUser = null;
     let genericModalReturnFn = null;
@@ -1853,7 +1853,7 @@
         <div><label class="block text-xs font-semibold text-slate-500 mb-1">Pessoa</label><input type="text" id="rec-person" list="dl-rec-person" autocomplete="off" value="${rec ? (rec.person || '').replace(/"/g, '&quot;') : ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
         <div><label class="block text-xs font-semibold text-slate-500 mb-1">Descrição</label><input type="text" id="rec-desc" list="dl-rec-desc" autocomplete="off" value="${rec ? (rec.description || '').replace(/"/g, '&quot;') : ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
         <label class="flex items-center gap-2 text-xs font-semibold text-amber-700 cursor-pointer"><input type="checkbox" id="rec-unknown" ${rec?.isEstimated ? 'checked' : ''} onchange="document.getElementById('rec-val-wrap').classList.toggle('hidden', this.checked)" class="w-4 h-4 accent-amber-600 rounded" /><span>Ainda não sei o valor (definir depois)</span></label>
-        <div id="rec-val-wrap" class="${rec?.isEstimated ? 'hidden' : ''}"><label class="block text-xs font-semibold text-slate-500 mb-1">Valor (R$)</label><input type="number" step="0.01" min="0" id="rec-amount" value="${rec ? Number(rec.amount || 0).toFixed(2) : ''}" placeholder="0,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" /></div>
+        <div id="rec-val-wrap" class="${rec?.isEstimated ? 'hidden' : ''}"><label class="block text-xs font-semibold text-slate-500 mb-1">Valor (R$)</label><input type="number" step="0.01" min="0" id="rec-amount" oninput="updateSimpleRepeatPreview('rec')" value="${rec ? Number(rec.amount || 0).toFixed(2) : ''}" placeholder="0,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" /></div>
         <div><label class="block text-xs font-semibold text-slate-500 mb-1">Conta de destino (onde vai entrar o valor)</label><select id="rec-account" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">${accOpts}</select></div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -1865,9 +1865,57 @@
           </div>
           <div><label class="block text-xs font-semibold text-slate-500 mb-1">Data</label><input type="date" id="rec-date" value="${rec?.date || formatISODate(globalFocusDate)}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
         </div>
+        ${!rec ? `<div class="space-y-3 pt-1">
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60">
+              <input type="checkbox" id="rec-recurring" onchange="toggleSimpleRepeat('rec', 'recurring')" class="w-4 h-4 accent-indigo-600 rounded" />
+              <div><span class="text-xs font-bold block">Fixo Mensal</span><span class="text-[10px] text-slate-500">12 meses ou período</span></div>
+            </label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-blue-50/40 dark:bg-blue-950/20 cursor-pointer">
+              <input type="checkbox" id="rec-installment" onchange="toggleSimpleRepeat('rec', 'installment')" class="w-4 h-4 accent-blue-600 rounded" />
+              <div><span class="text-xs font-bold block text-blue-700 dark:text-blue-300">Parcelado</span><span class="text-[10px] text-slate-500">2x até 48x</span></div>
+            </label>
+          </div>
+          <div id="rec-recurring-box" class="hidden p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Repetir por:</label><select id="rec-recurring-mode" onchange="document.getElementById('rec-recurring-end-wrap').classList.toggle('hidden', this.value !== 'custom')" class="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold"><option value="12">12 meses (padrão)</option><option value="custom">Até uma data final</option></select></div>
+              <div id="rec-recurring-end-wrap" class="hidden"><label class="block text-[11px] font-semibold text-slate-500 mb-1">Data final:</label><input type="date" id="rec-recurring-end" class="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" /></div>
+            </div>
+          </div>
+          <div id="rec-installment-box" class="hidden p-3.5 rounded-xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900 space-y-2.5">
+            <div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-blue-700 dark:text-blue-300">Parcelamento</span><span id="rec-installment-preview" class="text-[11px] font-bold text-blue-600 dark:text-blue-400"></span></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Nº de parcelas (2 a 48)</label><input type="number" id="rec-installments" min="2" max="48" value="2" oninput="updateSimpleRepeatPreview('rec')" class="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-800 text-xs font-bold" /></div>
+              <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">O valor digitado é:</label><select id="rec-installment-mode" onchange="updateSimpleRepeatPreview('rec')" class="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-800 text-xs font-semibold"><option value="per_installment" selected>Valor da Parcela</option><option value="total">Valor Total (divide)</option></select></div>
+            </div>
+          </div>
+        </div>` : ''}
         <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 text-white font-semibold text-sm">${rec ? 'Salvar Alterações' : 'Salvar'}</button>
       </form>`;
       document.getElementById('generic-modal').classList.remove('hidden');
+    }
+
+    function toggleSimpleRepeat(prefix, which) {
+      const recChk = document.getElementById(`${prefix}-recurring`);
+      const instChk = document.getElementById(`${prefix}-installment`);
+      const recBox = document.getElementById(`${prefix}-recurring-box`);
+      const instBox = document.getElementById(`${prefix}-installment-box`);
+      if (which === 'recurring' && recChk?.checked && instChk) instChk.checked = false;
+      if (which === 'installment' && instChk?.checked && recChk) recChk.checked = false;
+      if (recBox) recBox.classList.toggle('hidden', !recChk?.checked);
+      if (instBox) instBox.classList.toggle('hidden', !instChk?.checked);
+      if (instChk?.checked) updateSimpleRepeatPreview(prefix);
+    }
+
+    function updateSimpleRepeatPreview(prefix) {
+      const el = document.getElementById(`${prefix}-installment-preview`);
+      if (!el) return;
+      const amt = Number(document.getElementById(`${prefix}-amount`)?.value || 0);
+      const n = Math.max(2, Math.min(48, Number(document.getElementById(`${prefix}-installments`)?.value || 2)));
+      const mode = document.getElementById(`${prefix}-installment-mode`)?.value || 'per_installment';
+      const per = mode === 'total' ? amt / n : amt;
+      const tot = mode === 'total' ? amt : amt * n;
+      el.textContent = `${n}x de ${formatBRLAlways(per)} (Total: ${formatBRLAlways(tot)})`;
     }
 
     function openEditReceivableModal(id) {
@@ -1903,8 +1951,30 @@
         saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Valor a receber atualizado!');
         return;
       }
-      state.receivables.push({ id: `rec-${Date.now()}`, person, description, category, accountId, amount, isEstimated: !!unknown, date, received: false });
-      saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Valor a receber adicionado!');
+      const isRecurring = !!document.getElementById('rec-recurring')?.checked;
+      const isInstallment = !!document.getElementById('rec-installment')?.checked;
+      const [by, bm, bd] = date.split('-').map(Number);
+      let count = 1, perAmount = amount;
+      if (isInstallment) {
+        count = Math.max(2, Math.min(48, Number(document.getElementById('rec-installments')?.value || 2)));
+        const mode = document.getElementById('rec-installment-mode')?.value || 'per_installment';
+        perAmount = unknown ? 0 : (mode === 'total' ? Number((amount / count).toFixed(2)) : amount);
+      } else if (isRecurring) {
+        const rMode = document.getElementById('rec-recurring-mode')?.value || '12';
+        const rEnd = document.getElementById('rec-recurring-end')?.value || '';
+        if (rMode === 'custom' && rEnd && rEnd >= date) {
+          const [ey, em] = rEnd.split('-').map(Number);
+          count = Math.max(1, (ey - by) * 12 + (em - bm) + 1);
+        } else { count = 12; }
+      }
+      const stamp = Date.now();
+      const groupId = isInstallment ? `recgrp-${stamp}` : null;
+      for (let i = 0; i < count; i++) {
+        const iso = formatISODate(new Date(by, bm - 1 + i, bd));
+        const label = isInstallment ? `${description} (${i + 1}/${count})` : description;
+        state.receivables.push({ id: `rec-${stamp}-${i}-${Math.floor(Math.random() * 10000)}`, person, description: label, category, accountId, amount: perAmount, isEstimated: !!unknown, date: iso, received: false, installmentGroupId: groupId });
+      }
+      saveState(); closeModal('generic-modal'); renderCurrentView(); showToast(count > 1 ? `${count} lançamentos a receber criados!` : 'Valor a receber adicionado!');
     }
 
     function renderPayables(el) {
@@ -1930,7 +2000,7 @@
         <div><label class="block text-xs font-semibold text-slate-500 mb-1">Pessoa / Credor</label><input type="text" id="payb-person" list="dl-payb-person" autocomplete="off" value="${payb ? (payb.person || '').replace(/"/g, '&quot;') : ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
         <div><label class="block text-xs font-semibold text-slate-500 mb-1">Descrição</label><input type="text" id="payb-desc" list="dl-payb-desc" autocomplete="off" value="${payb ? (payb.description || '').replace(/"/g, '&quot;') : ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
         <label class="flex items-center gap-2 text-xs font-semibold text-amber-700 cursor-pointer"><input type="checkbox" id="payb-unknown" ${payb?.isEstimated ? 'checked' : ''} onchange="document.getElementById('payb-val-wrap').classList.toggle('hidden', this.checked)" class="w-4 h-4 accent-amber-600 rounded" /><span>Ainda não sei o valor (definir depois)</span></label>
-        <div id="payb-val-wrap" class="${payb?.isEstimated ? 'hidden' : ''}"><label class="block text-xs font-semibold text-slate-500 mb-1">Valor (R$)</label><input type="number" step="0.01" min="0" id="payb-amount" value="${payb ? Number(payb.amount || 0).toFixed(2) : ''}" placeholder="0,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" /></div>
+        <div id="payb-val-wrap" class="${payb?.isEstimated ? 'hidden' : ''}"><label class="block text-xs font-semibold text-slate-500 mb-1">Valor (R$)</label><input type="number" step="0.01" min="0" id="payb-amount" oninput="updateSimpleRepeatPreview('payb')" value="${payb ? Number(payb.amount || 0).toFixed(2) : ''}" placeholder="0,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" /></div>
         <div><label class="block text-xs font-semibold text-slate-500 mb-1">Conta de origem (de onde saiu o valor)</label><select id="payb-account" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">${accOpts}</select></div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -1942,6 +2012,31 @@
           </div>
           <div><label class="block text-xs font-semibold text-slate-500 mb-1">Data</label><input type="date" id="payb-date" value="${payb?.date || formatISODate(globalFocusDate)}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
         </div>
+        ${!payb ? `<div class="space-y-3 pt-1">
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60">
+              <input type="checkbox" id="payb-recurring" onchange="toggleSimpleRepeat('payb', 'recurring')" class="w-4 h-4 accent-indigo-600 rounded" />
+              <div><span class="text-xs font-bold block">Fixo Mensal</span><span class="text-[10px] text-slate-500">12 meses ou período</span></div>
+            </label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-rose-200 dark:border-rose-900/70 bg-rose-50/40 dark:bg-rose-950/20 cursor-pointer">
+              <input type="checkbox" id="payb-installment" onchange="toggleSimpleRepeat('payb', 'installment')" class="w-4 h-4 accent-rose-600 rounded" />
+              <div><span class="text-xs font-bold block text-rose-700 dark:text-rose-300">Parcelado</span><span class="text-[10px] text-slate-500">2x até 48x</span></div>
+            </label>
+          </div>
+          <div id="payb-recurring-box" class="hidden p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Repetir por:</label><select id="payb-recurring-mode" onchange="document.getElementById('payb-recurring-end-wrap').classList.toggle('hidden', this.value !== 'custom')" class="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold"><option value="12">12 meses (padrão)</option><option value="custom">Até uma data final</option></select></div>
+              <div id="payb-recurring-end-wrap" class="hidden"><label class="block text-[11px] font-semibold text-slate-500 mb-1">Data final:</label><input type="date" id="payb-recurring-end" class="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" /></div>
+            </div>
+          </div>
+          <div id="payb-installment-box" class="hidden p-3.5 rounded-xl bg-rose-50/60 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 space-y-2.5">
+            <div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-rose-700 dark:text-rose-300">Parcelamento</span><span id="payb-installment-preview" class="text-[11px] font-bold text-rose-600 dark:text-rose-400"></span></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Nº de parcelas (2 a 48)</label><input type="number" id="payb-installments" min="2" max="48" value="2" oninput="updateSimpleRepeatPreview('payb')" class="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 text-xs font-bold" /></div>
+              <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">O valor digitado é:</label><select id="payb-installment-mode" onchange="updateSimpleRepeatPreview('payb')" class="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 text-xs font-semibold"><option value="per_installment" selected>Valor da Parcela</option><option value="total">Valor Total (divide)</option></select></div>
+            </div>
+          </div>
+        </div>` : ''}
         <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-semibold text-sm">${payb ? 'Salvar Alterações' : 'Salvar'}</button>
       </form>`;
       document.getElementById('generic-modal').classList.remove('hidden');
@@ -1962,8 +2057,30 @@
         saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Valor a pagar atualizado!');
         return;
       }
-      state.payables.push({ id: `pay-${Date.now()}`, person, description, category, accountId, amount, isEstimated: !!unknown, date, paid: false });
-      saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Valor a pagar adicionado!');
+      const isRecurring = !!document.getElementById('payb-recurring')?.checked;
+      const isInstallment = !!document.getElementById('payb-installment')?.checked;
+      const [by, bm, bd] = date.split('-').map(Number);
+      let count = 1, perAmount = amount;
+      if (isInstallment) {
+        count = Math.max(2, Math.min(48, Number(document.getElementById('payb-installments')?.value || 2)));
+        const mode = document.getElementById('payb-installment-mode')?.value || 'per_installment';
+        perAmount = unknown ? 0 : (mode === 'total' ? Number((amount / count).toFixed(2)) : amount);
+      } else if (isRecurring) {
+        const rMode = document.getElementById('payb-recurring-mode')?.value || '12';
+        const rEnd = document.getElementById('payb-recurring-end')?.value || '';
+        if (rMode === 'custom' && rEnd && rEnd >= date) {
+          const [ey, em] = rEnd.split('-').map(Number);
+          count = Math.max(1, (ey - by) * 12 + (em - bm) + 1);
+        } else { count = 12; }
+      }
+      const stamp = Date.now();
+      const groupId = isInstallment ? `paygrp-${stamp}` : null;
+      for (let i = 0; i < count; i++) {
+        const iso = formatISODate(new Date(by, bm - 1 + i, bd));
+        const label = isInstallment ? `${description} (${i + 1}/${count})` : description;
+        state.payables.push({ id: `pay-${stamp}-${i}-${Math.floor(Math.random() * 10000)}`, person, description: label, category, accountId, amount: perAmount, isEstimated: !!unknown, date: iso, paid: false, installmentGroupId: groupId });
+      }
+      saveState(); closeModal('generic-modal'); renderCurrentView(); showToast(count > 1 ? `${count} lançamentos a pagar criados!` : 'Valor a pagar adicionado!');
     }
 
     function getAccountBalance(accId) {
