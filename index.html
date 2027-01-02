@@ -167,16 +167,6 @@
     </div>
   </div>
 
-  <!-- Datalists de autocompletar isolados por caixa -->
-  <datalist id="dl-tx-description"></datalist>
-  <datalist id="dl-tx-subcategory"></datalist>
-  <datalist id="dl-split-person"></datalist>
-  <datalist id="dl-rec-person"></datalist>
-  <datalist id="dl-rec-desc"></datalist>
-  <datalist id="dl-payb-person"></datalist>
-  <datalist id="dl-payb-desc"></datalist>
-  <datalist id="dl-inv-type"></datalist>
-
   <!-- Modal: Novo Lançamento / Editar Lançamento -->
   <div id="transaction-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
     <div class="bg-white dark:bg-slate-900 w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92vh] flex flex-col">
@@ -217,7 +207,7 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Descrição</label>
-          <input type="text" id="tx-description" list="dl-tx-description" autocomplete="off" required placeholder="Ex.: Geladeira, Conta de Luz, Salário..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input type="text" id="tx-description" autocomplete="off" required placeholder="Ex.: Geladeira, Conta de Luz, Salário..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div id="tx-account-section" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -242,7 +232,7 @@
         <div id="tx-extra-meta" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Subcategoria (opcional)</label>
-            <input type="text" id="tx-subcategory" list="dl-tx-subcategory" autocomplete="off" placeholder="Ex.: Delivery, Combustível, Energia..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input type="text" id="tx-subcategory" autocomplete="off" placeholder="Ex.: Delivery, Combustível, Energia..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div id="tx-method-wrapper">
             <label id="tx-method-label" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Forma de Pagamento</label>
@@ -357,7 +347,7 @@
           </label>
           <div id="tx-split-fields" class="hidden px-3.5 pb-4 pt-1 space-y-3 border-t border-amber-200/70 dark:border-amber-900/50">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div><label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Nome da pessoa</label><input type="text" id="tx-split-person" list="dl-split-person" autocomplete="off" placeholder="Ex.: Lucas, Maria..." class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800 text-sm" /></div>
+              <div><label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Nome da pessoa</label><input type="text" id="tx-split-person" autocomplete="off" placeholder="Ex.: Lucas, Maria..." class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800 text-sm" /></div>
               <div>
                 <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Como dividir?</label>
                 <select id="tx-split-mode" onchange="updateSplitPreview()" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800 text-sm">
@@ -675,34 +665,7 @@
       } catch (_) { window.location.reload(); }
     }
 
-    function populateDatalist(id, values) {
-      const dl = document.getElementById(id);
-      if (!dl) return;
-      const seen = new Set();
-      const unique = [];
-      (values || []).forEach(v => {
-        const raw = String(v || '').trim();
-        if (!raw) return;
-        const key = normalizeText(raw);
-        if (!seen.has(key)) { seen.add(key); unique.push(raw); }
-      });
-      dl.innerHTML = unique.map(v => `<option value="${v.replace(/"/g, '&quot;')}"></option>`).join('');
-    }
-    function refreshAutocompleteLists() {
-      if (!state) return;
-      const txs = state.transactions || [];
-      const recs = state.receivables || [];
-      const pays = state.payables || [];
-      const invs = state.investments || [];
-      populateDatalist('dl-tx-description', txs.map(t => stripInstallmentSuffix(t.description)));
-      populateDatalist('dl-tx-subcategory', txs.map(t => t.subcategory));
-      populateDatalist('dl-split-person', [...txs.map(t => t.splitPerson), ...recs.filter(r => r.category === 'Rateio').map(r => r.person)]);
-      populateDatalist('dl-rec-person', recs.map(r => r.person));
-      populateDatalist('dl-rec-desc', recs.map(r => stripInstallmentSuffix(r.description)));
-      populateDatalist('dl-payb-person', pays.map(p => p.person));
-      populateDatalist('dl-payb-desc', pays.map(p => stripInstallmentSuffix(p.description)));
-      populateDatalist('dl-inv-type', invs.map(i => i.type));
-    }
+    function refreshAutocompleteLists() {}
 
     function normalizeState(s) {
       if (!s || typeof s !== 'object') return buildSeedData();
@@ -746,10 +709,10 @@
       };
     }
 
-    function loadState() { state = !state ? normalizeState(buildSeedData()) : normalizeState(state); refreshAutocompleteLists(); }
-    function saveState() { refreshAutocompleteLists(); if (typeof window.__saveCloudState === 'function') window.__saveCloudState(state); }
-    window.__applyRemoteState = function(remote) { state = normalizeState(remote); refreshAutocompleteLists(); applyTheme(); updateHeaderMonth(); renderNavigation(); renderCurrentView(); safeCreateIcons(); };
-    window.__seedCloudIfEmpty = function() { if (!state) state = buildSeedData(); refreshAutocompleteLists(); saveState(); };
+    function loadState() { state = !state ? normalizeState(buildSeedData()) : normalizeState(state); }
+    function saveState() { if (typeof window.__saveCloudState === 'function') window.__saveCloudState(state); }
+    window.__applyRemoteState = function(remote) { state = normalizeState(remote); applyTheme(); updateHeaderMonth(); renderNavigation(); renderCurrentView(); safeCreateIcons(); };
+    window.__seedCloudIfEmpty = function() { if (!state) state = buildSeedData(); saveState(); };
 
     function applyTheme() {
       const html = document.documentElement, isDark = state.settings && state.settings.theme === 'dark';
@@ -1360,7 +1323,6 @@
 
     function openTransactionModal() {
       if (!state) loadState();
-      refreshAutocompleteLists();
       document.getElementById('tx-form')?.reset();
       document.getElementById('tx-id').value = '';
       document.getElementById('tx-edit-scope-box')?.classList.add('hidden');
@@ -1383,7 +1345,6 @@
     }
     function openEditTransactionModal(id) {
       if (!state) loadState();
-      refreshAutocompleteLists();
       const tx = (state.transactions || []).find(t => t.id === id);
       if (!tx) return;
       closeModal('generic-modal');
@@ -1840,7 +1801,6 @@
 
     function openReceivableModal(editId = null) {
       genericModalReturnFn = null;
-      refreshAutocompleteLists();
       const rec = editId ? (state.receivables || []).find(x => x.id === editId) : null;
       const recCats = getCategories('receivable');
       const accOpts = `<option value="" ${!rec?.accountId ? 'selected' : ''}>💵 Dinheiro (não altera saldo de banco)</option>` +
@@ -1850,8 +1810,8 @@
         }).join('');
       document.getElementById('generic-modal-title').textContent = rec ? 'Editar Valor a Receber' : 'Novo Valor a Receber';
       document.getElementById('generic-modal-body').innerHTML = `<form onsubmit="handleSaveReceivable(event, '${rec ? rec.id : ''}')" class="space-y-4">
-        <div><label class="block text-xs font-semibold text-slate-500 mb-1">Pessoa</label><input type="text" id="rec-person" list="dl-rec-person" autocomplete="off" value="${rec ? (rec.person || '').replace(/"/g, '&quot;') : ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
-        <div><label class="block text-xs font-semibold text-slate-500 mb-1">Descrição</label><input type="text" id="rec-desc" list="dl-rec-desc" autocomplete="off" value="${rec ? (rec.description || '').replace(/"/g, '&quot;') : ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
+        <div><label class="block text-xs font-semibold text-slate-500 mb-1">Pessoa</label><input type="text" id="rec-person" autocomplete="off" value="${rec ? (rec.person || '').replace(/"/g, '&quot;') : ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
+        <div><label class="block text-xs font-semibold text-slate-500 mb-1">Descrição</label><input type="text" id="rec-desc" autocomplete="off" value="${rec ? (rec.description || '').replace(/"/g, '&quot;') : ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
         <label class="flex items-center gap-2 text-xs font-semibold text-amber-700 cursor-pointer"><input type="checkbox" id="rec-unknown" ${rec?.isEstimated ? 'checked' : ''} onchange="document.getElementById('rec-val-wrap').classList.toggle('hidden', this.checked)" class="w-4 h-4 accent-amber-600 rounded" /><span>Ainda não sei o valor (definir depois)</span></label>
         <div id="rec-val-wrap" class="${rec?.isEstimated ? 'hidden' : ''}"><label class="block text-xs font-semibold text-slate-500 mb-1">Valor (R$)</label><input type="number" step="0.01" min="0" id="rec-amount" oninput="updateSimpleRepeatPreview('rec')" value="${rec ? Number(rec.amount || 0).toFixed(2) : ''}" placeholder="0,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" /></div>
         <div><label class="block text-xs font-semibold text-slate-500 mb-1">Conta de destino (onde vai entrar o valor)</label><select id="rec-account" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">${accOpts}</select></div>
@@ -1987,7 +1947,6 @@
 
     function openPayableModal(editId = null) {
       genericModalReturnFn = null;
-      refreshAutocompleteLists();
       const payb = editId ? (state.payables || []).find(x => x.id === editId) : null;
       const payCats = getCategories('payable');
       const accOpts = `<option value="" ${!payb?.accountId ? 'selected' : ''}>💵 Dinheiro (não altera saldo de banco)</option>` +
@@ -1997,8 +1956,8 @@
         }).join('');
       document.getElementById('generic-modal-title').textContent = payb ? 'Editar Valor a Pagar' : 'Novo Valor a Pagar';
       document.getElementById('generic-modal-body').innerHTML = `<form onsubmit="handleSavePayable(event, '${payb ? payb.id : ''}')" class="space-y-4">
-        <div><label class="block text-xs font-semibold text-slate-500 mb-1">Pessoa / Credor</label><input type="text" id="payb-person" list="dl-payb-person" autocomplete="off" value="${payb ? (payb.person || '').replace(/"/g, '&quot;') : ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
-        <div><label class="block text-xs font-semibold text-slate-500 mb-1">Descrição</label><input type="text" id="payb-desc" list="dl-payb-desc" autocomplete="off" value="${payb ? (payb.description || '').replace(/"/g, '&quot;') : ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
+        <div><label class="block text-xs font-semibold text-slate-500 mb-1">Pessoa / Credor</label><input type="text" id="payb-person" autocomplete="off" value="${payb ? (payb.person || '').replace(/"/g, '&quot;') : ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
+        <div><label class="block text-xs font-semibold text-slate-500 mb-1">Descrição</label><input type="text" id="payb-desc" autocomplete="off" value="${payb ? (payb.description || '').replace(/"/g, '&quot;') : ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
         <label class="flex items-center gap-2 text-xs font-semibold text-amber-700 cursor-pointer"><input type="checkbox" id="payb-unknown" ${payb?.isEstimated ? 'checked' : ''} onchange="document.getElementById('payb-val-wrap').classList.toggle('hidden', this.checked)" class="w-4 h-4 accent-amber-600 rounded" /><span>Ainda não sei o valor (definir depois)</span></label>
         <div id="payb-val-wrap" class="${payb?.isEstimated ? 'hidden' : ''}"><label class="block text-xs font-semibold text-slate-500 mb-1">Valor (R$)</label><input type="number" step="0.01" min="0" id="payb-amount" oninput="updateSimpleRepeatPreview('payb')" value="${payb ? Number(payb.amount || 0).toFixed(2) : ''}" placeholder="0,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" /></div>
         <div><label class="block text-xs font-semibold text-slate-500 mb-1">Conta de origem (de onde saiu o valor)</label><select id="payb-account" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">${accOpts}</select></div>
@@ -2165,7 +2124,6 @@
       else { amt.setAttribute('required', 'required'); amt.setAttribute('min', '0.01'); }
     }
 
-    // Ordenação personalizada de Contas e Cartões no seletor
     function getOrderedSources(filter = 'all') {
       const accs = (state.accounts || []).map(a => ({ key: `acc:${a.id}`, kind: 'account', label: `🏦 ${formatAccountLabel(a)}` }));
       const cards = (state.cards || []).map(c => ({ key: `card:${c.id}`, kind: 'card', label: `💳 ${formatCardLabel(c)}` }));
@@ -2653,7 +2611,7 @@
     function renderInvestments(el) {
       el.innerHTML = `<div class="space-y-5"><div class="flex items-center justify-between"><h3 class="text-lg font-bold">Investimentos</h3><button onclick="openInvestmentModal()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">+ Novo Ativo</button></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${(state.investments || []).map(i => `<div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border space-y-2"><div class="flex justify-between"><h4 class="text-sm font-bold">${i.name}</h4><button onclick="deleteInvestment('${i.id}')" class="text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div><p class="text-xs text-slate-500">${i.type}</p><p class="text-base font-bold text-indigo-600">${formatBRL(i.current)}</p></div>`).join('')}</div></div>`;
     }
-    function openInvestmentModal() { genericModalReturnFn = null; refreshAutocompleteLists(); document.getElementById('generic-modal-title').textContent = 'Novo Investimento'; document.getElementById('generic-modal-body').innerHTML = `<form onsubmit="handleSaveInvestment(event)" class="space-y-4"><input type="text" id="inv-name" required placeholder="Ativo" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border text-sm" /><input type="text" id="inv-type" list="dl-inv-type" autocomplete="off" value="Renda Fixa" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border text-sm" /><div class="grid grid-cols-2 gap-3"><input type="number" step="0.01" id="inv-invested" value="0" class="px-3 py-2.5 rounded-xl bg-slate-50 border text-sm" /><input type="number" step="0.01" id="inv-current" value="0" class="px-3 py-2.5 rounded-xl bg-slate-50 border text-sm" /></div><button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Salvar</button></form>`; document.getElementById('generic-modal').classList.remove('hidden'); }
+    function openInvestmentModal() { genericModalReturnFn = null; document.getElementById('generic-modal-title').textContent = 'Novo Investimento'; document.getElementById('generic-modal-body').innerHTML = `<form onsubmit="handleSaveInvestment(event)" class="space-y-4"><input type="text" id="inv-name" required placeholder="Ativo" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border text-sm" /><input type="text" id="inv-type" autocomplete="off" value="Renda Fixa" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border text-sm" /><div class="grid grid-cols-2 gap-3"><input type="number" step="0.01" id="inv-invested" value="0" class="px-3 py-2.5 rounded-xl bg-slate-50 border text-sm" /><input type="number" step="0.01" id="inv-current" value="0" class="px-3 py-2.5 rounded-xl bg-slate-50 border text-sm" /></div><button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Salvar</button></form>`; document.getElementById('generic-modal').classList.remove('hidden'); }
     function handleSaveInvestment(e) { e.preventDefault(); state.investments.push({ id: `inv-${Date.now()}`, name: document.getElementById('inv-name').value.trim(), type: document.getElementById('inv-type').value.trim(), invested: Number(document.getElementById('inv-invested').value), current: Number(document.getElementById('inv-current').value) }); saveState(); closeModal('generic-modal'); renderCurrentView(); }
     function deleteInvestment(id) { state.investments = state.investments.filter(x => x.id !== id); saveState(); renderCurrentView(); }
 
