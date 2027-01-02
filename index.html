@@ -83,7 +83,7 @@
       </div>
       <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1" id="desktop-nav"></nav>
       <div class="p-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
-        <button onclick="openTransactionModal()" class="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm transition active:scale-[0.98]">
+        <button onclick="openQuickAddMenu()" class="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm transition active:scale-[0.98]">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>Novo Lançamento</span>
         </button>
@@ -152,7 +152,7 @@
   </nav>
 
   <!-- Botão Flutuante + (Mobile) -->
-  <button onclick="openTransactionModal()" aria-label="Novo Lançamento" class="lg:hidden fixed right-4 bottom-20 z-30 w-14 h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-600/30 flex items-center justify-center transition active:scale-95">
+  <button onclick="openQuickAddMenu()" aria-label="Novo Lançamento" class="lg:hidden fixed right-4 bottom-20 z-30 w-14 h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-600/30 flex items-center justify-center transition active:scale-95">
     <i data-lucide="plus" class="w-6 h-6"></i>
   </button>
 
@@ -1351,6 +1351,26 @@
       document.getElementById('transaction-modal').classList.remove('hidden');
       safeCreateIcons();
     }
+    function openQuickAddMenu() {
+      genericModalReturnFn = null;
+      document.getElementById('generic-modal-title').textContent = 'Adicionar Rápido';
+      document.getElementById('generic-modal-body').innerHTML = `<div class="space-y-2.5">
+        <button type="button" onclick="closeModal('generic-modal'); openTransactionModal();" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">
+          <span class="flex items-center gap-2.5"><i data-lucide="plus-circle" class="w-4 h-4"></i><span>Novo Lançamento</span></span>
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+        <button type="button" onclick="closeModal('generic-modal'); openPayableModal();" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition">
+          <span class="flex items-center gap-2.5"><i data-lucide="banknote" class="w-4 h-4"></i><span>Novo A Pagar</span></span>
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+        <button type="button" onclick="closeModal('generic-modal'); openReceivableModal();" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition">
+          <span class="flex items-center gap-2.5"><i data-lucide="hand-coins" class="w-4 h-4"></i><span>Novo A Receber</span></span>
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>`;
+      document.getElementById('generic-modal').classList.remove('hidden');
+      safeCreateIcons();
+    }
     function openEditTransactionModal(id) {
       if (!state) loadState();
       const tx = (state.transactions || []).find(t => t.id === id);
@@ -1901,6 +1921,10 @@
         <label class="flex items-center gap-2 text-xs font-semibold text-amber-700 cursor-pointer"><input type="checkbox" id="rec-unknown" ${rec?.isEstimated ? 'checked' : ''} onchange="document.getElementById('rec-val-wrap').classList.toggle('hidden', this.checked)" class="w-4 h-4 accent-amber-600 rounded" /><span>Ainda não sei o valor (definir depois)</span></label>
         <div id="rec-val-wrap" class="${rec?.isEstimated ? 'hidden' : ''}"><label class="block text-xs font-semibold text-slate-500 mb-1">Valor (R$)</label><input type="number" step="0.01" min="0" id="rec-amount" oninput="updateSimpleRepeatPreview('rec')" value="${rec ? Number(rec.amount || 0).toFixed(2) : ''}" placeholder="0,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" /></div>
         <div><label class="block text-xs font-semibold text-slate-500 mb-1">Conta de destino (onde vai entrar o valor)</label><select id="rec-account" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">${accOpts}</select></div>
+        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60">
+          <input type="checkbox" id="rec-received" ${rec?.received ? 'checked' : ''} class="w-4 h-4 accent-emerald-600 rounded" />
+          <div><span class="text-sm font-semibold block">Recebido</span><span class="text-[11px] text-slate-500">Marcar como já recebido</span></div>
+        </label>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <div class="flex items-center justify-between mb-1">
@@ -1911,6 +1935,10 @@
           </div>
           <div><label class="block text-xs font-semibold text-slate-500 mb-1">Data</label><input type="date" id="rec-date" value="${rec?.date || formatISODate(globalFocusDate)}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
         </div>
+        <label class="flex items-center gap-2.5 p-3 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/20 cursor-pointer">
+          <input type="checkbox" id="rec-received" ${rec?.received ? 'checked' : ''} class="w-4 h-4 accent-emerald-600 rounded" />
+          <div><span class="text-xs font-bold block text-emerald-700 dark:text-emerald-300">Recebido</span><span class="text-[10px] text-slate-500">Marcar como já recebido</span></div>
+        </label>
         ${!rec ? `<div class="space-y-3 pt-1">
           <div class="grid grid-cols-2 gap-2.5">
             <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60">
@@ -1989,11 +2017,12 @@
       const description = document.getElementById('rec-desc').value.trim();
       const category = document.getElementById('rec-category').value || 'Outros';
       const accountId = document.getElementById('rec-account')?.value || null;
+      const received = !!document.getElementById('rec-received')?.checked;
       const amount = unknown ? 0 : Number(document.getElementById('rec-amount').value || 0);
       const date = document.getElementById('rec-date').value;
       if (editId) {
         const idx = (state.receivables || []).findIndex(x => x.id === editId);
-        if (idx >= 0) state.receivables[idx] = { ...state.receivables[idx], person, description, category, accountId, amount, isEstimated: !!unknown, date };
+        if (idx >= 0) state.receivables[idx] = { ...state.receivables[idx], person, description, category, accountId, amount, isEstimated: !!unknown, date, received };
         saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Valor a receber atualizado!');
         return;
       }
@@ -2018,7 +2047,7 @@
       for (let i = 0; i < count; i++) {
         const iso = formatISODate(new Date(by, bm - 1 + i, bd));
         const label = isInstallment ? `${description} (${i + 1}/${count})` : description;
-        state.receivables.push({ id: `rec-${stamp}-${i}-${Math.floor(Math.random() * 10000)}`, person, description: label, category, accountId, amount: perAmount, isEstimated: !!unknown, date: iso, received: false, installmentGroupId: groupId });
+        state.receivables.push({ id: `rec-${stamp}-${i}-${Math.floor(Math.random() * 10000)}`, person, description: label, category, accountId, amount: perAmount, isEstimated: !!unknown, date: iso, received: i === 0 ? received : false, installmentGroupId: groupId });
       }
       saveState(); closeModal('generic-modal'); renderCurrentView(); showToast(count > 1 ? `${count} lançamentos a receber criados!` : 'Valor a receber adicionado!');
     }
@@ -2047,6 +2076,10 @@
         <label class="flex items-center gap-2 text-xs font-semibold text-amber-700 cursor-pointer"><input type="checkbox" id="payb-unknown" ${payb?.isEstimated ? 'checked' : ''} onchange="document.getElementById('payb-val-wrap').classList.toggle('hidden', this.checked)" class="w-4 h-4 accent-amber-600 rounded" /><span>Ainda não sei o valor (definir depois)</span></label>
         <div id="payb-val-wrap" class="${payb?.isEstimated ? 'hidden' : ''}"><label class="block text-xs font-semibold text-slate-500 mb-1">Valor (R$)</label><input type="number" step="0.01" min="0" id="payb-amount" oninput="updateSimpleRepeatPreview('payb')" value="${payb ? Number(payb.amount || 0).toFixed(2) : ''}" placeholder="0,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" /></div>
         <div><label class="block text-xs font-semibold text-slate-500 mb-1">Conta de origem (de onde saiu o valor)</label><select id="payb-account" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">${accOpts}</select></div>
+        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60">
+          <input type="checkbox" id="payb-paid" ${payb?.paid ? 'checked' : ''} class="w-4 h-4 accent-emerald-600 rounded" />
+          <div><span class="text-sm font-semibold block">Pago</span><span class="text-[11px] text-slate-500">Marcar como já pago</span></div>
+        </label>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <div class="flex items-center justify-between mb-1">
@@ -2057,6 +2090,10 @@
           </div>
           <div><label class="block text-xs font-semibold text-slate-500 mb-1">Data</label><input type="date" id="payb-date" value="${payb?.date || formatISODate(globalFocusDate)}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
         </div>
+        <label class="flex items-center gap-2.5 p-3 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/20 cursor-pointer">
+          <input type="checkbox" id="payb-paid" ${payb?.paid ? 'checked' : ''} class="w-4 h-4 accent-emerald-600 rounded" />
+          <div><span class="text-xs font-bold block text-emerald-700 dark:text-emerald-300">Pago</span><span class="text-[10px] text-slate-500">Marcar como já pago</span></div>
+        </label>
         ${!payb ? `<div class="space-y-3 pt-1">
           <div class="grid grid-cols-2 gap-2.5">
             <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60">
@@ -2094,11 +2131,12 @@
       const description = document.getElementById('payb-desc').value.trim();
       const category = document.getElementById('payb-category').value || 'Outros';
       const accountId = document.getElementById('payb-account')?.value || null;
+      const paid = !!document.getElementById('payb-paid')?.checked;
       const amount = unknown ? 0 : Number(document.getElementById('payb-amount').value || 0);
       const date = document.getElementById('payb-date').value;
       if (editId) {
         const idx = (state.payables || []).findIndex(x => x.id === editId);
-        if (idx >= 0) state.payables[idx] = { ...state.payables[idx], person, description, category, accountId, amount, isEstimated: !!unknown, date };
+        if (idx >= 0) state.payables[idx] = { ...state.payables[idx], person, description, category, accountId, amount, isEstimated: !!unknown, date, paid };
         saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Valor a pagar atualizado!');
         return;
       }
@@ -2123,7 +2161,7 @@
       for (let i = 0; i < count; i++) {
         const iso = formatISODate(new Date(by, bm - 1 + i, bd));
         const label = isInstallment ? `${description} (${i + 1}/${count})` : description;
-        state.payables.push({ id: `pay-${stamp}-${i}-${Math.floor(Math.random() * 10000)}`, person, description: label, category, accountId, amount: perAmount, isEstimated: !!unknown, date: iso, paid: false, installmentGroupId: groupId });
+        state.payables.push({ id: `pay-${stamp}-${i}-${Math.floor(Math.random() * 10000)}`, person, description: label, category, accountId, amount: perAmount, isEstimated: !!unknown, date: iso, paid: i === 0 ? paid : false, installmentGroupId: groupId });
       }
       saveState(); closeModal('generic-modal'); renderCurrentView(); showToast(count > 1 ? `${count} lançamentos a pagar criados!` : 'Valor a pagar adicionado!');
     }
