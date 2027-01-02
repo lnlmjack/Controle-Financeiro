@@ -1764,9 +1764,9 @@
       const rec = editId ? (state.receivables || []).find(x => x.id === editId) : null;
       const recCats = getCategories('receivable');
       const accOpts = `<option value="" ${!rec?.accountId ? 'selected' : ''}>💵 Dinheiro (não altera saldo de banco)</option>` +
-        getOrderedSources('account').map(it => {
-          const aid = it.key.slice(4);
-          return `<option value="${aid}" ${rec?.accountId === aid ? 'selected' : ''}>${it.label}</option>`;
+        getOrderedSources('all').map(it => {
+          const idOnly = it.key.includes(':') ? it.key.split(':')[1] : it.key;
+          return `<option value="${it.key}" ${(rec?.sourceKey === it.key || rec?.accountId === idOnly || rec?.cardId === idOnly) ? 'selected' : ''}>${it.label}</option>`;
         }).join('');
       document.getElementById('generic-modal-title').textContent = rec ? 'Editar Valor a Receber' : 'Novo Valor a Receber';
       document.getElementById('generic-modal-body').innerHTML = `<form onsubmit="handleSaveReceivable(event, '${rec ? rec.id : ''}')" class="space-y-4">
@@ -1774,7 +1774,7 @@
         <div><label class="block text-xs font-semibold text-slate-500 mb-1">Descrição</label><input type="text" id="rec-desc" autocomplete="off" value="${rec ? (rec.description || '').replace(/"/g, '&quot;') : ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
         <label class="flex items-center gap-2 text-xs font-semibold text-amber-700 cursor-pointer"><input type="checkbox" id="rec-unknown" ${rec?.isEstimated ? 'checked' : ''} onchange="document.getElementById('rec-val-wrap').classList.toggle('hidden', this.checked)" class="w-4 h-4 accent-amber-600 rounded" /><span>Ainda não sei o valor (definir depois)</span></label>
         <div id="rec-val-wrap" class="${rec?.isEstimated ? 'hidden' : ''}"><label class="block text-xs font-semibold text-slate-500 mb-1">Valor (R$)</label><input type="number" step="0.01" min="0" id="rec-amount" oninput="updateSimpleRepeatPreview('rec')" value="${rec ? Number(rec.amount || 0).toFixed(2) : ''}" placeholder="0,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" /></div>
-        <div><label class="block text-xs font-semibold text-slate-500 mb-1">Conta de destino (onde vai entrar o valor)</label><select id="rec-account" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">${accOpts}</select></div>
+        <div><label class="block text-xs font-semibold text-slate-500 mb-1">Conta / Cartão de destino (onde vai entrar o valor)</label><select id="rec-account" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">${accOpts}</select></div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <div class="flex items-center justify-between mb-1">
@@ -1863,13 +1863,16 @@
       const person = document.getElementById('rec-person').value.trim();
       const description = document.getElementById('rec-desc').value.trim();
       const category = document.getElementById('rec-category').value || 'Outros';
-      const accountId = document.getElementById('rec-account')?.value || null;
+      const rawSrc = document.getElementById('rec-account')?.value || '';
+      const accountId = rawSrc.startsWith('acc:') ? rawSrc.slice(4) : (rawSrc && !rawSrc.startsWith('card:') ? rawSrc : null);
+      const cardId = rawSrc.startsWith('card:') ? rawSrc.slice(5) : null;
+      const sourceKey = rawSrc || null;
       const received = !!document.getElementById('rec-received')?.checked;
       const amount = unknown ? 0 : Number(document.getElementById('rec-amount').value || 0);
       const date = document.getElementById('rec-date').value;
       if (editId) {
         const idx = (state.receivables || []).findIndex(x => x.id === editId);
-        if (idx >= 0) state.receivables[idx] = { ...state.receivables[idx], person, description, category, accountId, amount, isEstimated: !!unknown, date, received };
+        if (idx >= 0) state.receivables[idx] = { ...state.receivables[idx], person, description, category, accountId, cardId, sourceKey, amount, isEstimated: !!unknown, date, received };
         saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Valor a receber atualizado!');
         return;
       }
@@ -1893,7 +1896,7 @@
       for (let i = 0; i < count; i++) {
         const iso = formatISODate(new Date(by, bm - 1 + i, bd));
         const label = isInstallment ? `${description} (${i + 1}/${count})` : description;
-        state.receivables.push({ id: `rec-${stamp}-${i}-${Math.floor(Math.random() * 10000)}`, person, description: label, category, accountId, amount: perAmount, isEstimated: !!unknown, date: iso, received: i === 0 ? received : false, installmentGroupId: groupId });
+        state.receivables.push({ id: `rec-${stamp}-${i}-${Math.floor(Math.random() * 10000)}`, person, description: label, category, accountId, cardId, sourceKey, amount: perAmount, isEstimated: !!unknown, date: iso, received: i === 0 ? received : false, installmentGroupId: groupId });
       }
       saveState(); closeModal('generic-modal'); renderCurrentView(); showToast(count > 1 ? `${count} lançamentos a receber criados!` : 'Valor a receber adicionado!');
     }
@@ -1902,7 +1905,7 @@
       const list = filterByGlobalPeriod(state.payables).sort((a, b) => a.date.localeCompare(b.date));
       const totalPending = list.filter(p => !p.paid).reduce((s, p) => s + Number(p.amount || 0), 0);
       const totalPaid = list.filter(p => p.paid).reduce((s, p) => s + Number(p.amount || 0), 0);
-      el.innerHTML = `<div class="space-y-5"><div class="flex items-center justify-between flex-wrap gap-3"><div><h3 class="text-lg font-bold">Valores a Pagar</h3></div><button onclick="openPayableModal()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold">+ Novo A Pagar</button></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-4"><div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800"><p class="text-xs text-slate-500">Pendente</p><p class="text-2xl font-bold text-rose-600">${formatBRL(totalPending)}</p></div><div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800"><p class="text-xs text-slate-500">Pago</p><p class="text-2xl font-bold text-emerald-600">${formatBRL(totalPaid)}</p></div></div><div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">${list.length ? list.map(p => { const accLbl = p.accountId ? formatAccountLabel((state.accounts || []).find(a => a.id === p.accountId)) : 'Dinheiro'; return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3.5"><div class="min-w-0 flex-1"><p class="text-sm font-bold truncate">${p.person} — ${p.description} ${p.isEstimated ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Estimado</span>` : ''}</p><p class="text-[11px] text-slate-500">${formatDateBR(p.date)} • ${p.category || 'Outros'} • Origem: ${accLbl}</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-sm font-bold text-rose-600">${p.isEstimated ? 'A definir' : '- ' + formatBRL(p.amount)}</span><button onclick="openPayableActionsModal('${p.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${p.paid ? 'bg-slate-200 dark:bg-slate-700' : 'bg-rose-600 text-white'}">${p.paid ? 'Pago' : 'Pagar'}</button><button onclick="openPayableModal('${p.id}')" title="Editar" class="p-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deletePayable('${p.id}')" title="Excluir" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`; }).join('') : `<p class="p-8 text-center text-sm text-slate-500">Nenhum valor a pagar neste período.</p>`}</div></div>`;
+      el.innerHTML = `<div class="space-y-5"><div class="flex items-center justify-between flex-wrap gap-3"><div><h3 class="text-lg font-bold">Valores a Pagar</h3></div><button onclick="openPayableModal()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold">+ Novo A Pagar</button></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-4"><div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800"><p class="text-xs text-slate-500">Pendente</p><p class="text-2xl font-bold text-rose-600">${formatBRL(totalPending)}</p></div><div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800"><p class="text-xs text-slate-500">Pago</p><p class="text-2xl font-bold text-emerald-600">${formatBRL(totalPaid)}</p></div></div><div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">${list.length ? list.map(p => { const accLbl = p.cardId ? formatCardLabel((state.cards || []).find(c => c.id === p.cardId)) : p.accountId ? formatAccountLabel((state.accounts || []).find(a => a.id === p.accountId)) : 'Dinheiro'; return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3.5"><div class="min-w-0 flex-1"><p class="text-sm font-bold truncate">${p.person} — ${p.description} ${p.isEstimated ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Estimado</span>` : ''}</p><p class="text-[11px] text-slate-500">${formatDateBR(p.date)} • ${p.category || 'Outros'} • Origem: ${accLbl}</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-sm font-bold text-rose-600">${p.isEstimated ? 'A definir' : '- ' + formatBRL(p.amount)}</span><button onclick="openPayableActionsModal('${p.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${p.paid ? 'bg-slate-200 dark:bg-slate-700' : 'bg-rose-600 text-white'}">${p.paid ? 'Pago' : 'Pagar'}</button><button onclick="openPayableModal('${p.id}')" title="Editar" class="p-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deletePayable('${p.id}')" title="Excluir" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`; }).join('') : `<p class="p-8 text-center text-sm text-slate-500">Nenhum valor a pagar neste período.</p>`}</div></div>`;
       safeCreateIcons();
     }
 
@@ -1910,10 +1913,10 @@
       genericModalReturnFn = null;
       const payb = editId ? (state.payables || []).find(x => x.id === editId) : null;
       const payCats = getCategories('payable');
-      const accOpts = `<option value="" ${!payb?.accountId ? 'selected' : ''}>💵 Dinheiro (não altera saldo de banco)</option>` +
-        getOrderedSources('account').map(it => {
-          const aid = it.key.slice(4);
-          return `<option value="${aid}" ${payb?.accountId === aid ? 'selected' : ''}>${it.label}</option>`;
+      const accOpts = `<option value="" ${!payb?.accountId && !payb?.cardId ? 'selected' : ''}>💵 Dinheiro (não altera saldo de banco)</option>` +
+        getOrderedSources('all').map(it => {
+          const idOnly = it.key.includes(':') ? it.key.split(':')[1] : it.key;
+          return `<option value="${it.key}" ${(payb?.sourceKey === it.key || payb?.accountId === idOnly || payb?.cardId === idOnly) ? 'selected' : ''}>${it.label}</option>`;
         }).join('');
       document.getElementById('generic-modal-title').textContent = payb ? 'Editar Valor a Pagar' : 'Novo Valor a Pagar';
       document.getElementById('generic-modal-body').innerHTML = `<form onsubmit="handleSavePayable(event, '${payb ? payb.id : ''}')" class="space-y-4">
@@ -1921,7 +1924,7 @@
         <div><label class="block text-xs font-semibold text-slate-500 mb-1">Descrição</label><input type="text" id="payb-desc" autocomplete="off" value="${payb ? (payb.description || '').replace(/"/g, '&quot;') : ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
         <label class="flex items-center gap-2 text-xs font-semibold text-amber-700 cursor-pointer"><input type="checkbox" id="payb-unknown" ${payb?.isEstimated ? 'checked' : ''} onchange="document.getElementById('payb-val-wrap').classList.toggle('hidden', this.checked)" class="w-4 h-4 accent-amber-600 rounded" /><span>Ainda não sei o valor (definir depois)</span></label>
         <div id="payb-val-wrap" class="${payb?.isEstimated ? 'hidden' : ''}"><label class="block text-xs font-semibold text-slate-500 mb-1">Valor (R$)</label><input type="number" step="0.01" min="0" id="payb-amount" oninput="updateSimpleRepeatPreview('payb')" value="${payb ? Number(payb.amount || 0).toFixed(2) : ''}" placeholder="0,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" /></div>
-        <div><label class="block text-xs font-semibold text-slate-500 mb-1">Conta de origem (de onde saiu o valor)</label><select id="payb-account" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">${accOpts}</select></div>
+        <div><label class="block text-xs font-semibold text-slate-500 mb-1">Conta / Cartão de origem (de onde saiu o valor)</label><select id="payb-account" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">${accOpts}</select></div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <div class="flex items-center justify-between mb-1">
@@ -1972,13 +1975,16 @@
       const person = document.getElementById('payb-person').value.trim();
       const description = document.getElementById('payb-desc').value.trim();
       const category = document.getElementById('payb-category').value || 'Outros';
-      const accountId = document.getElementById('payb-account')?.value || null;
+      const rawSrc = document.getElementById('payb-account')?.value || '';
+      const accountId = rawSrc.startsWith('acc:') ? rawSrc.slice(4) : (rawSrc && !rawSrc.startsWith('card:') ? rawSrc : null);
+      const cardId = rawSrc.startsWith('card:') ? rawSrc.slice(5) : null;
+      const sourceKey = rawSrc || null;
       const paid = !!document.getElementById('payb-paid')?.checked;
       const amount = unknown ? 0 : Number(document.getElementById('payb-amount').value || 0);
       const date = document.getElementById('payb-date').value;
       if (editId) {
         const idx = (state.payables || []).findIndex(x => x.id === editId);
-        if (idx >= 0) state.payables[idx] = { ...state.payables[idx], person, description, category, accountId, amount, isEstimated: !!unknown, date, paid };
+        if (idx >= 0) state.payables[idx] = { ...state.payables[idx], person, description, category, accountId, cardId, sourceKey, amount, isEstimated: !!unknown, date, paid };
         saveState(); closeModal('generic-modal'); renderCurrentView(); showToast('Valor a pagar atualizado!');
         return;
       }
@@ -2002,7 +2008,7 @@
       for (let i = 0; i < count; i++) {
         const iso = formatISODate(new Date(by, bm - 1 + i, bd));
         const label = isInstallment ? `${description} (${i + 1}/${count})` : description;
-        state.payables.push({ id: `pay-${stamp}-${i}-${Math.floor(Math.random() * 10000)}`, person, description: label, category, accountId, amount: perAmount, isEstimated: !!unknown, date: iso, paid: i === 0 ? paid : false, installmentGroupId: groupId });
+        state.payables.push({ id: `pay-${stamp}-${i}-${Math.floor(Math.random() * 10000)}`, person, description: label, category, accountId, cardId, sourceKey, amount: perAmount, isEstimated: !!unknown, date: iso, paid: i === 0 ? paid : false, installmentGroupId: groupId });
       }
       saveState(); closeModal('generic-modal'); renderCurrentView(); showToast(count > 1 ? `${count} lançamentos a pagar criados!` : 'Valor a pagar adicionado!');
     }
